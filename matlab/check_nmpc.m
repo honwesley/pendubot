@@ -58,12 +58,22 @@ fprintf('NaN means it did not settle in 2.5 s.\n');
 fprintf('\nSolve time: median %.1f ms, worst %.1f ms. A new plan is due every %.0f ms.\n', ...
     1e3*median(cpu), 1e3*max(cpu), 1e3*c.nmpc.Ts);
 
+% Traces stop when the arm falls (link 1 past 90 deg), because the motor is off after that.
 fig = figure('Color', 'w');
 for i = 1:2
-    ang = atan2(sin(R{i}.x(1:2,:)), cos(R{i}.x(1:2,:)))*180/pi;
-    subplot(2,2,i); plot(R{i}.t, ang(1,:), '.', R{i}.t, ang(2,:), '.', 'MarkerSize', 4); grid on;
-    legend('q1', 'q2'); ylabel('Angle [deg]'); title([upper(kinds{i}) ' from 32 deg']);
-    subplot(2,2,i+2); plot(R{i}.t(1:end-1), R{i}.tau, 'LineWidth', 1.2); grid on;
-    ylabel('Torque [N m]'); xlabel('Time [s]');
+    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 32 deg: balances'];
+    if ~isnan(R{i}.tFall)
+        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 32 deg: falls'];
+    end
+    subplot(2,2,i); plot(R{i}.t(1:n), ang(:,1:n), 'LineWidth', 1.2); grid on; hold on;
+    axis([0 1.5 -120 120]); ylabel('Angle [deg]'); title(name);
+    if ~isnan(R{i}.tFall)
+        plot(R{i}.t(n), ang(1,n), 'rx', 'MarkerSize', 10, 'LineWidth', 2);
+        text(R{i}.t(n) + 0.06, ang(1,n), sprintf('Fell at %.2f s, motor off', R{i}.tFall));
+    end
+    legend('q1', 'q2', 'Location', 'southeast');
+    n = min(n, numel(R{i}.tau));
+    subplot(2,2,i+2); plot(R{i}.t(1:n), R{i}.tau(1:n), 'LineWidth', 1.2); grid on;
+    axis([0 1.5 -3.3 3.3]); ylabel('Torque [N m]'); xlabel('Time [s]');
 end
 print(fig, fullfile(outdir, 'nmpc_vs_lqr.png'), '-dpng', '-r150');
