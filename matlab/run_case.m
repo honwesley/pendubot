@@ -3,7 +3,7 @@ function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
 %   p: parameters the controller believes.  pt: the true plant (use p if the same).
 %   useSwing: true allows swing-up, false allows balance only. In balance-only runs the
-%   motor switches off for good once link 1 passes 90 deg, like a safety cutoff.
+%   motor switches off for good once link 1 passes 90 deg, which counts as a fall.
 %   r.tFall is that time, or NaN if the arm did not fall.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
@@ -18,11 +18,14 @@ r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;
 r.tau = zeros(1, N);  r.mode = zeros(1, N);  r.cpu = zeros(1, N);  r.tFall = NaN;
 for k = 1:N
     x  = r.x(:,k);
-    t0 = tic;
-    [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem);
-    r.cpu(k) = toc(t0);
     if ~useSwing && isnan(r.tFall) && cos(x(1)) < 0, r.tFall = r.t(k); end   % fell
-    if ~isnan(r.tFall), tau = 0; end
+    if isnan(r.tFall)
+        t0 = tic;
+        [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem);
+        r.cpu(k) = toc(t0);
+    else
+        tau = 0;                               % motor off after a fall
+    end
     r.tau(k) = tau;  r.mode(k) = mode;
     on = r.t(k) > 1.0 - h/2 && r.t(k) < 1.1 - h/2;
     d  = [0; d2*on];

@@ -5,7 +5,8 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
 - **Goal:** swing up from hanging, balance upright, and compare PID, LQR, NMPC and fuzzy control on the same plant. It ends with a recorded simulation video for a portfolio.
-- **Hardware, later:** two 6061-T6 links, each 11 x 2 x 1/4 in, direct drive, absolute encoders on both joints. This task is simulation only.
+- **Scope:** simulation and modeling only. Nothing will be built, bought or measured, so do not suggest hardware steps.
+- **Modeled arm:** two 6061-T6 links, each 11 x 2 x 1/4 in, direct drive. A draft CAD model is in `cad/`.
 - **Repo:** https://github.com/honwesley/pendubot
 
 ## Rules for you
@@ -36,7 +37,8 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `matlab/nmpc_solve.m`, `matlab/nmpc_predict.m` | NMPC optimizer and its fast prediction model |
 | `matlab/check_nmpc.m` | NMPC against LQR, 4 PASS lines, start-angle table, solve time, 1 figure |
 | `matlab/fuzzy_torque.m` | `tau = fuzzy_torque(z, c)`: 25-rule controller |
-| `matlab/run_case.m` | `r = run_case(kind, x0, T, d2, p, pt, c, useSwing)`: one closed-loop run |
+| `matlab/run_case.m` | `r = run_case(kind, x0, T, d2, p, pt, c, useSwing)`: one closed-loop run. In balance-only runs the motor switches off once link 1 passes 90 deg, and `r.tFall` is that time |
+| `matlab/compare_controllers.m` | Section 6.1 and 6.2: all four on the standard tests and on many starts, 2 figures, 2 CSV tables |
 | `matlab/check_controllers.m` | LQR, PID and fuzzy on three tests, 9 PASS lines, 3 figures |
 | `matlab/check_swingup.m` | Swing-up from hanging without Simulink |
 | `matlab/check_random_starts.m` | Swing-up from 20 random starts |
@@ -78,15 +80,15 @@ Potential V = p*cos(q1) + s*cos(q1+q2)      (zero at motor shaft height)
 | Parameter | Value now | Source |
 |---|---|---|
 | `l1`, `l2` | 0.2794 m | 11 in design length |
-| `m1`, `m2` | 0.2433 kg | **Placeholder**, solid bar at 2700 kg/m³ |
-| `r1`, `r2` | 0.1397 m | **Placeholder**, half length |
-| `I1`, `I2` | 0.001583 kg·m² | **Placeholder**, `m*l^2/12` |
+| `m1`, `m2` | 0.2433 kg | Assumption, solid bar at 2700 kg/m³ |
+| `r1`, `r2` | 0.1397 m | Assumption, half length |
+| `I1`, `I2` | 0.001583 kg·m² | Assumption, `m*l^2/12` |
 | `g` | 9.81 m/s² | Standard |
 | `b1`, `b2` | 0.002, 0 N·m·s/rad | Assumption, portfolio demo |
 | `tauMax` | 3 N·m | Assumption, portfolio demo |
-| `Ts` | 0.001 s | Design target, 1 kHz control |
+| `Ts` | 0.001 s | Design choice, 1 kHz control |
 
-Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placeholder masses:
+Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 
 | Check | Result |
 |---|---|
@@ -106,11 +108,13 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placehold
 | 3 Swing-up, switching rule, closed-loop Simulink model | Done, passed in Wesley's MATLAB and Simulink |
 | 4 LQR tests | Done, passed in Wesley's MATLAB and Simulink |
 | 5.0 to 5.2 PID and fuzzy | Done, passed in Wesley's MATLAB and Simulink |
-| 5.3 NMPC | In the repo, tested in Octave. MATLAB timing and Simulink test not run yet |
-| 7.1 Animation | Works in Wesley's MATLAB. Final videos wait for CAD values |
+| 5.3 NMPC | Done, passed in Wesley's MATLAB and Simulink |
+| 6.1 and 6.2 Comparison | Script in the repo, tested in short pieces in Octave. Not run in MATLAB yet |
+| 6.3 Added-mass sweep | Not started |
+| 7.1 Animation | Works in Wesley's MATLAB. Final videos still to do |
 | 7.2 README | Started, update it after every step |
 
-Every number below marked **reference** came from Octave or Python with placeholder masses. Use them to check the user's results. Never present them as MATLAB results or publish them, and expect them to change once CAD values go in.
+Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
 ---
 
@@ -121,7 +125,7 @@ Every number below marked **reference** came from Octave or Python with placehol
 git clone https://github.com/honwesley/pendubot.git
 cd pendubot
 ```
-In MATLAB run `ver`. You need Simulink now, Control System Toolbox for section 3 on, Fuzzy Logic Toolbox for 5.2, and Model Predictive Control plus Optimization Toolbox for 5.3. The model was saved in R2026b, so an older release may not open it. In that case run `build_plant_model(true)`, which rebuilds it from code and replaces any hand edits.
+In MATLAB run `ver`. You need Simulink and Control System Toolbox. The fuzzy and NMPC controllers are plain MATLAB and need no extra toolbox. The model was saved in R2026b, so an older release may not open it. In that case run `build_plant_model(true)`, which rebuilds it from code and replaces any hand edits.
 
 After each finished step:
 ```bash
@@ -154,34 +158,26 @@ test_simulink_plant       % 3 PASS lines
 
 ---
 
-## 2. Real parameters
+## 2. Parameters
 
-### 2.1 CAD values
-A first-draft CAD model is in `cad/`. Read `cad/CAD_NOTES.md` first. Its masses are estimates built on assumed parts, and `params.m` does not use them. Do not copy them in unless the user says to.
+### 2.1 Masses
+**Done.** The model uses solid-bar estimates for mass, center of mass and inertia. They are assumptions, and nothing will be measured. Say so wherever results are shown.
 
-Ask the user for these six values, then replace the `TODO CAD` lines in `matlab/params.m`:
+### 2.2 Torque limit and friction
+**Done.** `p.tauMax = 3`, `p.b1 = 0.002` and `p.b2 = 0` are assumptions from the portfolio demo. Keep them labeled that way.
 
-| Value | Meaning | Unit |
-|---|---|---|
-| `m1`, `m2` | Mass of everything that moves with that link | kg |
-| `r1` | Motor shaft to link 1 center of mass | m |
-| `r2` | Elbow pin to link 2 center of mass | m |
-| `I1`, `I2` | Inertia about that link's **own center of mass**, about the axis parallel to the joints | kg·m² |
+### 2.3 Optional: draft CAD masses
+The draft CAD in `cad/` includes guessed hubs, encoders and fasteners, so it is heavier. `params.m` does not use these numbers. Only switch if the user asks, because every result in this file and the README would have to be redone.
 
-- Assign the material (6061-T6) in CAD first.
-- Link 1 includes encoder 2, its mount, the coupling and the elbow hardware fixed to it.
-- CAD often reports inertia about the part origin. Pick the one at the center of mass. CAD in g·mm² needs a factor of 1e-9 to get kg·m².
-- `l1` must be the shaft-to-pin distance, not the overall bar length. It is set to 11 in now, so check it. `l2` does not affect the motion, only drawings and the tip-mass test in 6.3.
-- Change `p.massSource` to say where the values came from and the date.
+| | Mass | Center of mass | Inertia about its own center of mass |
+|---|---|---|---|
+| Link 1 group | 0.5765 kg | 0.1467 m | 0.008302 kg·m² |
+| Link 2 group | 0.3449 kg | 0.1051 m | 0.003331 kg·m² |
 
-**Sanity check:** a plain bar gives 0.243 kg, 0.140 m and 0.00158 kg·m² per link. Real values should be the same order of magnitude.
-
-### 2.2 Motor and friction
-- `p.tauMax = 3` is an assumption. Replace it from the motor datasheet and note whether it is peak or continuous torque.
-- `p.b1 = 0.002` and `p.b2 = 0` are assumptions. Leave them until there is hardware to measure.
-
-### 2.3 Retest
-Rerun everything in 1.3. **Done when:** it all passes and the printed mass source is no longer PLACEHOLDER. If the CAD values aren't available yet, carry on with placeholders, but results can't be published.
+These come from `cad/CAD_NOTES.md`, so check there for the latest values. They are estimates too. To switch:
+1. Set `m1`, `m2`, `r1`, `r2`, `I1` and `I2` in `matlab/params.m`, and say so in `p.massSource`.
+2. Retune PID as in 5.1. LQR, fuzzy and NMPC gains update by themselves.
+3. Rerun every script in 1.3 and sections 3 to 6. The arm needs more torque, so the 3 N·m limit will matter more.
 
 ---
 
@@ -240,10 +236,10 @@ test_closed_loop         % 4 PASS lines
 
 It also settled 400 of 400 starts at any angle, with speeds up to 5 and 10 rad/s, averaging 1.2 switches. The cost is slightly slower catches in exchange for far fewer failed ones.
 
-- Swing-up also depends on the model being right. Retest after the CAD values go in, and with the wrong masses in 6.3.
-- The prediction takes 200 model steps. It only runs in swing-up mode when the arm is near upright. That is fine in simulation, but check the time on the real motor board later.
+- Swing-up also depends on the model being right. Section 6.3 tests it with the wrong masses.
+- The prediction takes 200 model steps. It only runs in swing-up mode when the arm is near upright. The simulation waits for it, so the time does not matter here.
 
-**Done** with placeholder masses. Repeat after the CAD values go in.
+**Done.**
 
 ---
 
@@ -296,7 +292,7 @@ Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo.
 | 5 deg start | 0.87 s | 10.40 / 12.55 deg | 2.56 N·m | 0.088 N·m |
 | Pulse | 0.75 s after it ends | 6.95 / 10.23 deg | 0.27 N·m | 0.057 N·m |
 
-**Done** with placeholder masses. Repeat after the CAD values go in.
+**Done.**
 
 ---
 
@@ -331,7 +327,7 @@ out = sim('pendubot_closed_loop', 'StopTime', '10');
 | Pulse: recovery time | 0.75 s | 2.04 s | 0.77 s |
 | Swing-up from hanging: settling time | 2.28 s | 5.39 s | 1.32 s |
 
-**Done** with placeholder masses. Repeat after the CAD values go in.
+**Done.**
 
 ### 5.1 PID
 A PID on link 1 alone cannot hold up link 2. This one adds two loops into one torque: PID on link 1's angle, and PD on link 2's **absolute** angle. The gains are in `c.pid` and come from the portfolio demo.
@@ -339,7 +335,7 @@ A PID on link 1 alone cannot hold up link 2. This one adds two loops into one to
 - The signs look reversed for a normal PID. They are right for this plant, because pushing link 1 one way whips link 2 the other way.
 - The integral is limited to ±0.5 rad·s and resets to 0 at each capture.
 - It is slower than LQR because the integral decays slowly.
-- **Retune after the CAD values go in**, because these gains are fixed numbers. Start from the LQR gain: `kp2 = -K(2)`, `kd2 = -K(4)`, `kp1 = -0.8*(K(1)-K(2))` and `kd1 = -0.85*(K(3)-K(4))`. That reproduces the current values.
+- **Retune if the masses change**, because these gains are fixed numbers. Start from the LQR gain: `kp2 = -K(2)`, `kd2 = -K(4)`, `kp1 = -0.8*(K(1)-K(2))` and `kd1 = -0.85*(K(3)-K(4))`. That reproduces the current values.
 - Then check that every closed-loop eigenvalue has a negative real part, including the integral state.
 
 ### 5.2 Fuzzy
@@ -380,45 +376,65 @@ The LQR part runs at 1 kHz between solves. It keeps the prediction stable, becau
 
 **What to expect.** For small motions, LQR is already the best answer for this cost, so NMPC gives almost the same result. The difference shows when the torque limit matters.
 
-**Reference** from Octave:
+**Confirmed in Wesley's MATLAB and Simulink.** All 7 checks passed, and Simulink differs from plain MATLAB by at most 0.0153 deg:
 
 | Test | LQR | NMPC |
 |---|---|---|
 | 5 deg start: settling time | 0.87 s | 0.87 s |
 | Pulse: recovery time | 0.75 s | 0.75 s |
 | Swing-up from hanging: settling time | 2.28 s | 2.01 s |
+| 20 deg start: settling time | 1.19 s | 1.15 s |
 | 25 deg start: settling time | 1.31 s | 1.04 s |
 | 28 deg start: settling time | Falls | 1.08 s |
 | 32 deg start: settling time | Falls | 0.85 s |
-| 34, 36 and 40 deg start | Falls | Did not settle |
+| 36 deg start | Falls | Did not settle in 2.5 s |
+
+**About the LQR fall from 32 deg.** The first version of this test kept the motor on after the fall, so it spun the arm up to over 20 turns per second and the plot turned into stripes. `run_case.m` now switches the motor off once link 1 passes 90 deg, and the figure stops there. LQR passes 90 deg at 0.13 s. The arm still tumbles afterwards, because it is already moving fast.
 
 **Things to know**
-- **It is slow.** Octave took about 260 ms per solve, against a 10 ms deadline. `check_nmpc` prints the MATLAB time. In simulation this does not change the motion, but the write-up must say if it misses the deadline. On the motor board it would need compiled code or a smaller problem.
+- **Solve time** on Wesley's Mac was 1.3 ms median and 46.6 ms worst, with a new plan due every 10 ms. The simulation waits for each solve, so the motion is not affected. Mention the worst case in the write-up.
 - `nmpc_predict.m` has its own many-at-once copy of the dynamics for speed. `check_nmpc` compares it with `pendubot_dynamics.m`. Change both together.
 - The capture check predicts with LQR for NMPC, because solving inside it would be far too slow.
 - It is a local optimizer, so it can miss a better plan for large starts.
 - Do not try 0.5 s with 5 blocks and 20 ms between solves. In early tests that failed from 28 deg.
 
-**Done when:** both scripts pass, and the user's numbers are in the README.
+**Done.** Rerun `check_nmpc` once to remake `results/nmpc_vs_lqr.png` with the motor cutoff.
 
 ---
 
 ## 6. Compare
 
 ### 6.1 Same tests for all four
-`matlab/run_case.m` is in the repo and runs one test in plain MATLAB.
+```matlab
+cd matlab
+compare_controllers      % takes several minutes
+```
+It saves `comparison_standard.csv`, `comparison_starts.csv`, `comparison.mat`, `comparison_starts.png` and `comparison_region.png` in `results/`.
 
-Write `run_experiments.m`, which loops over controllers and these tests:
-
-| Test | Start | Disturbance | Length |
+| Test | Starts | Disturbance | Length |
 |---|---|---|---|
 | Balance | 5 deg on link 1 | none | 5 s |
 | Pulse | upright | 0.05 N·m on joint 2, 1.0 to 1.1 s | 5 s |
 | Swing-up | hanging | none | 10 s |
+| Many balance starts | 100, within 30 deg on each joint and 1 rad/s | none | 5 s |
+| Many swing-up starts | 50, within 0.3 rad of hanging and 1 rad/s | none | 10 s |
 
-Example: `r = run_case('pid', p.x0_upright, 5, 0.05, p, p, c, false);`. `'nmpc'` works the same way but is much slower to run. Repeat the final chosen runs in Simulink and check that they agree.
+- The starts come from a fixed formula that spreads them evenly, so every controller and every computer gets the same ones.
+- A run counts as balanced if both angles stay within 2 deg for at least the last 0.5 s.
+- One run on its own: `r = run_case('pid', p.x0_upright, 5, 0.05, p, p, c, false);`
 
-Save each run to a `.mat` file in `results/` so plots can be redone without rerunning.
+**Reference** from a C++ copy that matches Wesley's MATLAB times on the standard tests:
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Balance starts that worked | 72 of 100 | 75 of 100 | 72 of 100 | About 80 of 100 |
+| Median time | 1.06 s | 3.30 s | 1.08 s | 1.06 s |
+| Swing-ups that worked | 50 of 50 | 50 of 50 | 50 of 50 | 49 of 50 |
+| Median time | 2.32 s | 5.06 s | 2.70 s | 2.53 s |
+
+**The 90 deg cutoff changes the NMPC result.** Without it, NMPC balanced 99 of 100 starts, because it could swing the arm down and around and still catch it within 5 s. The other three did not change. The cutoff is kept because this test is about balancing, not swinging up again. State it next to the result.
+
+Times only include the starts that worked, so always show them with the success count.
 
 ### 6.2 Metrics
 The 2 deg band is a choice. Keep it the same for everyone and state it.
@@ -433,13 +449,13 @@ The 2 deg band is a choice. Keep it the same for everyone and state it.
 | Peak and RMS torque | Of the limited torque, over the full run |
 | Compute cost | Median and worst time per controller call, from `tic`/`toc` |
 
-If a run never settles, write "did not settle". Never leave out failed runs. Compute times are from a laptop, not the motor board, so label them that way.
+If a run never settles, write "did not settle". Never leave out failed runs. Compute times depend on the computer, so say which one.
 
 Use `matlab/run_metrics.m`, which is already in the repo.
 
 Pass `tPulseEnd = 1.1` for the pulse test and 0 otherwise. Overshoot only makes sense for the 5 deg test.
 
-**Reference check for the metrics code**, 5 s runs:
+**Reference check for the metrics code**, 5 s runs (10 s for swing-up):
 
 | | LQR | PID | Fuzzy |
 |---|---|---|---|
@@ -465,7 +481,18 @@ pt.s = p.s + m*p.l2*p.g;
 ```
 In `run_case`, pass `p` for the controller and `pt` for the plant. In the Simulink model, change the `Dynamics` and `Energy` block parameter from `p` to `pt`. Set `pt = p` in `init_pendubot.m` for normal runs.
 
-Sweep 0, 0.025, 0.05, 0.1 and 0.2 kg, then go up until each controller fails. **Reference:** LQR, PID and fuzzy all still pass the 5 deg test at 0.8 kg, over three times the placeholder link mass, so a 5 deg start is too easy to separate them. Repeat with larger starts and with the pulse. Test swing-up too, since its energy target will be wrong.
+Sweep 0, 0.025, 0.05, 0.1 and 0.2 kg, then go up until each controller fails. **Reference:** LQR, PID and fuzzy all still pass the 5 deg test at 0.8 kg, over three times the link mass, so a 5 deg start is too easy to separate them. Repeat with larger starts and with the pulse. Test swing-up too, since its energy target will be wrong.
+
+**Reference** from the C++ copy, balance starts that worked out of 100, with the same starts as 6.1:
+
+| Tip mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | 72 | 75 | 72 | 80 |
+| 0.025 kg | 66 | 69 | 66 | 77 |
+| 0.05 kg | 62 | 66 | 60 | 71 |
+| 0.1 kg | 53 | 63 | 53 | 63 |
+| 0.2 kg | 45 | 53 | 45 | 54 |
+| 0.4 kg | 36 | 46 | 36 | 32 |
 
 **Done when:** you have one results table and one plot per test comparing all four.
 
@@ -485,7 +512,7 @@ animate_pendubot(out.x_log.Time, squeeze(out.x_log.Data), out.tau_log.Data(:), p
 Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
 
 ### 7.2 README results
-Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from the user's own MATLAB runs with CAD masses. State the torque limit, the 2 deg band, and which values are still assumptions.
+Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from the user's own MATLAB runs. State the torque limit, the 2 deg band, the 90 deg cutoff, and that the masses and friction are assumptions.
 
 **Done when:** someone new can clone the repo and reproduce the table from the README.
 
@@ -529,16 +556,17 @@ w    = 2*in;              % link width [m]
 t    = 0.25*in;           % link thickness [m]
 
 % --- Mass, COM, inertia ---
-% TODO: PLACEHOLDERS, NOT CAD VALUES. Replace all six with CAD numbers.
-% Computed for a solid bar with no holes, encoder, coupling or fasteners.
+% ASSUMPTION: each link is a plain solid bar, with no holes, encoder, coupling or
+% fasteners. The project is simulation only, so nothing here was measured.
+% The draft CAD in cad/ gives heavier estimates (see cad/CAD_NOTES.md). They are not used here.
 rho  = 2700;              % 6061-T6 density, nominal handbook value [kg/m^3]
-p.m1 = rho*p.l1*w*t;      % TODO CAD: link 1 mass [kg]
-p.m2 = rho*p.l2*w*t;      % TODO CAD: link 2 mass [kg]
-p.r1 = p.l1/2;            % TODO CAD: motor shaft to link 1 COM [m]
-p.r2 = p.l2/2;            % TODO CAD: elbow pin to link 2 COM [m]
-p.I1 = p.m1*p.l1^2/12;    % TODO CAD: link 1 inertia ABOUT ITS COM [kg*m^2]
-p.I2 = p.m2*p.l2^2/12;    % TODO CAD: link 2 inertia ABOUT ITS COM [kg*m^2]
-p.massSource = 'PLACEHOLDER: uniform bar estimate, not CAD';
+p.m1 = rho*p.l1*w*t;      % link 1 mass [kg]
+p.m2 = rho*p.l2*w*t;      % link 2 mass [kg]
+p.r1 = p.l1/2;            % motor shaft to link 1 COM [m]
+p.r2 = p.l2/2;            % elbow pin to link 2 COM [m]
+p.I1 = p.m1*p.l1^2/12;    % link 1 inertia ABOUT ITS COM [kg*m^2]
+p.I2 = p.m2*p.l2^2/12;    % link 2 inertia ABOUT ITS COM [kg*m^2]
+p.massSource = 'ASSUMPTION: solid-bar estimate, not measured';
 
 % --- Environment and friction ---
 p.g  = 9.81;              % gravity [m/s^2]
@@ -546,8 +574,8 @@ p.b1 = 0.002;             % ASSUMPTION from portfolio demo: shoulder viscous fri
 p.b2 = 0;                 % ASSUMPTION from portfolio demo: frictionless elbow [N*m*s/rad]
 
 % --- Actuator and timing ---
-p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]. TODO: motor datasheet
-p.Ts     = 0.001;         % design target from portfolio demo: 1 kHz control step [s]
+p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]
+p.Ts     = 0.001;         % design choice from portfolio demo: 1 kHz control step [s]
 
 % --- Initial conditions, x = [q1; q2; q1dot; q2dot] ---
 p.x0_hang    = [pi; 0; 0; 0];            % at rest, hanging
@@ -658,7 +686,7 @@ function c = controller_params(p)
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
 % demo, except Tpredict and the NMPC settings.
-% K and P are recomputed from p, so new CAD values update LQR and fuzzy automatically.
+% K and P are recomputed from p, so new masses update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
 c.kind = 'lqr';               % balance controller: 'lqr', 'pid', 'fuzzy' or 'nmpc'
@@ -671,7 +699,7 @@ c.R = 2;                      % weight on torque
 
 % --- Balance: PID on link 1 plus PD on link 2's absolute angle ---
 % Positive signs are right here: pushing link 1 one way whips link 2 the other way.
-% Portfolio demo gains, NOT recomputed from p. Retune after the CAD values go in.
+% Portfolio demo gains, NOT recomputed from p. Retune if the masses change.
 c.pid.kp1 = 3.2789;   c.pid.kd1 = 2.58753;   c.pid.ki1 = 2.0;
 c.pid.kp2 = 25.21231; c.pid.kd2 = 3.42211;
 
@@ -957,7 +985,9 @@ function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %RUN_CASE  One closed-loop run in plain MATLAB.
 %   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
 %   p: parameters the controller believes.  pt: the true plant (use p if the same).
-%   useSwing: true allows swing-up, false forces balance mode for the whole run.
+%   useSwing: true allows swing-up, false allows balance only. In balance-only runs the
+%   motor switches off for good once link 1 passes 90 deg, which counts as a fall.
+%   r.tFall is that time, or NaN if the arm did not fall.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
@@ -968,12 +998,18 @@ mode = 0;  mem = zeros(c.nMem, 1);
 if ~useSwing, mode = 1;  c.Vlose = Inf; end
 h = p.Ts;  N = round(T/h);
 r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;
-r.tau = zeros(1, N);  r.mode = zeros(1, N);  r.cpu = zeros(1, N);
+r.tau = zeros(1, N);  r.mode = zeros(1, N);  r.cpu = zeros(1, N);  r.tFall = NaN;
 for k = 1:N
     x  = r.x(:,k);
-    t0 = tic;
-    [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem);
-    r.cpu(k) = toc(t0);  r.tau(k) = tau;  r.mode(k) = mode;
+    if ~useSwing && isnan(r.tFall) && cos(x(1)) < 0, r.tFall = r.t(k); end   % fell
+    if isnan(r.tFall)
+        t0 = tic;
+        [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem);
+        r.cpu(k) = toc(t0);
+    else
+        tau = 0;                               % motor off after a fall
+    end
+    r.tau(k) = tau;  r.mode(k) = mode;
     on = r.t(k) > 1.0 - h/2 && r.t(k) < 1.1 - h/2;
     d  = [0; d2*on];
     k1 = pendubot_dynamics(x, tau, pt, d);
@@ -1316,15 +1352,130 @@ fprintf('NaN means it did not settle in 2.5 s.\n');
 fprintf('\nSolve time: median %.1f ms, worst %.1f ms. A new plan is due every %.0f ms.\n', ...
     1e3*median(cpu), 1e3*max(cpu), 1e3*c.nmpc.Ts);
 
+% Traces stop when the arm falls (link 1 past 90 deg), because the motor is off after that.
 fig = figure('Color', 'w');
 for i = 1:2
-    ang = atan2(sin(R{i}.x(1:2,:)), cos(R{i}.x(1:2,:)))*180/pi;
-    subplot(2,2,i); plot(R{i}.t, ang(1,:), '.', R{i}.t, ang(2,:), '.', 'MarkerSize', 4); grid on;
-    legend('q1', 'q2'); ylabel('Angle [deg]'); title([upper(kinds{i}) ' from 32 deg']);
-    subplot(2,2,i+2); plot(R{i}.t(1:end-1), R{i}.tau, 'LineWidth', 1.2); grid on;
-    ylabel('Torque [N m]'); xlabel('Time [s]');
+    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 32 deg: balances'];
+    if ~isnan(R{i}.tFall)
+        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 32 deg: falls'];
+    end
+    subplot(2,2,i); plot(R{i}.t(1:n), ang(:,1:n), 'LineWidth', 1.2); grid on; hold on;
+    axis([0 1.5 -120 120]); ylabel('Angle [deg]'); title(name);
+    if ~isnan(R{i}.tFall)
+        plot(R{i}.t(n), ang(1,n), 'rx', 'MarkerSize', 10, 'LineWidth', 2);
+        text(R{i}.t(n) + 0.06, ang(1,n), sprintf('Fell at %.2f s, motor off', R{i}.tFall));
+    end
+    legend('q1', 'q2', 'Location', 'southeast');
+    n = min(n, numel(R{i}.tau));
+    subplot(2,2,i+2); plot(R{i}.t(1:n), R{i}.tau(1:n), 'LineWidth', 1.2); grid on;
+    axis([0 1.5 -3.3 3.3]); ylabel('Torque [N m]'); xlabel('Time [s]');
 end
 print(fig, fullfile(outdir, 'nmpc_vs_lqr.png'), '-dpng', '-r150');
+```
+
+### `matlab/compare_controllers.m`
+```matlab
+%COMPARE_CONTROLLERS  Sections 6.1 and 6.2: LQR, PID, fuzzy and NMPC on the same tests.
+% Run from the matlab folder. Saves comparison.mat, two CSV tables and 2 figures in ../results.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Start ranges, number of starts, run lengths and the 2 deg band are test choices.
+% The starts are spread evenly over the ranges by a fixed formula, so every controller
+% and every computer gets the same ones.
+
+nSwing = 50;   rangeSwing = [0.3; 0.3; 1; 1];               % around hanging [rad, rad, rad/s, rad/s]
+nBal   = 100;  rangeBal   = [30*pi/180; 30*pi/180; 1; 1];   % around upright
+p = params();  c = controller_params(p);
+kinds  = {'lqr', 'pid', 'fuzzy', 'nmpc'};  names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
+outdir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
+fprintf('Mass data: %s\nThis takes several minutes.\n', p.massSource);
+
+% --- 1. Standard tests ---
+tests = {'5 deg start', 'Pulse', 'Swing-up'};
+x0s = {p.x0_balance, p.x0_upright, p.x0_hang};  T = [5 5 10];  d2s = [0 0.05 0];
+fid = fopen(fullfile(outdir, 'comparison_standard.csv'), 'w');
+fprintf(fid, 'test,controller,time_to_2deg_s,peak_q1_deg,peak_q2_deg,overshoot_q1_deg,steady_error_deg,peak_torque_Nm,rms_torque_Nm\n');
+for j = 1:3
+    fprintf('\n%s, %d s\n%-6s %8s %9s %9s %10s %11s %9s %8s\n', tests{j}, T(j), '', 'Time [s]', ...
+        'Peak q1', 'Peak q2', 'Overshoot', 'Final error', 'Peak tau', 'RMS tau');
+    for i = 1:4
+        r = run_case(kinds{i}, x0s{j}, T(j), d2s(j), p, p, c, j == 3);
+        m = run_metrics(r, 1.1*(d2s(j) ~= 0));
+        if j ~= 1, m.overshoot = NaN; end                   % only defined for the 5 deg start
+        row = [m.recovery m.peak1 m.peak2 m.overshoot m.sse m.tauPeak m.tauRms];
+        fprintf('%-6s %8.2f %9.2f %9.2f %10.2f %11.2g %9.2f %8.3f\n', names{i}, row);
+        fprintf(fid, '%s,%s,%.4g,%.4g,%.4g,%.4g,%.4g,%.4g,%.4g\n', tests{j}, names{i}, row);
+        standard(j,i) = m; %#ok<SAGROW>
+    end
+end
+fclose(fid);
+
+% --- 2. Many starts ---
+g = 1.1673039782614187;                                     % solves g^5 = g + 1
+spread = @(n, range) repmat(range, 1, n).*(2*mod(0.5 + g.^(-(1:4).')*(1:n), 1) - 1);
+sets(1).name = 'Balance only, starts near upright';
+sets(1).x0 = spread(nBal, rangeBal);                             sets(1).T = 5;
+sets(2).name = 'Swing-up, starts near hanging';
+sets(2).x0 = spread(nSwing, rangeSwing) + repmat([pi;0;0;0], 1, nSwing);  sets(2).T = 10;
+fid = fopen(fullfile(outdir, 'comparison_starts.csv'), 'w');
+fprintf(fid, 'set,controller,balanced,starts,median_s,slowest_s,mean_mode_switches,median_rms_torque_Nm\n');
+for s = 1:2
+    n = size(sets(s).x0, 2);
+    sets(s).time = NaN(4, n);  sets(s).rms = NaN(4, n);  sets(s).switches = zeros(4, n);
+    late = 0;  solves = 0;  cpu = [];
+    fprintf('\n%s, %d starts, %d s each\n', sets(s).name, n, sets(s).T);
+    fprintf('%-6s %9s %11s %12s %9s %15s\n', '', 'Balanced', 'Median [s]', 'Slowest [s]', 'Switches', 'RMS tau [N m]');
+    for i = 1:4
+        for k = 1:n
+            r = run_case(kinds{i}, sets(s).x0(:,k), sets(s).T, 0, p, p, c, s == 2);
+            m = run_metrics(r, 0);
+            if m.settle <= sets(s).T - 0.5, sets(s).time(i,k) = m.settle; end   % must hold 0.5 s
+            sets(s).rms(i,k) = m.tauRms;
+            sets(s).switches(i,k) = sum(diff([1 - (s == 2), r.mode]) ~= 0);
+            if i == 4 && s == 1, cpu = [cpu, r.cpu(1:round(c.nmpc.Ts/p.Ts):end)]; end %#ok<AGROW>
+        end
+        ok = ~isnan(sets(s).time(i,:));  t = sort(sets(s).time(i,ok));
+        if isempty(t), t = NaN; end
+        row = [sum(ok), median(t), max(t), mean(sets(s).switches(i,:)), median([sets(s).rms(i,ok), NaN(1, ~any(ok))])];
+        fprintf('%-6s %4d/%-4d %11.2f %12.2f %9.1f %15.3f\n', names{i}, row(1), n, row(2:5));
+        fprintf(fid, '%s,%s,%d,%d,%.4g,%.4g,%.4g,%.4g\n', strrep(sets(s).name, ',', ''), names{i}, row(1), n, row(2:5));
+    end
+    if s == 1
+        cpu = 1e3*cpu(cpu > 0);                             % zero means the motor was off
+        fprintf('NMPC solve time on this computer: median %.1f ms, worst %.1f ms, over %.0f ms in %.1f%% of solves\n', ...
+            median(cpu), max(cpu), 1e3*c.nmpc.Ts, 100*mean(cpu > 1e3*c.nmpc.Ts));
+    end
+end
+fclose(fid);
+save(fullfile(outdir, 'comparison.mat'), 'standard', 'sets', 'tests', 'names');
+
+% --- 3. Figures ---
+fig = figure('Color', 'w', 'Position', [100 100 1000 420]);  % share of starts balanced by time t
+for s = 1:2
+    subplot(1,2,s); hold on; grid on;  n = size(sets(s).x0, 2);
+    for i = 1:4
+        t = sort(sets(s).time(i, ~isnan(sets(s).time(i,:))));
+        stairs([0 t sets(s).T], 100*[0 1:numel(t) numel(t)]/n, 'LineWidth', 1.6);
+    end
+    axis([0 sets(s).T 0 105]); xlabel('Time to stay within 2 deg [s]'); ylabel('Starts balanced [%]');
+    title(sets(s).name); legend(names, 'Location', 'southeast');
+end
+print(fig, fullfile(outdir, 'comparison_starts.png'), '-dpng', '-r150');
+
+fig = figure('Color', 'w', 'Position', [100 100 1000 800]);  % which balance starts worked
+x0 = sets(1).x0*180/pi;
+for i = 1:4
+    subplot(2,2,i); hold on; grid on;  ok = ~isnan(sets(1).time(i,:));
+    plot(x0(1,ok), x0(2,ok), 'o', 'Color', [0 0.45 0.74], 'MarkerFaceColor', [0 0.45 0.74], 'MarkerSize', 5);
+    plot(x0(1,~ok), x0(2,~ok), 'x', 'Color', [0.85 0.33 0.10], 'MarkerSize', 8, 'LineWidth', 1.6);
+    axis([-32 32 -32 32]); xlabel('Start q1 [deg]'); ylabel('Start q2 [deg]');
+    title(sprintf('%s: %d of %d balanced (x = failed)', names{i}, sum(ok), numel(ok)));
+end
+print(fig, fullfile(outdir, 'comparison_region.png'), '-dpng', '-r150');
+fprintf('\nSaved 2 figures, 2 tables and comparison.mat in results.\n');
 ```
 
 ### `matlab/animate_pendubot.m`

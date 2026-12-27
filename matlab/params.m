@@ -17,16 +17,17 @@ w    = 2*in;              % link width [m]
 t    = 0.25*in;           % link thickness [m]
 
 % --- Mass, COM, inertia ---
-% TODO: PLACEHOLDERS, NOT CAD VALUES. Replace all six with CAD numbers.
-% Computed for a solid bar with no holes, encoder, coupling or fasteners.
+% ASSUMPTION: each link is a plain solid bar, with no holes, encoder, coupling or
+% fasteners. The project is simulation only, so nothing here was measured.
+% The draft CAD in cad/ gives heavier estimates (see cad/CAD_NOTES.md). They are not used here.
 rho  = 2700;              % 6061-T6 density, nominal handbook value [kg/m^3]
-p.m1 = rho*p.l1*w*t;      % TODO CAD: link 1 mass [kg]
-p.m2 = rho*p.l2*w*t;      % TODO CAD: link 2 mass [kg]
-p.r1 = p.l1/2;            % TODO CAD: motor shaft to link 1 COM [m]
-p.r2 = p.l2/2;            % TODO CAD: elbow pin to link 2 COM [m]
-p.I1 = p.m1*p.l1^2/12;    % TODO CAD: link 1 inertia ABOUT ITS COM [kg*m^2]
-p.I2 = p.m2*p.l2^2/12;    % TODO CAD: link 2 inertia ABOUT ITS COM [kg*m^2]
-p.massSource = 'PLACEHOLDER: uniform bar estimate, not CAD';
+p.m1 = rho*p.l1*w*t;      % link 1 mass [kg]
+p.m2 = rho*p.l2*w*t;      % link 2 mass [kg]
+p.r1 = p.l1/2;            % motor shaft to link 1 COM [m]
+p.r2 = p.l2/2;            % elbow pin to link 2 COM [m]
+p.I1 = p.m1*p.l1^2/12;    % link 1 inertia ABOUT ITS COM [kg*m^2]
+p.I2 = p.m2*p.l2^2/12;    % link 2 inertia ABOUT ITS COM [kg*m^2]
+p.massSource = 'ASSUMPTION: solid-bar estimate, not measured';
 
 % --- Environment and friction ---
 p.g  = 9.81;              % gravity [m/s^2]
@@ -34,8 +35,8 @@ p.b1 = 0.002;             % ASSUMPTION from portfolio demo: shoulder viscous fri
 p.b2 = 0;                 % ASSUMPTION from portfolio demo: frictionless elbow [N*m*s/rad]
 
 % --- Actuator and timing ---
-p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]. TODO: motor datasheet
-p.Ts     = 0.001;         % design target from portfolio demo: 1 kHz control step [s]
+p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]
+p.Ts     = 0.001;         % design choice from portfolio demo: 1 kHz control step [s]
 
 % --- Initial conditions, x = [q1; q2; q1dot; q2dot] ---
 p.x0_hang    = [pi; 0; 0; 0];            % at rest, hanging

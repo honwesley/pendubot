@@ -71,8 +71,8 @@ This is `matlab/pendubot_linearize.m`, used to design LQR.
 
 The equations come from `pendubot-modeling.pdf` in the portfolio. They were re-derived from the kinematics with a symbolic solver and matched.
 
-The dynamics, energy and Simulink plant built from these equations passed all their checks in MATLAB R2026b, with placeholder masses.
+The dynamics, energy and Simulink plant built from these equations passed all their checks in MATLAB R2026b. The NMPC prediction model in `nmpc_predict.m` is a faster copy of the same equations, and it matches `pendubot_dynamics.m` to 6.66e-16.
 
-Masses, centers of mass and inertias in `params.m` are solid-bar estimates until CAD values go in. The 3 N·m torque limit and the 0.002 N·m·s/rad shoulder friction are assumptions, not motor data.
+This project is simulation only, so no value in `params.m` was measured. Masses, centers of mass and inertias are solid-bar estimates. The 3 N·m torque limit and the 0.002 N·m·s/rad shoulder friction are assumptions. The draft CAD in `cad/` gives heavier estimates, which `params.m` does not use.
 
 For what to do next, see `OUTLINE.md`. For full detail, see `HANDOFF.md`.

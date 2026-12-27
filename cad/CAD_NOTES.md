@@ -1,6 +1,6 @@
 # Pendubot CAD
 
-First-draft solid model. The link sizes are yours. Almost everything else was chosen so the mechanism fits together, and is **an assumption until you replace it**.
+Solid model for the simulation project. **It is for modeling only and will not be built**, so no real part numbers are needed. The link sizes are given. Almost everything else is **an assumption**, chosen so the mechanism fits together. The motor, encoders, coupling and board are stand-in shapes, not real products.
 
 ## Open it in Onshape
 1. On the Documents page: **Create > Import files**, pick `step/pendubot_assembly.step`.
@@ -24,6 +24,8 @@ The offsets are calculated from `build_cad.py` and keep the parts where they wer
 
 The model is posed upright, so both mates start at q1 = q2 = 0. Positive angles tip the arm toward +X, as in `matlab/params.m`. If Onshape counts the other way, flip the mate axis.
 
+`step/pendubot_onshape.step` is Wesley's export from Onshape after adding the mates. It has all 95 solids, with the arm bent instead of upright. Running `build_cad.py` does not update it.
+
 Single parts are in `step/parts/`. Quantities are in `parts_list.csv`.
 
 ## Where the dimensions come from
@@ -42,7 +44,7 @@ Single parts are in `step/parts/`. Quantities are in `parts_list.csv`.
 
 Every number is tagged GIVEN, STD or ASSUMED at the top of `build_cad.py`.
 
-Not modelled: wiring, strain relief, power supply, encoder 1 mounting screws, motor rotor. Threaded holes are drawn at tap-drill size, so Onshape will report small overlaps where screws engage. No strength or tipping analysis has been done. Bolt the base down.
+Not modelled: wiring, strain relief, power supply, encoder 1 mounting screws, motor rotor. Threaded holes are drawn at tap-drill size, so Onshape will report small overlaps where screws engage. Strength and tipping were not analyzed, because this will not be built.
 
 ## Mass properties (estimates, not measurements)
 From handbook densities. Inertia is about the center of mass, on the joint axis direction. The distance is from the driving joint. `link1_group` includes encoder 2, its mount and the shoulder hub, but not the motor shaft or rotor.
@@ -53,7 +55,7 @@ From handbook densities. Inertia is about the center of mass, on the joint axis 
 | Link 2 group | 0.3449 | 0.1051 | 0.003331 |
 | `params.m` placeholder, each link | 0.2433 | 0.1397 | 0.0016 |
 
-With these numbers, holding the arm straight out sideways takes about 2.1 N m, against 1.3 N m with the placeholders and the assumed 3 N m limit. `params.m` was not changed. Swap in the real motor-side and encoder parts before using these values there.
+With these numbers, holding the arm straight out sideways takes about 2.1 N m, against 1.3 N m with the placeholders and the assumed 3 N m limit. These values were not copied into `params.m`. If you use them in the simulation, label them as estimates from an assumed CAD design, not measured hardware.
 
 STEP carries no material here. In Onshape, assign 6061-T6 to the aluminum parts before reading mass from it.
 

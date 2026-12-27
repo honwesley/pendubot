@@ -7,7 +7,7 @@ function c = controller_params(p)
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
 % demo, except Tpredict and the NMPC settings.
-% K and P are recomputed from p, so new CAD values update LQR and fuzzy automatically.
+% K and P are recomputed from p, so new masses update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
 c.kind = 'lqr';               % balance controller: 'lqr', 'pid', 'fuzzy' or 'nmpc'
@@ -20,7 +20,7 @@ c.R = 2;                      % weight on torque
 
 % --- Balance: PID on link 1 plus PD on link 2's absolute angle ---
 % Positive signs are right here: pushing link 1 one way whips link 2 the other way.
-% Portfolio demo gains, NOT recomputed from p. Retune after the CAD values go in.
+% Portfolio demo gains, NOT recomputed from p. Retune if the masses change.
 c.pid.kp1 = 3.2789;   c.pid.kd1 = 2.58753;   c.pid.ki1 = 2.0;
 c.pid.kp2 = 25.21231; c.pid.kd2 = 3.42211;
 

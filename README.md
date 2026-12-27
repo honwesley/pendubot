@@ -1,6 +1,6 @@
 # Pendubot
 
-MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the shoulder and a free elbow. The arm swings up from hanging and balances upright. The goal is to compare PID, LQR, NMPC and fuzzy control on the same plant.
+MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the shoulder and a free elbow. The arm swings up from hanging and balances upright. The goal is to compare PID, LQR, NMPC and fuzzy control on the same plant. This is a simulation and modeling project, with no hardware.
 
 ![Swing-up in Simulink](results/swingup_simulink.png)
 
@@ -15,10 +15,12 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | Swing-up with LQR balance | Done |
 | LQR balance and disturbance tests | Done |
 | PID and fuzzy | Done |
-| NMPC | Written, being tested |
-| Comparison and added-mass tests | Not started |
+| NMPC | Done |
+| Draft CAD model | Done, not used in the simulation |
+| Comparison over many starts | Written, being tested |
+| Added-mass test | Not started |
 
-**Masses are not final.** Masses, centers of mass and inertias are solid-bar estimates until CAD values go in. The 3 N·m torque limit and shoulder friction are assumptions. A first-draft CAD model is in `cad/`. Its masses are also estimates, and `params.m` does not use them. See [the CAD notes](cad/CAD_NOTES.md).
+**Nothing here was measured.** Masses, centers of mass and inertias are solid-bar estimates. The 3 N·m torque limit and shoulder friction are assumptions. The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
 
 ## Run it
 
@@ -33,6 +35,7 @@ check_random_starts     % 20 random starts
 check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
 check_nmpc              % NMPC against LQR, takes a few minutes
+compare_controllers     % all four on the same tests, takes several minutes
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
@@ -47,7 +50,7 @@ Run `init_pendubot` before opening a model by hand.
 
 ## Results so far
 
-Simulation only, from MATLAB R2026b with the placeholder masses.
+Simulation only, from MATLAB R2026b with the solid-bar masses.
 
 | Check | Result |
 |---|---|
@@ -68,17 +71,33 @@ LQR recovers from a lean of up to 25 deg on link 1. The Simulink and plain MATLA
 
 ![LQR in Simulink](results/lqr_simulink.png)
 
-**LQR, PID and fuzzy** on the same tests, time to get back within 2 deg:
+**All four controllers** on the same tests, time to get back within 2 deg:
 
-| Test | LQR | PID | Fuzzy |
-|---|---|---|---|
-| 5 deg start on link 1 | 0.87 s | 2.53 s | 0.91 s |
-| Push on link 2, after it ends | 0.75 s | 2.04 s | 0.77 s |
-| Swing-up from hanging, one run | 2.28 s | 5.39 s | 1.32 s |
+| Test | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 5 deg start on link 1 | 0.87 s | 2.53 s | 0.91 s | 0.87 s |
+| Push on link 2, after it ends | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+| Swing-up from hanging, one run | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
 
 One swing-up run is not a fair ranking, because the time depends on when the arm happens to come close to upright. The fuzzy controller uses the LQR gains to build its inputs.
 
-![Push test, all three controllers](results/controllers_pulse.png)
+![Push test: LQR, PID and fuzzy](results/controllers_pulse.png)
+
+**NMPC against LQR from larger leans.** For small leans they behave almost the same. NMPC recovers from larger ones, because it plans around the torque limit:
+
+| Lean on link 1 | LQR | NMPC |
+|---|---|---|
+| 20 deg | 1.19 s | 1.15 s |
+| 25 deg | 1.31 s | 1.04 s |
+| 28 deg | Falls | 1.08 s |
+| 32 deg | Falls | 0.85 s |
+| 36 deg | Falls | Did not settle in 2.5 s |
+
+![LQR falls from 32 deg, NMPC balances](results/nmpc_vs_lqr.png)
+
+In balance-only tests, the arm counts as fallen once link 1 passes 90 deg, and the motor switches off.
+
+NMPC took 1.3 ms per solve on a Mac (median). The worst solve took 46.6 ms, longer than the 10 ms between plans. The simulation waits for each solve, so this does not affect the motion.
 
 ![Closed-loop Simulink model](results/simulink_closed_loop.png)
 
@@ -95,7 +114,7 @@ One swing-up run is not a fair ranking, because the time depends on when the arm
 | `matlab/` | Parameters, dynamics, controllers, checks, animation |
 | `simulink/` | Models, build scripts, tests |
 | `results/` | Figures and videos |
-| `cad/` | First-draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
+| `cad/` | Draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
 | `docs/derivation.md` | Equations of motion and linear model |
 | `OUTLINE.md` | Short to-do list |
 | `HANDOFF.md` | Full detail for continuing the work with an LLM |
