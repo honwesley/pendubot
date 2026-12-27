@@ -1,0 +1,5 @@
+set,mass_kg,COM_from_joint_m,I_about_COM_kgm2
+"link1_group: all, with placeholder guesses",0.5765,0.1467,0.008302
+link1_group: without placeholder parts,0.5140,0.1306,0.007061
+"link2_group: all, with placeholder guesses",0.3449,0.1051,0.003331
+link2_group: without placeholder parts,0.3239,0.1119,0.003084

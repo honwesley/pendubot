@@ -1,0 +1,31 @@
+part,quantity,kind,material_assumed,mass_each_g
+link,2,machined,6061-T6,259.4
+shoulder_hub,1,machined,6061-T6,131.8
+elbow_housing,1,machined,6061-T6,50.3
+elbow_shaft,1,machined,7075-T6,43.8
+shaft_shim,1,hardware,steel,0.4
+encoder2_plate,1,machined,6061-T6,21.4
+motor_plate,1,machined,6061-T6,294.9
+motor_rod,4,machined,6061-T6,68.7
+back_plate,1,machined,6061-T6,659.5
+post,1,machined,6061-T6 tube,3262.3
+base_angle,4,machined,6061-T6 angle,112.0
+base_plate,1,machined,6061-T6,5193.1
+bearing_688,2,purchased,steel,5.0
+shaft_collar_8mm,1,purchased,steel,14.0
+standoff_M3x50,4,purchased,aluminum,3.8
+coupling_PLACEHOLDER,1,placeholder,aluminum guess,15.3
+encoder1_PLACEHOLDER,1,placeholder,2.0 g/cc guess,61.1
+encoder2_PLACEHOLDER,1,placeholder,2.0 g/cc guess,62.5
+encoder2_shaft_PLACEHOLDER,1,placeholder,steel guess,5.7
+motor_body_PLACEHOLDER,1,placeholder,5.0 g/cc guess,2693.0
+motor_shaft_PLACEHOLDER,1,placeholder,steel guess,152.5
+controller_board_PLACEHOLDER,1,placeholder,"FR4, bare",18.8
+board_standoff_M3x12,4,purchased,aluminum,1.0
+screw_M4x12_flat,12,hardware,steel,1.6
+screw_M3x10_cap,7,hardware,steel,1.1
+screw_M5x25_cap,1,hardware,steel,5.8
+screw_M6x12_cap,16,hardware,steel,5.9
+screw_M6x16_cap,6,hardware,steel,6.8
+screw_M6x20_cap,12,hardware,steel,7.6
+screw_M3x6_cap,4,hardware,steel,0.8

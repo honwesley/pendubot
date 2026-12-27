@@ -17,12 +17,12 @@
 - ✅ 3.2 Build it in Simulink
 - ✅ 3.3 Tune the switching
 
-**4. LQR** (scripts are written, run them)
-- 4.1 Check the linear model
-- 4.2 Choose Q and R
-- 4.3 Balance and disturbance tests
+**4. LQR**
+- ✅ 4.1 Check the linear model
+- ✅ 4.2 Choose Q and R
+- ✅ 4.3 Balance and disturbance tests
 
-**5. Other controllers**
+**5. Other controllers** (5.0 to 5.2 are written, run them)
 - 5.0 Shared controller code
 - 5.1 PID
 - 5.2 Fuzzy

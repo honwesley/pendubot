@@ -7,14 +7,25 @@ function c = controller_params(p)
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
 % demo, except Tpredict.
-% K and P are recomputed from p, so new CAD values update them automatically.
+% K and P are recomputed from p, so new CAD values update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
+
+c.kind = 'lqr';               % balance controller: 'lqr', 'pid' or 'fuzzy'
 
 % --- Balance: LQR, tau = -K*z ---
 c.Q = diag([10 40 1 1]);      % weights on q1, q2, q1dot, q2dot
 c.R = 2;                      % weight on torque
 [A, B] = pendubot_linearize(p);
 [c.K, c.P] = lqr(A, B, c.Q, c.R);
+
+% --- Balance: PID on link 1 plus PD on link 2's absolute angle ---
+% Positive signs are right here: pushing link 1 one way whips link 2 the other way.
+% Portfolio demo gains, NOT recomputed from p. Retune after the CAD values go in.
+c.pid.kp1 = 3.2789;   c.pid.kd1 = 2.58753;   c.pid.ki1 = 2.0;
+c.pid.kp2 = 25.21231; c.pid.kd2 = 3.42211;
+
+% --- Balance: fuzzy ---
+c.fuzzyScale = 30;            % input and output scale [N*m]
 
 % --- Energy swing-up ---
 c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
@@ -26,5 +37,5 @@ c.kick = 8;                   % extra push when the arm is at rest [rad/s^2]
 % --- Switching, on the LQR cost-to-go V = z'*P*z ---
 c.Vcatch = 40;                % consider balancing when V drops below this
 c.Vlose  = 120;               % balance -> swing-up when V rises above this
-c.Tpredict = 0.4;             % balance only if LQR holds it in a simulation this long [s]
+c.Tpredict = 0.4;             % balance only if a simulation this long says it will hold [s]
 end

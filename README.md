@@ -13,8 +13,9 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | Equations of motion, plant, validation | Done |
 | Simulink plant | Done |
 | Swing-up with LQR balance | Done |
-| LQR balance and disturbance tests | In progress |
-| PID, fuzzy, NMPC | Next |
+| LQR balance and disturbance tests | Done |
+| PID and fuzzy | Written, being tested |
+| NMPC | Next |
 | Comparison and added-mass tests | Not started |
 
 **Masses are not final.** Masses, centers of mass and inertias are solid-bar estimates until CAD values go in. The 3 N·m torque limit and shoulder friction are assumptions.
@@ -30,11 +31,13 @@ check_swingup           % swing-up without Simulink
 animate_pendubot(t, X, U, p, 'swingup')     % saves a video in results/
 check_random_starts     % 20 random starts
 check_lqr               % LQR design, balance and pulse tests
+check_controllers       % LQR, PID and fuzzy side by side
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
 test_closed_loop        % Simulink swing-up
 test_lqr_simulink       % Simulink balance and pulse tests
+test_controllers_simulink   % all three controllers in Simulink
 open_system('pendubot_closed_loop')
 ```
 
@@ -51,6 +54,17 @@ Simulation only, from MATLAB R2026b with the placeholder masses.
 | Swing-up from hanging, both links stay within 2 deg | From 2.28 s |
 | Swing-up from 20 random starts near hanging | 20 of 20 balanced, median 2.35 s, slowest 4.69 s |
 | Peak motor torque | 3 N·m, at the limit |
+
+**LQR**, with `Q = diag([10 40 1 1])` and `R = 2`:
+
+| Test | Back within 2 deg | Peak, link 1 / link 2 | Peak torque |
+|---|---|---|---|
+| 5 deg start on link 1 | 0.87 s | 10.40 / 12.55 deg | 2.56 N·m |
+| 0.05 N·m push on link 2 for 0.1 s | 0.75 s after it ends | 6.95 / 10.23 deg | 0.27 N·m |
+
+LQR recovers from a lean of up to 25 deg on link 1. The Simulink and plain MATLAB runs agree to within 0.02 deg.
+
+![LQR in Simulink](results/lqr_simulink.png)
 
 ![Closed-loop Simulink model](results/simulink_closed_loop.png)
 
