@@ -12,7 +12,8 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 |---|---|
 | Equations of motion, plant, validation | Done |
 | Simulink plant | Done |
-| Swing-up with LQR balance | Works, switching rule being improved |
+| Swing-up with LQR balance | Done |
+| LQR balance and disturbance tests | In progress |
 | PID, fuzzy, NMPC | Next |
 | Comparison and added-mass tests | Not started |
 
@@ -28,10 +29,12 @@ validate_plant          % plant checks
 check_swingup           % swing-up without Simulink
 animate_pendubot(t, X, U, p, 'swingup')     % saves a video in results/
 check_random_starts     % 20 random starts
+check_lqr               % LQR design, balance and pulse tests
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
 test_closed_loop        % Simulink swing-up
+test_lqr_simulink       % Simulink balance and pulse tests
 open_system('pendubot_closed_loop')
 ```
 
@@ -45,7 +48,8 @@ Simulation only, from MATLAB R2026b with the placeholder masses.
 |---|---|
 | Energy drift over 10 s, no friction or torque | 1.43e-10 J |
 | Simulink vs `ode45`, 2 s fall | 3.98e-06 rad |
-| Swing-up from hanging, both links stay within 2 deg | From 3.82 s, first switching rule |
+| Swing-up from hanging, both links stay within 2 deg | From 2.28 s |
+| Swing-up from 20 random starts near hanging | 20 of 20 balanced, median 2.35 s, slowest 4.69 s |
 | Peak motor torque | 3 N·m, at the limit |
 
 ![Closed-loop Simulink model](results/simulink_closed_loop.png)

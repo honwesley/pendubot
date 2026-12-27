@@ -13,11 +13,11 @@
 - 2.3 Retest
 
 **3. Swing-up and balance**
-- 3.1 Test swing-up in MATLAB
+- ✅ 3.1 Swing-up in MATLAB
 - ✅ 3.2 Build it in Simulink
-- 3.3 Test the new switching rule (code is written)
+- ✅ 3.3 Tune the switching
 
-**4. LQR**
+**4. LQR** (scripts are written, run them)
 - 4.1 Check the linear model
 - 4.2 Choose Q and R
 - 4.3 Balance and disturbance tests

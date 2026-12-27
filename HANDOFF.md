@@ -34,12 +34,16 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `matlab/can_balance.m` | `ok = can_balance(z, p, c)`: simulates LQR 0.4 s ahead to decide if it would hold |
 | `matlab/check_swingup.m` | Swing-up from hanging without Simulink |
 | `matlab/check_random_starts.m` | Swing-up from 20 random starts |
+| `matlab/run_lqr.m` | `r = run_lqr(x0, T, d2, K, p)`: balance-only LQR run |
+| `matlab/run_metrics.m` | `m = run_metrics(r, tPulseEnd)`: settling, recovery, peaks, torque |
+| `matlab/check_lqr.m` | Section 4 checks, Q and R comparison, 2 figures |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name')`: plays a run and saves an MP4 |
 | `simulink/init_pendubot.m` | Sets paths, `p`, `c`, `x0`, `tau_test`, `d2` |
 | `simulink/build_plant_model.m` | Builds `pendubot_plant.slx` from code |
 | `simulink/test_simulink_plant.m` | Simulink checks, 3 PASS lines |
 | `simulink/build_closed_loop_model.m` | Builds `pendubot_closed_loop.slx` |
 | `simulink/test_closed_loop.m` | Closed-loop checks, 4 PASS lines |
+| `simulink/test_lqr_simulink.m` | LQR balance and pulse tests in Simulink, 2 PASS lines |
 | `simulink/sfun_pendubot_*.m` | Level-2 MATLAB S-functions that call the `matlab/` files, no C compiler needed |
 | `docs/derivation.md` | Equations of motion |
 
@@ -91,9 +95,9 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placehold
 |---|---|
 | Parameters, dynamics, energy, validation | Done, passed in Wesley's MATLAB R2026b |
 | Simulink plant | Done, passed in Wesley's Simulink |
-| 3.2 Closed-loop Simulink model | Done, 4 checks passed in Wesley's Simulink, with the first switching rule |
-| 3.3 New switching rule (`can_balance.m`) | In the repo, tested outside MATLAB only. Check with 3.1 to 3.3 |
-| PID, fuzzy, test runner, metrics | Code is in this file, tested in Octave only, not in the repo yet |
+| 3 Swing-up, switching rule, closed-loop Simulink model | Done, passed in Wesley's MATLAB and Simulink |
+| 4 LQR tests (`check_lqr.m`, `test_lqr_simulink.m`) | In the repo, `check_lqr` tested in Octave, `test_lqr_simulink` not run yet |
+| PID, fuzzy, test runner | Code is in this file, tested in Octave only, not in the repo yet |
 | NMPC | Untested skeleton in 5.3 |
 | 7.1 Animation | Works in Wesley's MATLAB. Final videos wait for CAD values |
 | 7.2 README | Started, update it after every step |
@@ -182,10 +186,10 @@ check_swingup
 - `controller_params.m` holds every gain. The LQR gain is recomputed from `params.m`.
 - `hybrid_controller.m` switches between the two using `V = z'*P*z`, a measure of distance from upright. It starts balancing when `V` is below `Vcatch = 40` **and** `can_balance.m` predicts that LQR will hold. It gives up above `Vlose = 120`.
 
-**Reference:** from hanging, both links stay within 2 deg from about 2.28 s, with 1 mode switch and torque hitting the 3 N·m limit.
+**Confirmed in Wesley's MATLAB:** from hanging, both links stay within 2 deg from 2.28 s, with 1 mode switch and torque hitting the 3 N·m limit.
 
 ### 3.2 Build it in Simulink
-These files are in `simulink/`. All four checks passed in Wesley's Simulink on the first version of the switching rule: upright to 2.58e-07 deg, inside 2 deg from 3.82 s, 13 mode switches, and an exact match with plain MATLAB over the first second. Rerun the test with the new rule from 3.3. The model does not need rebuilding.
+These files are in `simulink/`. All four checks passed in Wesley's Simulink with the current switching rule: upright to 6.92e-10 deg, inside 2 deg from 2.28 s, 1 mode switch, and an exact match with plain MATLAB over the first second.
 
 - `sfun_pendubot_controller.m`: Level-2 S-function at 1 kHz. Input `x`, output `[tau; mode]`, parameters `p, c`. It stores `mode` in a Dwork and calls `hybrid_controller.m`.
 - `build_closed_loop_model.m`: copies `pendubot_plant.slx` to `pendubot_closed_loop.slx`, replaces the constant torque with the controller, logs `mode_log`, and adds the joint 2 pulse. The pulse size is `d2`, on from 1.0 s to 1.1 s.
@@ -206,11 +210,13 @@ The fix is `can_balance.m`. When `V` drops below `Vcatch`, it simulates LQR 0.4 
 
 ```matlab
 cd matlab
-check_swingup            % expect about 2.28 s and 1 switch
-check_random_starts      % 20 starts, expect all balanced
+check_swingup            % 2.28 s and 1 switch
+check_random_starts      % 20 of 20 balanced
 cd ../simulink
 test_closed_loop         % 4 PASS lines
 ```
+
+**Confirmed in Wesley's MATLAB:** 20 of 20 random starts balanced, median 2.35 s, slowest 4.69 s, 1.4 switches on average. The hanging test went from 3.82 s and 13 switches to 2.28 s and 1 switch.
 
 **Reference**, 400 random starts near hanging (link 1 within 17 deg, small speeds), 12 s each, from a separate Python copy of the model:
 
@@ -227,36 +233,60 @@ It also settled 400 of 400 starts at any angle, with speeds up to 5 and 10 rad/s
 - Swing-up also depends on the model being right. Retest after the CAD values go in, and with the wrong masses in 6.3.
 - The prediction takes 200 model steps. It only runs in swing-up mode when the arm is near upright. That is fine in simulation, but check the time on the real motor board later.
 
-**Done when:** all three scripts pass and the switch counts are near 1.
+**Done** with placeholder masses. Repeat after the CAD values go in.
 
 ---
 
 ## 4. LQR
 
-### 4.1 Check the linear model
+All of section 4 runs from two scripts:
 ```matlab
-p = params();
-[A, B] = pendubot_linearize(p);
-rank(ctrb(A, B))          % must be 4
-eig(A)                    % two positive values: unstable upright
+cd matlab
+check_lqr                % 5 PASS lines, a Q and R table, 2 figures
+cd ../simulink
+test_lqr_simulink        % 2 PASS lines, 1 figure
 ```
-**Reference:** rank 4, and `A` matches a numerical derivative of `pendubot_dynamics` to about 3e-10. Open-loop eigenvalues are 13.53, 5.06, -5.09 and -13.68.
+
+### 4.1 Check the linear model
+`check_lqr` compares the linear model with a numerical derivative of the full model, then checks controllability and stability.
+
+**Reference:** they match to about 3e-10, and the controllability matrix has rank 4.
+
+| | Real parts of eigenvalues |
+|---|---|
+| Open loop | -13.675, -5.086, 5.055, 13.525 |
+| With LQR | -172.782, -6.030, -6.030, -3.853 |
+
+Two positive open-loop values mean the arm falls on its own. All LQR values are negative, so it is stable near upright.
 
 ### 4.2 Choose Q and R
-Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo.
+Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo. They give `K = [-29.311 -25.212 -6.466 -3.422]`, with `tau = -K*z`.
 
-**Reference:** `K = [-29.311 -25.212 -6.466 -3.422]`, with `tau = -K*x`. Closed-loop eigenvalues are -172.8, -6.03 ± 0.22i and -3.85.
+**Reference** from `check_lqr`:
 
-Raise an angle weight for tighter angles, or raise `R` for less torque. Record what you tried and why you kept the final choice.
+| Choice | Q diagonal | R | 5 deg settling | Pulse peak, link 2 | RMS torque | Largest start that recovers |
+|---|---|---|---|---|---|---|
+| **Current** | 10, 40, 1, 1 | 2 | 0.87 s | 10.23 deg | 0.088 N·m | 25 deg |
+| Less torque | 10, 40, 1, 1 | 8 | 0.86 s | 10.84 deg | 0.077 N·m | 24 deg |
+| More torque | 10, 40, 1, 1 | 0.5 | 0.87 s | 9.92 deg | 0.102 N·m | 26 deg |
+| Tighter angles | 40, 160, 1, 1 | 2 | 0.69 s | 10.43 deg | 0.110 N·m | 20 deg |
+| More damping | 10, 40, 4, 4 | 2 | 1.23 s | 9.93 deg | 0.095 N·m | 29 deg |
+
+**Recommendation:** keep the current values. They sit in the middle. Tighter angles settle faster but recover from smaller starts, and more damping does the opposite. Changing `Q` or `R` also changes `P`, so `Vcatch` and the swing-up checks would need repeating.
 
 ### 4.3 Balance and disturbance tests
-1. **Balance:** set `x0 = p.x0_balance` (5 deg on link 1) and run 5 s.
-2. **Impulse:** set `x0 = p.x0_upright`. Set `d2 = 0.05` in the workspace. The closed-loop model from 3.2 applies it to joint 2 from 1.0 s to 1.1 s.
-3. **Limit:** increase the starting angle until it fails.
+- **Balance:** start 5 deg off on link 1.
+- **Pulse:** start upright, then 0.05 N·m on joint 2 from 1.0 s to 1.1 s. In Simulink, set `d2 = 0.05`.
+- `test_lqr_simulink` repeats both in Simulink and compares with plain MATLAB.
 
-**Reference for LQR:** the 5 deg test settles within 2 deg in 0.87 s with 2.56 N·m peak torque. The pulse peaks at 7.0 deg on link 1 and 10.2 deg on link 2. Balancing alone, with switching turned off, recovers from 25 deg on link 1 and fails from 26 deg.
+**Reference:**
 
-**Done when:** you have plots of both tests in `results/`.
+| Test | Settling or recovery | Peak, link 1 / link 2 | Peak torque | RMS torque, 5 s |
+|---|---|---|---|---|
+| 5 deg start | 0.87 s | 10.40 / 12.55 deg | 2.56 N·m | 0.088 N·m |
+| Pulse | 0.75 s after it ends | 6.95 / 10.23 deg | 0.27 N·m | 0.057 N·m |
+
+**Done when:** both scripts pass, and the user's numbers are in the README.
 
 ---
 
@@ -351,7 +381,7 @@ for k = 1:round(c.Tpredict/h)
     x  = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
 end
 e  = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
-ok = e.'*c.P*e < V0;
+ok = e.'*c.P*e <= V0;
 end
 ```
 5. In `sfun_pendubot_controller.m`, give the PID its memory:
@@ -541,30 +571,7 @@ The 2 deg band is a choice. Keep it the same for everyone and state it.
 
 If a run never settles, write "did not settle". Never leave out failed runs. Compute times are from a laptop, not the motor board, so label them that way.
 
-Create `matlab/run_metrics.m`:
-```matlab
-function m = run_metrics(r, tPulseEnd)
-%RUN_METRICS  Metrics for one run. Angles in degrees. tPulseEnd = 0 if no pulse.
-band = 2;                                             % settling band [deg], a choice
-ang  = atan2(sin(r.x(1:2,:)), cos(r.x(1:2,:)))*180/pi;
-worst = max(abs(ang));
-last = find(worst > band, 1, 'last');
-if isempty(last), m.settle = 0;
-elseif last == numel(r.t), m.settle = NaN;            % NaN means did not settle
-else, m.settle = r.t(last+1); end
-m.recovery  = max(0, m.settle - tPulseEnd);
-if isnan(m.settle), m.recovery = NaN; end
-m.peak1     = max(abs(ang(1,:)));
-m.peak2     = max(abs(ang(2,:)));
-s0 = sign(ang(1,1));
-m.overshoot = max([0, -s0*ang(1,:)])*(s0 ~= 0);       % link 1, past upright
-m.sse       = mean(worst(r.t >= r.t(end) - 1));       % last 1 s
-m.tauPeak   = max(abs(r.tau));
-m.tauRms    = sqrt(mean(r.tau.^2));
-m.cpuMed    = median(r.cpu)*1e6;                      % [us]
-m.cpuMax    = max(r.cpu)*1e6;
-end
-```
+Use `matlab/run_metrics.m`, which is already in the repo.
 
 Pass `tPulseEnd = 1.1` for the pulse test and 0 otherwise. Overshoot only makes sense for the 5 deg test.
 
@@ -870,7 +877,7 @@ for k = 1:round(c.Tpredict/h)
     x  = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
 end
 e  = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
-ok = e.'*c.P*e < V0;
+ok = e.'*c.P*e <= V0;
 end
 ```
 
@@ -901,6 +908,66 @@ else
     tau = swingup_control(x, p, c);
 end
 tau = max(-p.tauMax, min(p.tauMax, tau));
+end
+```
+
+### `matlab/run_lqr.m`
+```matlab
+function r = run_lqr(x0, T, d2, K, p)
+%RUN_LQR  Balance-only LQR run in plain MATLAB, with the torque limit.
+%   d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s. Use 0 for none.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+h = p.Ts;  N = round(T/h);
+r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;
+r.tau = zeros(1, N);  r.cpu = zeros(1, N);
+for k = 1:N
+    x   = r.x(:,k);
+    z   = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
+    tau = max(-p.tauMax, min(p.tauMax, -K*z));
+    r.tau(k) = tau;
+    on  = r.t(k) > 1.0 - h/2 && r.t(k) < 1.1 - h/2;
+    d   = [0; d2*on];
+    k1 = pendubot_dynamics(x, tau, p, d);
+    k2 = pendubot_dynamics(x + h/2*k1, tau, p, d);
+    k3 = pendubot_dynamics(x + h/2*k2, tau, p, d);
+    k4 = pendubot_dynamics(x + h*k3, tau, p, d);
+    r.x(:,k+1) = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
+end
+end
+```
+
+### `matlab/run_metrics.m`
+```matlab
+function m = run_metrics(r, tPulseEnd)
+%RUN_METRICS  Metrics for one run. Angles in degrees. tPulseEnd = 0 if no pulse.
+%   r has t (1-by-N+1), x (4-by-N+1), tau (1-by-N) and cpu (1-by-N, seconds).
+%   NaN means the run did not settle.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+band = 2;                                             % settling band [deg], a choice
+ang  = atan2(sin(r.x(1:2,:)), cos(r.x(1:2,:)))*180/pi;
+worst = max(abs(ang));
+last = find(worst > band, 1, 'last');
+if isempty(last), m.settle = 0;
+elseif last == numel(r.t), m.settle = NaN;            % NaN means did not settle
+else, m.settle = r.t(last+1); end
+m.recovery  = max(0, m.settle - tPulseEnd);
+if isnan(m.settle), m.recovery = NaN; end
+m.peak1     = max(abs(ang(1,:)));
+m.peak2     = max(abs(ang(2,:)));
+s0 = sign(ang(1,1));
+m.overshoot = max([0, -s0*ang(1,:)])*(s0 ~= 0);       % link 1, past upright
+m.sse       = mean(worst(r.t >= r.t(end) - 1));       % last 1 s
+m.tauPeak   = max(abs(r.tau));
+m.tauRms    = sqrt(mean(r.tau.^2));
+m.cpuMed    = median(r.cpu)*1e6;                      % [us]
+m.cpuMax    = max(r.cpu)*1e6;
 end
 ```
 
@@ -990,6 +1057,84 @@ subplot(2,1,1); bar(settle); grid on; ylabel('Time to 2 deg [s]');
 title('Swing-up from random starts near hanging');
 subplot(2,1,2); bar(switches); grid on; ylabel('Mode switches'); xlabel('Run');
 print(fig, fullfile(fileparts(mfilename('fullpath')), '..', 'results', 'random_starts.png'), '-dpng', '-r150');
+```
+
+### `matlab/check_lqr.m`
+```matlab
+%CHECK_LQR  Section 4: linear model, Q and R comparison, balance and pulse tests.
+% Run from the matlab folder. Saves two PNGs in ../results.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Start angle, pulse size and the 2 deg band are test choices.
+
+p = params();  c = controller_params(p);
+outdir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
+fprintf('Mass data: %s\n\n', p.massSource);
+
+% --- 4.1 Linear model ---
+[A, B] = pendubot_linearize(p);
+An = zeros(4);  e = 1e-6;                      % numerical derivative of the full model
+for i = 1:4
+    dx = zeros(4,1);  dx(i) = e;
+    An(:,i) = (pendubot_dynamics(dx, 0, p) - pendubot_dynamics(-dx, 0, p))/(2*e);
+end
+Bn = (pendubot_dynamics(zeros(4,1), e, p) - pendubot_dynamics(zeros(4,1), -e, p))/(2*e);
+report('Linear model vs numerical derivative', max(max(abs([A B] - [An Bn]))), 1e-4);
+report('Controllable (0 = rank 4)', 4 - rank([B, A*B, A^2*B, A^3*B]), 0.5);
+report('Slowest closed-loop eigenvalue, real part', max(real(eig(A - B*c.K))), 0);
+fprintf('      Open-loop eigenvalues:   %s\n', num2str(sort(real(eig(A))).', '%9.3f'));
+fprintf('      Closed-loop, real parts: %s\n', num2str(sort(real(eig(A - B*c.K))).', '%9.3f'));
+fprintf('      K = [%s]\n\n', num2str(c.K, '%9.3f'));
+
+% --- 4.2 Compare Q and R choices ---
+names = {'Current', 'Less torque', 'More torque', 'Tighter angles', 'More damping'};
+Qs = {[10 40 1 1], [10 40 1 1], [10 40 1 1], [40 160 1 1], [10 40 4 4]};
+Rs = [2 8 0.5 2 2];
+fprintf('%-15s %8s %9s %9s %9s %10s\n', 'Choice', 'Settle', 'Peak q1', 'Pulse q2', 'RMS tau', 'Max start');
+for i = 1:numel(Rs)
+    K  = lqr(A, B, diag(Qs{i}), Rs(i));
+    m1 = run_metrics(run_lqr(p.x0_balance, 5, 0, K, p), 0);
+    m2 = run_metrics(run_lqr(p.x0_upright, 5, 0.05, K, p), 1.1);
+    lim = 0;                                   % largest link 1 start that settles, 1 deg steps
+    for a = 15:45
+        m = run_metrics(run_lqr([a*pi/180; 0; 0; 0], 4, 0, K, p), 0);
+        if isnan(m.settle), break; end
+        lim = a;
+    end
+    fprintf('%-15s %6.2f s %5.2f deg %5.2f deg %5.3f N*m %6d deg\n', ...
+        names{i}, m1.settle, m1.peak1, m2.peak2, m1.tauRms, lim);
+end
+
+% --- 4.3 Balance and pulse tests with the gain in controller_params ---
+fprintf('\n');
+r1 = run_lqr(p.x0_balance, 5, 0, c.K, p);      m1 = run_metrics(r1, 0);
+r2 = run_lqr(p.x0_upright, 5, 0.05, c.K, p);   m2 = run_metrics(r2, 1.1);
+report('5 deg start: settling time [s]', m1.settle, 5);
+report('Pulse: recovery time [s]', m2.recovery, 3.9);
+fprintf('      5 deg start: peak %.2f / %.2f deg, torque peak %.2f, RMS %.3f N*m\n', ...
+    m1.peak1, m1.peak2, m1.tauPeak, m1.tauRms);
+fprintf('      Pulse:       peak %.2f / %.2f deg, torque peak %.2f, RMS %.3f N*m\n', ...
+    m2.peak1, m2.peak2, m2.tauPeak, m2.tauRms);
+
+plot_run(r1, 'LQR from 5 deg on link 1', fullfile(outdir, 'lqr_balance.png'));
+plot_run(r2, 'LQR with a 0.05 N m pulse on joint 2, 1.0 to 1.1 s', fullfile(outdir, 'lqr_pulse.png'));
+
+function report(name, value, limit)
+    if value < limit, r = 'PASS'; else, r = 'FAIL'; end
+    fprintf('%s  %s = %.3g (limit %.3g)\n', r, name, value, limit);
+end
+
+function plot_run(r, name, file)
+    fig = figure('Color', 'w');
+    subplot(2,1,1); plot(r.t, r.x(1:2,:)*180/pi, 'LineWidth', 1.5); grid on;
+    ylabel('Angle [deg]'); legend('q1', 'q2'); title(name);
+    subplot(2,1,2); plot(r.t(1:end-1), r.tau, 'LineWidth', 1.2); grid on;
+    ylabel('Torque [N m]'); xlabel('Time [s]');
+    print(fig, file, '-dpng', '-r150');
+end
 ```
 
 ### `matlab/animate_pendubot.m`
@@ -1259,4 +1404,43 @@ function check(name, value, limit)
     if value < limit, r = 'PASS'; else, r = 'FAIL'; end
     fprintf('%s  %s = %.3g (limit %.3g)\n', r, name, value, limit);
 end
+```
+
+### `simulink/test_lqr_simulink.m`
+```matlab
+%TEST_LQR_SIMULINK  Section 4.3: the LQR balance and pulse tests in Simulink.
+% Needs pendubot_closed_loop.slx. Saves ../results/lqr_simulink.png.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+run(fullfile(fileparts(mfilename('fullpath')), 'init_pendubot.m'));
+mdl = 'pendubot_closed_loop';
+load_system(fullfile(simdir, [mdl '.slx']));
+fprintf('Mass data: %s\n\n', p.massSource);
+
+names  = {'5 deg start', 'Pulse'};
+starts = {p.x0_balance, p.x0_upright};
+pulses = [0 0.05];                                        % joint 2 pulse [N*m]
+fig = figure('Color', 'w');
+for i = 1:2
+    x0 = starts{i};  d2 = pulses(i);
+    out = sim(mdl, 'StopTime', '5');
+    xs  = squeeze(out.x_log.Data);
+    if size(xs,2) ~= 4, xs = xs.'; end
+    ref = run_lqr(x0, 5, d2, c.K, p);                     % same test in plain MATLAB
+    dmax = max(max(abs(xs(:,1:2) - ref.x(1:2,:).')))*180/pi;
+    s.t = ref.t;  s.x = xs.';  s.tau = out.tau_log.Data(:).';  s.cpu = 0;
+    m = run_metrics(s, 1.1*(d2 ~= 0));
+    if dmax < 0.05 && ~isnan(m.settle), r = 'PASS'; else, r = 'FAIL'; end
+    fprintf('%s  %s: differs from MATLAB by %.3g deg (limit 0.05), recovers in %.2f s\n', ...
+        r, names{i}, dmax, m.recovery);
+    fprintf('      Peak %.2f / %.2f deg, peak torque %.2f N*m\n', m.peak1, m.peak2, m.tauPeak);
+    subplot(2,1,i); plot(ref.t, xs(:,1:2)*180/pi, 'LineWidth', 1.5); grid on;
+    ylabel('Angle [deg]'); legend('q1', 'q2'); title(['Simulink LQR: ' names{i}]);
+end
+xlabel('Time [s]');
+x0 = p.x0_balance;  d2 = 0;                               % back to the defaults
+print(fig, fullfile(simdir, '..', 'results', 'lqr_simulink.png'), '-dpng', '-r150');
 ```

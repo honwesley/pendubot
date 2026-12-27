@@ -27,5 +27,5 @@ for k = 1:round(c.Tpredict/h)
     x  = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
 end
 e  = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
-ok = e.'*c.P*e < V0;
+ok = e.'*c.P*e <= V0;
 end
