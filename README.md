@@ -17,8 +17,9 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | PID and fuzzy | Done |
 | NMPC | Done |
 | Draft CAD model | Done, not used in the simulation |
-| Comparison over many starts | Written, being tested |
-| Added-mass test | Not started |
+| Comparison over many starts | Done |
+| Added-mass test | Written, being tested |
+| Optional extras and launch video | Planned, see `OUTLINE.md` |
 
 **Nothing here was measured.** Masses, centers of mass and inertias are solid-bar estimates. The 3 N·m torque limit and shoulder friction are assumptions. The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
 
@@ -36,6 +37,7 @@ check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
 check_nmpc              % NMPC against LQR, takes a few minutes
 compare_controllers     % all four on the same tests, takes several minutes
+check_added_mass        % unknown mass on the arm, takes 5 to 10 minutes
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
@@ -79,7 +81,24 @@ LQR recovers from a lean of up to 25 deg on link 1. The Simulink and plain MATLA
 | Push on link 2, after it ends | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
 | Swing-up from hanging, one run | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
 
-One swing-up run is not a fair ranking, because the time depends on when the arm happens to come close to upright. The fuzzy controller uses the LQR gains to build its inputs.
+One swing-up run is not a fair ranking, because the time depends on when the arm happens to come close to upright. So each controller also ran from the same 100 starts near upright and 50 starts near hanging:
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Balanced, starts near upright | 72 of 100 | 75 of 100 | 72 of 100 | 80 of 100 |
+| Median time | 1.06 s | 3.30 s | 1.08 s | 1.05 s |
+| Swing-ups that worked | 50 of 50 | 50 of 50 | 50 of 50 | 49 of 50 |
+| Median time | 2.32 s | 5.06 s | 2.70 s | 2.53 s |
+
+Times only count the starts that worked. Starts near upright are within 30 deg on each joint and 1 rad/s.
+
+![Share of starts balanced over time](results/comparison_starts.png)
+
+![Which starts near upright worked](results/comparison_region.png)
+
+- **NMPC** recovers from the most starts, as fast as LQR.
+- **PID** balances slightly more starts than LQR but takes about three times as long.
+- **Fuzzy** is very close to LQR. The fuzzy controller uses the LQR gains to build its inputs.
 
 ![Push test: LQR, PID and fuzzy](results/controllers_pulse.png)
 
@@ -97,7 +116,7 @@ One swing-up run is not a fair ranking, because the time depends on when the arm
 
 In balance-only tests, the arm counts as fallen once link 1 passes 90 deg, and the motor switches off.
 
-NMPC took 1.3 ms per solve on a Mac (median). The worst solve took 46.6 ms, longer than the 10 ms between plans. The simulation waits for each solve, so this does not affect the motion.
+NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The worst solve ranged from 6.2 to 46.6 ms between runs. The simulation waits for each solve, so this does not affect the motion.
 
 ![Closed-loop Simulink model](results/simulink_closed_loop.png)
 

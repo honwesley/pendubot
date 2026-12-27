@@ -9,6 +9,7 @@
 % The starts are spread evenly over the ranges by a fixed formula, so every controller
 % and every computer gets the same ones.
 
+clear standard sets                                         % in case older variables use these names
 nSwing = 50;   rangeSwing = [0.3; 0.3; 1; 1];               % around hanging [rad, rad, rad/s, rad/s]
 nBal   = 100;  rangeBal   = [30*pi/180; 30*pi/180; 1; 1];   % around upright
 p = params();  c = controller_params(p);

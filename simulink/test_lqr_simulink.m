@@ -21,7 +21,7 @@ for i = 1:2
     if size(xs,2) ~= 4, xs = xs.'; end
     ref = run_lqr(x0, 5, d2, c.K, p);                     % same test in plain MATLAB
     dmax = max(max(abs(xs(:,1:2) - ref.x(1:2,:).')))*180/pi;
-    s.t = ref.t;  s.x = xs.';  s.tau = out.tau_log.Data(:).';  s.cpu = 0;
+    s = struct('t', ref.t, 'x', xs.', 'tau', out.tau_log.Data(:).', 'cpu', 0);
     m = run_metrics(s, 1.1*(d2 ~= 0));
     if dmax < 0.05 && ~isnan(m.settle), r = 'PASS'; else, r = 'FAIL'; end
     fprintf('%s  %s: differs from MATLAB by %.3g deg (limit 0.05), recovers in %.2f s\n', ...

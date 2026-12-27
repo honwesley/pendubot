@@ -75,7 +75,7 @@ This project is simulation and modeling only. The masses, centers of mass and in
 
 \begin{table}[H]
 \centering
-\caption{Time until both links stay within \SI{2}{\degree} of upright. For the push, time is counted from the end of the push.}
+\caption{Main results. The first three rows are the time until both links stay within \SI{2}{\degree} of upright, counted from the end of the push in the push test. The last two are the number of starts balanced.}
 \label{tab:summary}
 \begin{tabular}{lcccc}
 \toprule
@@ -84,6 +84,9 @@ Test & LQR & PID & Fuzzy & NMPC\\
 \SI{5}{\degree} start & \textbf{\SI{0.87}{\s}} & \SI{2.53}{\s} & \SI{0.91}{\s} & \textbf{\SI{0.87}{\s}}\\
 Push on joint 2 & \textbf{\SI{0.75}{\s}} & \SI{2.04}{\s} & \SI{0.77}{\s} & \textbf{\SI{0.75}{\s}}\\
 Swing-up from hanging, one run & \SI{2.28}{\s} & \SI{5.39}{\s} & \textbf{\SI{1.32}{\s}} & \SI{2.01}{\s}\\
+\midrule
+Balanced, 100 starts near upright & 72 & 75 & 72 & \textbf{80}\\
+Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -92,7 +95,9 @@ Swing-up from hanging, one run & \SI{2.28}{\s} & \SI{5.39}{\s} & \textbf{\SI{1.3
 \item \textbf{The simulated arm swings up from hanging and balances} with all four controllers, in both MATLAB and Simulink.
 \item \textbf{It also works from other starts.} With LQR, all 20 random starts near hanging balanced, with a median of \SI{2.35}{\s} and a slowest run of \SI{4.69}{\s}.
 \item \textbf{Checking ahead before balancing fixed the switching.} From hanging, the controller went from 13 mode switches and \SI{3.82}{\s} to 1 switch and \SI{2.28}{\s}.
-\item \textbf{NMPC recovers from larger leans.} It recovered from \SI{28}{\degree} and \SI{32}{\degree}, where LQR fell. Its slowest solve took \SI{46.6}{\ms} against a \SI{10}{\ms} deadline, so it cannot run in real time as written.
+\item \textbf{NMPC balances from the most starts.} It balanced 80 of 100 starts near upright, against 75 for PID and 72 each for LQR and fuzzy. It also recovers from a \SI{32}{\degree} lean, where LQR falls.
+\item \textbf{Swing-up is reliable with all four.} From 50 starts near hanging, only NMPC missed one. PID took about twice as long as the others.
+\item \textbf{NMPC usually finishes on time, but not always.} Its median solve took \SI{1.3}{\ms} against a \SI{10}{\ms} deadline, but the slowest took \SI{46.6}{\ms}.
 \item \textbf{The CAD draft is heavier than the simulated arm.} It estimates \SI{0.58}{\kg} and \SI{0.34}{\kg} for the two links, against \SI{0.24}{\kg} each in the simulation.
 \item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
 \end{itemize}
@@ -413,7 +418,7 @@ All four use the same swing-up, torque limit and switching logic. Only the balan
 \item \textbf{NMPC} predicts \SI{0.4}{\s} ahead with the full nonlinear model and the torque limit, and makes a new plan every \SI{10}{\ms}. It adds a correction to the LQR torque, and uses the same $Q$ and $R$.
 \end{itemize}
 
-\subsection{Results}
+\subsection{The three standard tests}
 
 \begin{table}[H]
 \centering
@@ -428,30 +433,28 @@ Test & Result & LQR & PID & Fuzzy & NMPC\\
 \multirow{4}{*}{\SI{5}{\degree} start} & Within \SI{2}{\degree} [s] & \textbf{0.87} & 2.53 & 0.91 & \textbf{0.87}\\
  & Peak, link 1 / 2 [deg] & 10.40 / 12.55 & 10.70 / 12.71 & 10.28 / 12.24 & 10.43 / 12.57\\
  & Peak torque [N$\cdot$m] & 2.56 & 2.49 & 3.00 & 2.34\\
- & RMS torque [N$\cdot$m] & 0.088 & 0.090 & 0.091 & 0.110$^*$\\
+ & RMS torque [N$\cdot$m] & 0.088 & 0.090 & 0.091 & 0.085\\
 \midrule
 \multirow{4}{*}{Push} & Within \SI{2}{\degree} [s] & \textbf{0.75} & 2.04 & 0.77 & \textbf{0.75}\\
  & Peak, link 1 / 2 [deg] & 6.95 / 10.23 & 7.67 / 10.41 & 6.87 / 10.10 & 6.99 / 10.26\\
  & Peak torque [N$\cdot$m] & 0.27 & 0.24 & 0.27 & 0.26\\
- & RMS torque [N$\cdot$m] & 0.057 & 0.063 & 0.057 & 0.074$^*$\\
+ & RMS torque [N$\cdot$m] & 0.057 & 0.063 & 0.057 & 0.057\\
 \midrule
 \multirow{3}{*}{Swing-up} & Within \SI{2}{\degree} [s] & 2.28 & 5.39 & \textbf{1.32} & 2.01\\
  & Peak torque [N$\cdot$m] & 3.00 & 3.00 & 3.00 & 3.00\\
- & RMS torque [N$\cdot$m] & 0.528 & 0.533 & 0.385 & 0.662$^*$\\
+ & RMS torque [N$\cdot$m] & 0.528 & 0.533 & 0.385 & 0.513\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-$^*$\textbf{Do not compare NMPC's RMS torque directly.} Its runs were shorter (3, 3 and \SI{6}{\s}, against 5, 5 and \SI{10}{\s}), which raises the average. Spread over the same run lengths, and assuming no torque once the arm is still, it works out to about 0.085, 0.057 and \SI{0.513}{\Nm}. That is close to LQR. These three are calculated, not measured in a run.
-
-Simulink's angles stay within \SI{0.0153}{\degree} of MATLAB's. For swing-up, that angle comparison covers only the first second.
+RMS torque is over the full run, which is \SI{5}{\s} for the first two tests and \SI{10}{\s} for swing-up. Simulink's angles stay within \SI{0.0153}{\degree} of MATLAB's. For swing-up, that angle comparison covers only the first second.
 
 \begin{itemize}
 \item \textbf{LQR and fuzzy are nearly tied near upright.} That is expected, because the fuzzy controller is built from the LQR gains. It is not an independent design.
 \item \textbf{NMPC matches LQR for small motions.} That is also expected, because both use the same cost, and LQR is already the best answer when the arm stays near upright and the torque limit is not reached.
-\item \textbf{PID is slower because it overshoots.} It swings about \SI{3}{\degree} past upright, then creeps back as its integral term fades.
+\item \textbf{PID is slower because it overshoots.} From the \SI{5}{\degree} start it swings \SI{2.86}{\degree} past upright, then creeps back as its integral term fades. It is still \SI{0.48}{\degree} off on average over the last second, while the others are at almost zero.
 \item \textbf{Fuzzy reaches the \SI{3}{\Nm} limit from only a \SI{5}{\degree} lean}, so it has the least torque to spare at the start.
-\item \textbf{Fuzzy's faster swing-up is not proof that it is better.} It took over at about \SI{0.4}{\s}, while LQR and PID took over on a later pass at about \SI{0.7}{\s}. This is one start. A fair ranking needs many random starts.
+\item \textbf{One swing-up run is not a ranking.} Fuzzy took over at about \SI{0.4}{\s}, while LQR and PID took over on a later pass at about \SI{0.7}{\s}. The next section uses many starts instead.
 \end{itemize}
 
 \begin{figure}[H]
@@ -473,6 +476,62 @@ Simulink's angles stay within \SI{0.0153}{\degree} of MATLAB's. For swing-up, th
 \caption{LQR, PID and fuzzy on the same tests in MATLAB.}
 \label{fig:three}
 \end{figure}
+
+\subsection{Many starts}
+
+Every controller got the same starts, spread evenly over a range:
+\begin{itemize}
+\item \textbf{Balance only:} 100 starts within \SI{30}{\degree} of upright on each joint and up to \SI{1}{\radian\per\s}, \SI{5}{\s} each.
+\item \textbf{Swing-up:} 50 starts within about \SI{17}{\degree} of hanging on each joint and up to \SI{1}{\radian\per\s}, \SI{10}{\s} each.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Many starts in MATLAB. Times and torques cover only the starts each controller balanced, so the columns do not cover the same set of runs.}
+\label{tab:starts}
+\small
+\begin{tabular}{llllll}
+\toprule
+Test & Result & LQR & PID & Fuzzy & NMPC\\
+\midrule
+\multirow{4}{*}{Balance only} & Balanced, of 100 & 72 & 75 & 72 & \textbf{80}\\
+ & Median time [s] & 1.06 & 3.30 & 1.08 & 1.05\\
+ & Slowest time [s] & 1.35 & 4.42 & 1.27 & 1.48\\
+ & Median RMS torque [N$\cdot$m] & 0.178 & 0.196 & 0.180 & 0.190\\
+\midrule
+\multirow{4}{*}{Swing-up} & Balanced, of 50 & \textbf{50} & \textbf{50} & \textbf{50} & 49\\
+ & Median time [s] & 2.32 & 5.06 & 2.70 & 2.53\\
+ & Slowest time [s] & 5.55 & 8.23 & 6.35 & 5.19\\
+ & Median RMS torque [N$\cdot$m] & 0.649 & 0.495 & 0.818 & 0.844\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A run counts as balanced if both links stay within \SI{2}{\degree} for at least the last \SI{0.5}{\s}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{comparison_starts.png}
+\caption{Share of starts balanced over time.}
+\label{fig:starts}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{NMPC recovers from the most starts near upright.} It balanced every start that any other controller did, plus 5 that none of them could. Nobody balanced the other 20 (\cref{fig:region}).
+\item \textbf{NMPC does not use more torque for balancing.} Its \SI{0.190}{\Nm} median is higher than LQR's only because it includes harder starts. On the 71 starts that all four balanced, NMPC used the least: \SI{0.162}{\Nm}, against 0.178 for LQR, 0.175 for PID and 0.174 for fuzzy.
+\item \textbf{Fuzzy and NMPC usually swing up faster than LQR, although their medians look slower.} On the 49 starts that all four balanced, NMPC beat LQR in 45, typically by \SI{0.33}{\s}. Fuzzy beat LQR in 41, typically by \SI{0.53}{\s}. The medians mislead because LQR's times fall into two groups with a gap right at the middle.
+\item \textbf{PID is the slowest but uses the least torque in swing-up.} It was slower than LQR on all 49 of those starts, typically by \SI{3.0}{\s}.
+\item \textbf{NMPC failed one swing-up that the other three balanced.} The cause has not been looked into.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{comparison_region.png}
+\caption{Which balance starts worked. The starting speeds also differ, which is why failures and successes sit close together.}
+\label{fig:region}
+\end{figure}
+
+\textbf{The \SI{90}{\degree} rule affects NMPC's score.} In balance-only tests the motor switches off once link 1 passes \SI{90}{\degree}, and that counts as a fall. Without this rule, NMPC balanced 99 of 100, because it could swing the arm down and around and catch it again. The other three did not change. Those numbers come from \textbf{a separate copy of the model, not MATLAB}.
 
 \subsection{NMPC recovers from larger leans}
 
@@ -507,14 +566,31 @@ NMPC's limit is somewhere between \SI{32}{\degree} and \SI{36}{\degree}, against
 \label{fig:nmpc}
 \end{figure}
 
-An earlier LQR plot and video of this start showed link 1 spinning. That spinning meant nothing, because the test left the motor on after the arm had fallen. The motor now switches off once link 1 passes \SI{90}{\degree} in balance-only tests. LQR still falls and NMPC still recovers.
+An earlier LQR plot and video of this start showed link 1 spinning. That spinning meant nothing, because the test left the motor on after the arm had fallen. The motor now switches off once link 1 passes \SI{90}{\degree} in balance-only tests. LQR still falls and NMPC still recovers. Videos are in \repofile{results/lqr_lean32.mp4} and \repofile{results/nmpc_lean32.mp4}.
 
-\subsection{NMPC is too slow for real time}
+\subsection{NMPC usually meets its deadline, but not always}
+
+A new plan is due every \SI{10}{\ms}.
+
+\begin{table}[H]
+\centering
+\caption{NMPC solve times on Wesley's computer.}
+\label{tab:solve}
+\begin{tabular}{lll}
+\toprule
+Run & Median & Slowest\\
+\midrule
+\SI{5}{\degree} and push tests, first run & \SI{1.3}{\ms} & \SI{46.6}{\ms}\\
+\SI{5}{\degree} and push tests, second run & \SI{1.3}{\ms} & \SI{10.5}{\ms}\\
+100 balance starts & \SI{1.3}{\ms} & \SI{6.2}{\ms}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{itemize}
-\item \textbf{It can miss its deadline.} On Wesley's computer the median solve took \SI{1.3}{\ms} and the slowest \SI{46.6}{\ms}. A new plan is due every \SI{10}{\ms}.
-\item \textbf{The simulation hides this.} It waits for each solve, so a late plan never affects the motion.
-\item \textbf{The times cover only the \SI{5}{\degree} and push tests.} The arm is nearly still for much of those runs. Swing-up and large leans were not timed.
+\item \textbf{The slowest time changes a lot between runs of the same test.} That suggests the computer causes the spikes more than the problem does, but this was not tested.
+\item \textbf{The simulation hides late plans.} It waits for each solve, so a late plan never affects the motion.
+\item \textbf{Swing-up solves were not timed.}
 \end{itemize}
 
 \subsection{Limits of this comparison}
@@ -563,8 +639,8 @@ Using these masses in the simulation would mean rerunning every controller test.
 \toprule
 Item & Why it matters\\
 \midrule
-Many random swing-up starts, all four controllers & One start cannot rank them\\
 Added-mass tests & Shows how each controller copes with a wrong model\\
+Find out why NMPC failed one swing-up & The other three balanced that start\\
 Rerun with the CAD draft masses & Shows how much the assumed masses matter\\
 \bottomrule
 \end{tabular}

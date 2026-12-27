@@ -31,12 +31,28 @@ Simulation and modeling only. Nothing gets built or bought.
 - ✅ 5.3 NMPC
 
 **6. Compare**
-- 6.1 Same tests for all four (written, run `compare_controllers`)
-- 6.2 Metrics (same script)
-- 6.3 Added-mass sweep
+- ✅ 6.1 Same tests for all four
+- ✅ 6.2 Metrics
+- 6.3 Added-mass sweep (running now)
 
 **7. Publish**
 - 7.1 Final videos (animation script works)
 - 7.2 Final README results
+
+**8. Extras** (optional, all on a computer, pick any)
+- 8.1 Sensor noise and a state estimator
+- 8.2 Motor and encoder models
+- 8.3 Friction and time delay tests
+- 8.4 Controller in C, tested against MATLAB
+- 8.5 C code on a simulated microcontroller (after 8.4)
+- 8.6 Controller PCB in KiCad, schematic and layout only
+- 8.7 3D model in Simscape Multibody from the CAD
+- 8.8 Stress check of the links
+- 8.9 Automatic tests on GitHub
+- 8.10 MATLAB app with sliders
+
+**9. Launch video** (always last)
+- 9.1 Script and shot list
+- 9.2 Make the video
 
 **Get from Wesley:** repo access.
