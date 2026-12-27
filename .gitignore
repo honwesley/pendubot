@@ -1,0 +1,7 @@
+# Simulink and MATLAB generated files
+slprj/
+*.slxc
+*.slx.autosave
+*.slx.original
+*.asv
+.DS_Store

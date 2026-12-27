@@ -61,14 +61,14 @@ Energy obeys $\dot E = \tau\dot q_1 - b_1\dot q_1^2 - b_2\dot q_2^2$. It is cons
 
 The equations come from `pendubot-modeling.pdf` in the portfolio. They were re-derived from the kinematics with a symbolic solver and matched.
 
-Done so far, checked in MATLAB R2026b: `params.m` and `pendubot_dynamics.m`. Simulink, Control System, Fuzzy Logic, Model Predictive Control, Optimization, Simscape and Simscape Multibody are installed on Wesley's Mac.
+Done so far, checked in MATLAB R2026b: `params.m`, `pendubot_dynamics.m` and `validate_plant.m` (all six checks passed, with placeholder masses). Simulink, Control System, Fuzzy Logic, Model Predictive Control, Optimization, Simscape and Simscape Multibody are installed on Wesley's Mac.
 
 For the partner, in order:
 
 1. Read through this derivation and check it by hand where you want to.
-2. Run `matlab/validate_plant.m`. Every line should say PASS. It saves three plots in `results/`.
-3. Replace the six `TODO CAD` values in `matlab/params.m`, and change `p.massSource` to say where they came from. For each link: mass, distance from the driving joint to the center of mass, and inertia about the center of mass, about the axis parallel to the joint. Count everything that moves with the link, including encoder 2 and the coupling on link 1. Until then they are solid-bar estimates, not CAD values.
-4. Run `validate_plant.m` again with the CAD values.
-5. Build the Simulink plant around `pendubot_dynamics.m`: torque saturation at `p.tauMax`, and scopes for the angles, rates, torque and energy.
+2. Replace the six `TODO CAD` values in `matlab/params.m`, and change `p.massSource` to say where they came from. For each link: mass, distance from the driving joint to the center of mass, and inertia about the center of mass, about the axis parallel to the joint. Count everything that moves with the link, including encoder 2 and the coupling on link 1. Until then they are solid-bar estimates, not CAD values.
+3. Run `matlab/validate_plant.m` again with the CAD values. Every line should say PASS.
+4. Simulink plant: from the `simulink` folder run `build_plant_model`, then `test_simulink_plant`. Every line should say PASS.
+5. Next is energy swing-up with switching to the balance controller.
 
 The 3 N·m torque limit and the 0.002 N·m·s/rad shoulder friction in `params.m` are assumptions, not motor data.
