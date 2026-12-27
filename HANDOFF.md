@@ -31,9 +31,12 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `matlab/swingup_control.m` | `tau = swingup_control(x, p, c)` |
 | `matlab/hybrid_controller.m` | `[tau, mode] = hybrid_controller(x, mode, p, c)`: mode 0 swing-up, 1 balance, torque limited |
 | `matlab/check_swingup.m` | Swing-up from hanging without Simulink |
-| `simulink/init_pendubot.m` | Sets paths, `p`, `x0`, `tau_test` |
+| `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name')`: plays a run and saves an MP4 |
+| `simulink/init_pendubot.m` | Sets paths, `p`, `c`, `x0`, `tau_test`, `d2` |
 | `simulink/build_plant_model.m` | Builds `pendubot_plant.slx` from code |
 | `simulink/test_simulink_plant.m` | Simulink checks, 3 PASS lines |
+| `simulink/build_closed_loop_model.m` | Builds `pendubot_closed_loop.slx` |
+| `simulink/test_closed_loop.m` | Closed-loop checks, 4 PASS lines |
 | `simulink/sfun_pendubot_*.m` | Level-2 MATLAB S-functions that call the `matlab/` files, no C compiler needed |
 | `docs/derivation.md` | Equations of motion |
 
@@ -86,7 +89,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placehold
 | Parameters, dynamics, energy, validation | Done, passed in Wesley's MATLAB R2026b |
 | Simulink plant | Done, passed in Wesley's Simulink |
 | Swing-up, switching and LQR functions in `matlab/` | Written, tested in Octave only |
-| Controller block and closed-loop model | Code in 3.2, not run in Simulink yet |
+| Controller block and closed-loop model | Written, not run in Simulink when this was written |
 | PID, fuzzy, test runner, metrics | Code is in this file, tested in Octave only, not in the repo yet |
 | NMPC | Untested skeleton in 5.3 |
 | Animation, video, README | Not started |
@@ -178,135 +181,17 @@ check_swingup
 **Reference:** from hanging, both links stay within 2 deg from about 3.8 s, with 13 mode switches and torque hitting the 3 N·m limit.
 
 ### 3.2 Build it in Simulink
-Both files below follow patterns that already work in this repo, but **they have not been run in Simulink yet**. Expect to fix small things.
+These files are in `simulink/`. They follow patterns that already work in this repo, but **they may not have been run in Simulink yet**, so expect to fix small things. Ask the user whether they passed.
 
-1. Add these lines at the end of `simulink/init_pendubot.m`:
-```matlab
-c  = controller_params(p);   % controller gains
-d2 = 0;                      % joint 2 pulse size [N*m], on from 1.0 to 1.1 s
-```
-2. Save this as `simulink/sfun_pendubot_controller.m`:
+- `sfun_pendubot_controller.m`: Level-2 S-function at 1 kHz. Input `x`, output `[tau; mode]`, parameters `p, c`. It stores `mode` in a Dwork and calls `hybrid_controller.m`.
+- `build_closed_loop_model.m`: copies `pendubot_plant.slx` to `pendubot_closed_loop.slx`, replaces the constant torque with the controller, logs `mode_log`, and adds the joint 2 pulse. The pulse size is `d2`, on from 1.0 s to 1.1 s.
+- `test_closed_loop.m`: 4 checks and 2 figures.
 
 ```matlab
-function sfun_pendubot_controller(block)
-% Input x. Output [tau; mode]. Parameters p, c. Convention: see params.m.
-setup(block);
-end
-
-function setup(block)
-block.NumDialogPrms     = 2;
-block.DialogPrmsTunable = {'Nontunable', 'Nontunable'};
-block.NumInputPorts     = 1;
-block.NumOutputPorts    = 1;
-block.SetPreCompInpPortInfoToDynamic;
-block.SetPreCompOutPortInfoToDynamic;
-block.InputPort(1).Dimensions        = 4;
-block.InputPort(1).DatatypeID        = 0;
-block.InputPort(1).Complexity        = 'Real';
-block.InputPort(1).SamplingMode      = 'Sample';
-block.InputPort(1).DirectFeedthrough = true;
-block.OutputPort(1).Dimensions       = 2;
-block.OutputPort(1).DatatypeID       = 0;
-block.OutputPort(1).Complexity       = 'Real';
-block.OutputPort(1).SamplingMode     = 'Sample';
-block.SampleTimes = [block.DialogPrm(1).Data.Ts 0];    % runs at 1 kHz
-block.RegBlockMethod('PostPropagationSetup', @memory);
-block.RegBlockMethod('InitializeConditions', @start);
-block.RegBlockMethod('Outputs', @outputs);
-block.RegBlockMethod('Update', @update);
-end
-
-function memory(block)
-block.NumDworks = 1;
-block.Dwork(1).Name            = 'mode';
-block.Dwork(1).Dimensions      = 1;
-block.Dwork(1).DatatypeID      = 0;
-block.Dwork(1).Complexity      = 'Real';
-block.Dwork(1).UsedAsDiscState = true;
-end
-
-function start(block)
-block.Dwork(1).Data = 0;                               % start in swing-up
-end
-
-function outputs(block)
-[tau, mode] = hybrid_controller(block.InputPort(1).Data, block.Dwork(1).Data, ...
-    block.DialogPrm(1).Data, block.DialogPrm(2).Data);
-block.OutputPort(1).Data = [tau; mode];
-end
-
-function update(block)
-block.Dwork(1).Data = block.OutputPort(1).Data(2);
-end
-```
-
-3. Save this as `simulink/build_closed_loop_model.m`. It copies the plant model, swaps the constant torque for the controller, and adds the pulse disturbance:
-
-```matlab
-function build_closed_loop_model(overwrite)
-%BUILD_CLOSED_LOOP_MODEL  Create pendubot_closed_loop.slx from pendubot_plant.slx.
-% build_closed_loop_model(true) replaces an existing file, including hand edits.
-% Convention: see params.m.
-if nargin < 1, overwrite = false; end
-simdir = fileparts(mfilename('fullpath'));
-evalin('base', sprintf('run(''%s'')', fullfile(simdir, 'init_pendubot.m')));
-
-mdl  = 'pendubot_closed_loop';
-file = fullfile(simdir, [mdl '.slx']);
-if exist(file, 'file') && ~overwrite
-    error('%s already exists. Use build_closed_loop_model(true).', file);
-end
-if bdIsLoaded(mdl), close_system(mdl, 0); end
-if bdIsLoaded('pendubot_plant'), close_system('pendubot_plant', 0); end
-copyfile(fullfile(simdir, 'pendubot_plant.slx'), file);
-open_system(file);
-
-% Controller replaces the constant torque
-delete_line(mdl, 'tau_cmd/1', 'Torque limit/1');
-delete_block([mdl '/tau_cmd']);
-add_block('simulink/User-Defined Functions/Level-2 MATLAB S-Function', [mdl '/Controller'], ...
-    'FunctionName', 'sfun_pendubot_controller', 'Parameters', 'p, c', 'Position', [-60 95 60 135]);
-add_block('built-in/Demux', [mdl '/Split'], 'Outputs', '2', 'Position', [100 90 105 140]);
-add_line(mdl, 'Plant/1', 'Controller/1', 'autorouting', 'on');
-add_line(mdl, 'Controller/1', 'Split/1', 'autorouting', 'on');
-add_line(mdl, 'Split/1', 'Torque limit/1', 'autorouting', 'on');
-
-% Mode: sixth scope input and a log
-set_param([mdl '/Scopes'], 'NumInputPorts', '6');
-add_block('simulink/Sinks/To Workspace', [mdl '/mode_log'], 'VariableName', 'mode_log', ...
-    'SaveFormat', 'Timeseries', 'Position', [180 300 260 325]);
-add_line(mdl, 'Split/2', 'Scopes/6', 'autorouting', 'on');
-add_line(mdl, 'Split/2', 'mode_log/1', 'autorouting', 'on');
-
-% Disturbance: [0; d2] between 1.0 and 1.1 s
-delete_line(mdl, 'Disturbance/1', 'Plant/2');
-delete_block([mdl '/Disturbance']);
-add_block('built-in/Constant', [mdl '/d1'], 'Value', '0', 'Position', [100 170 130 190]);
-add_block('simulink/Sources/Step', [mdl '/Pulse on'],  'Time', '1.0', 'Before', '0', ...
-    'After', 'd2', 'SampleTime', '0', 'Position', [60 210 90 240]);
-add_block('simulink/Sources/Step', [mdl '/Pulse off'], 'Time', '1.1', 'Before', '0', ...
-    'After', 'd2', 'SampleTime', '0', 'Position', [60 255 90 285]);
-add_block('built-in/Sum', [mdl '/Pulse'], 'Inputs', '+-', 'Position', [130 215 150 280]);
-add_block('built-in/Mux', [mdl '/taud'], 'Inputs', '2', 'Position', [230 165 235 255]);
-add_line(mdl, 'Pulse on/1',  'Pulse/1', 'autorouting', 'on');
-add_line(mdl, 'Pulse off/1', 'Pulse/2', 'autorouting', 'on');
-add_line(mdl, 'd1/1',    'taud/1', 'autorouting', 'on');
-add_line(mdl, 'Pulse/1', 'taud/2', 'autorouting', 'on');
-add_line(mdl, 'taud/1',  'Plant/2', 'autorouting', 'on');
-
-save_system(mdl);
-fprintf('Built %s\n', file);
-end
-```
-4. Build and run:
-```matlab
-build_closed_loop_model
-x0 = p.x0_hang;
-out = sim('pendubot_closed_loop', 'StopTime', '8');
+build_closed_loop_model      % add (true) to rebuild, which replaces hand edits
+test_closed_loop
 ```
 If the script fails, the user can wire the same thing by hand: Plant `x` to Controller, Controller to a 2-output Demux, output 1 to `Torque limit`, output 2 to the scope and `mode_log`.
-
-5. Write `simulink/test_closed_loop.m` in the style of `test_simulink_plant.m`. Check that the final angle error is under 0.1 deg, the logged torque never exceeds `p.tauMax`, and `mode` ends at 1. Save a figure of angles, torque and mode as `results/swingup_simulink.png`.
 
 **Done when:** Simulink reaches and holds upright, with timing close to `check_swingup`. Swing-up is very sensitive, so small differences are normal.
 
@@ -661,24 +546,15 @@ Sweep 0, 0.025, 0.05, 0.1 and 0.2 kg, then go up until each controller fails. **
 ## 7. Publish
 
 ### 7.1 Animation and video
-Start with 2D. This uses the logged state and records a 30 fps video:
+`matlab/animate_pendubot.m` draws the arm beside the angle and torque plots with a moving time marker, and saves a 30 fps, real-time MP4 in `results/`. Drawing was tested in Octave. The video export needs MATLAB, so ask the user whether it has worked.
 ```matlab
-t = out.x_log.Time;  X = squeeze(out.x_log.Data);
-if size(X,2) ~= 4, X = X.'; end
-v = VideoWriter(fullfile('..','results','pendubot'), 'MPEG-4');
-v.FrameRate = 30;  open(v);
-fig = figure('Color', 'w');
-for tk = 0:1/30:t(end)
-    x  = interp1(t, X, tk);
-    e  = p.l1*[sin(x(1)), cos(x(1))];              % elbow
-    e2 = e + p.l2*[sin(x(1)+x(2)), cos(x(1)+x(2))]; % tip
-    plot([0 e(1) e2(1)], [0 e(2) e2(2)], '-o', 'LineWidth', 5);
-    axis equal; axis([-0.6 0.6 -0.6 0.6]); title(sprintf('t = %.2f s', tk));
-    drawnow; writeVideo(v, getframe(fig));
-end
-close(v);
+check_swingup                                          % leaves t, X, U, p in the workspace
+animate_pendubot(t, X, U, p, 'swingup')
+
+% After a Simulink run:
+animate_pendubot(out.x_log.Time, squeeze(out.x_log.Data), out.tau_log.Data(:), p, 'swingup_simulink')
 ```
-Then add angle and torque plots beside the arm with a moving time marker. Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
+Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
 
 ### 7.2 README results
 Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from the user's own MATLAB runs with CAD masses. State the torque limit, the 2 deg band, and which values are still assumptions.
@@ -985,4 +861,124 @@ addpath(simdir, fullfile(simdir, '..', 'matlab'));
 p        = params();
 x0       = p.x0_balance;   % initial state used by the model
 tau_test = 0;              % constant motor torque command [N*m]
+c        = controller_params(p);   % controller gains
+d2       = 0;              % joint 2 pulse size [N*m], on from 1.0 to 1.1 s
+```
+
+### `simulink/sfun_pendubot_controller.m`
+```matlab
+function sfun_pendubot_controller(block)
+%SFUN_PENDUBOT_CONTROLLER  Swing-up and balance block. Input x, output [tau; mode].
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+setup(block);
+end
+
+function setup(block)
+block.NumDialogPrms     = 2;
+block.DialogPrmsTunable = {'Nontunable', 'Nontunable'};
+block.NumInputPorts     = 1;
+block.NumOutputPorts    = 1;
+block.SetPreCompInpPortInfoToDynamic;
+block.SetPreCompOutPortInfoToDynamic;
+block.InputPort(1).Dimensions        = 4;
+block.InputPort(1).DatatypeID        = 0;
+block.InputPort(1).Complexity        = 'Real';
+block.InputPort(1).SamplingMode      = 'Sample';
+block.InputPort(1).DirectFeedthrough = true;
+block.OutputPort(1).Dimensions       = 2;
+block.OutputPort(1).DatatypeID       = 0;
+block.OutputPort(1).Complexity       = 'Real';
+block.OutputPort(1).SamplingMode     = 'Sample';
+block.SampleTimes = [block.DialogPrm(1).Data.Ts 0];    % runs at 1 kHz
+block.RegBlockMethod('PostPropagationSetup', @memory);
+block.RegBlockMethod('InitializeConditions', @start);
+block.RegBlockMethod('Outputs', @outputs);
+block.RegBlockMethod('Update', @update);
+end
+
+function memory(block)
+block.NumDworks = 1;
+block.Dwork(1).Name            = 'mode';
+block.Dwork(1).Dimensions      = 1;
+block.Dwork(1).DatatypeID      = 0;
+block.Dwork(1).Complexity      = 'Real';
+block.Dwork(1).UsedAsDiscState = true;
+end
+
+function start(block)
+block.Dwork(1).Data = 0;                               % start in swing-up
+end
+
+function outputs(block)
+[tau, mode] = hybrid_controller(block.InputPort(1).Data, block.Dwork(1).Data, ...
+    block.DialogPrm(1).Data, block.DialogPrm(2).Data);
+block.OutputPort(1).Data = [tau; mode];
+end
+
+function update(block)
+block.Dwork(1).Data = block.OutputPort(1).Data(2);
+end
+```
+
+### `simulink/build_closed_loop_model.m`
+```matlab
+function build_closed_loop_model(overwrite)
+%BUILD_CLOSED_LOOP_MODEL  Create pendubot_closed_loop.slx from pendubot_plant.slx.
+% build_closed_loop_model(true) replaces an existing file, including hand edits.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+if nargin < 1, overwrite = false; end
+simdir = fileparts(mfilename('fullpath'));
+evalin('base', sprintf('run(''%s'')', fullfile(simdir, 'init_pendubot.m')));
+
+mdl  = 'pendubot_closed_loop';
+file = fullfile(simdir, [mdl '.slx']);
+if exist(file, 'file') && ~overwrite
+    error('%s already exists. Use build_closed_loop_model(true).', file);
+end
+if bdIsLoaded(mdl), close_system(mdl, 0); end
+copyfile(fullfile(simdir, 'pendubot_plant.slx'), file);
+open_system(file);
+
+% Controller replaces the constant torque
+delete_line(mdl, 'tau_cmd/1', 'Torque limit/1');
+delete_block([mdl '/tau_cmd']);
+add_block('simulink/User-Defined Functions/Level-2 MATLAB S-Function', [mdl '/Controller'], ...
+    'FunctionName', 'sfun_pendubot_controller', 'Parameters', 'p, c', 'Position', [-60 95 60 135]);
+add_block('built-in/Demux', [mdl '/Split'], 'Outputs', '2', 'Position', [100 90 105 140]);
+add_line(mdl, 'Plant/1', 'Controller/1', 'autorouting', 'on');
+add_line(mdl, 'Controller/1', 'Split/1', 'autorouting', 'on');
+add_line(mdl, 'Split/1', 'Torque limit/1', 'autorouting', 'on');
+
+% Mode: sixth scope input and a log
+set_param([mdl '/Scopes'], 'NumInputPorts', '6');
+add_block('simulink/Sinks/To Workspace', [mdl '/mode_log'], 'VariableName', 'mode_log', ...
+    'SaveFormat', 'Timeseries', 'Position', [180 300 260 325]);
+add_line(mdl, 'Split/2', 'Scopes/6', 'autorouting', 'on');
+add_line(mdl, 'Split/2', 'mode_log/1', 'autorouting', 'on');
+
+% Disturbance: [0; d2] between 1.0 and 1.1 s
+delete_line(mdl, 'Disturbance/1', 'Plant/2');
+delete_block([mdl '/Disturbance']);
+add_block('built-in/Constant', [mdl '/d1'], 'Value', '0', 'Position', [100 170 130 190]);
+add_block('simulink/Sources/Step', [mdl '/Pulse on'],  'Time', '1.0', 'Before', '0', ...
+    'After', 'd2', 'SampleTime', '0', 'Position', [60 210 90 240]);
+add_block('simulink/Sources/Step', [mdl '/Pulse off'], 'Time', '1.1', 'Before', '0', ...
+    'After', 'd2', 'SampleTime', '0', 'Position', [60 255 90 285]);
+add_block('built-in/Sum', [mdl '/Pulse'], 'Inputs', '+-', 'Position', [130 215 150 280]);
+add_block('built-in/Mux', [mdl '/taud'], 'Inputs', '2', 'Position', [230 165 235 255]);
+add_line(mdl, 'Pulse on/1',  'Pulse/1', 'autorouting', 'on');
+add_line(mdl, 'Pulse off/1', 'Pulse/2', 'autorouting', 'on');
+add_line(mdl, 'd1/1',    'taud/1', 'autorouting', 'on');
+add_line(mdl, 'Pulse/1', 'taud/2', 'autorouting', 'on');
+add_line(mdl, 'taud/1',  'Plant/2', 'autorouting', 'on');
+
+save_system(mdl);
+fprintf('Built %s\n', file);
+end
 ```

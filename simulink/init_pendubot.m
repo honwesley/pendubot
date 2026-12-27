@@ -8,3 +8,5 @@ addpath(simdir, fullfile(simdir, '..', 'matlab'));
 p        = params();
 x0       = p.x0_balance;   % initial state used by the model
 tau_test = 0;              % constant motor torque command [N*m]
+c        = controller_params(p);   % controller gains
+d2       = 0;              % joint 2 pulse size [N*m], on from 1.0 to 1.1 s
