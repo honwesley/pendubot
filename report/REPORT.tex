@@ -1,0 +1,573 @@
+% Pendubot findings report. Compile from this folder: latexmk -pdf REPORT.tex (or pdflatex twice).
+% Figures come from ../results, ../cad/images and figures/, so keep the folder layout.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,bm}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{EEF3F8}
+\definecolor{warm}{HTML}{C8571B}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Pendubot Findings Report},pdfauthor={Wesley Hon}}
+\sisetup{per-mode=symbol,inter-unit-product=\ensuremath{{}\cdot{}},reset-text-series=false,text-series-to-math=true}
+\DeclareSIUnit{\Nm}{\newton\metre}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.7em}{}
+\captionsetup{font=small,labelfont={bf,color=accent},skip=6pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}Pendubot Findings Report}
+\fancyhead[R]{\small\color{accent}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.15}
+\graphicspath{{../results/}{../cad/images/}{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\repofile}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{keybox}[1]{colback=soft,colframe=accent,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1},left=8pt,right=8pt,top=5pt,bottom=5pt}
+
+\begin{document}
+
+\begin{titlepage}
+\vspace*{0.6in}
+{\color{accent}\rule{\textwidth}{1.6pt}}\\[14pt]
+{\Huge\bfseries\color{accent} Pendubot Findings Report\par}
+\vspace{8pt}
+{\Large Modeling, swing-up and balance control in MATLAB and Simulink\par}
+\vspace{12pt}
+{\large Wesley Hon \hfill December 27, 2026\par}
+\vspace{8pt}
+{\color{accent}\rule{\textwidth}{0.6pt}}
+\vspace{0.25in}
+\begin{center}
+\includegraphics[height=3.9in]{pose.png}
+\end{center}
+\vfill
+\begin{keybox}{Scope}
+This project is simulation and modeling only. The masses, centers of mass and inertias are solid-bar estimates, and the \SI{3}{\Nm} torque limit and friction are assumptions. The results describe this assumed arm. Different values would change the numbers.
+\end{keybox}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Summary}
+
+\begin{table}[H]
+\centering
+\caption{Time until both links stay within \SI{2}{\degree} of upright. For the push, time is counted from the end of the push.}
+\label{tab:summary}
+\begin{tabular}{lcccc}
+\toprule
+Test & LQR & PID & Fuzzy & NMPC\\
+\midrule
+\SI{5}{\degree} start & \textbf{\SI{0.87}{\s}} & \SI{2.53}{\s} & \SI{0.91}{\s} & \textbf{\SI{0.87}{\s}}\\
+Push on joint 2 & \textbf{\SI{0.75}{\s}} & \SI{2.04}{\s} & \SI{0.77}{\s} & \textbf{\SI{0.75}{\s}}\\
+Swing-up from hanging, one run & \SI{2.28}{\s} & \SI{5.39}{\s} & \textbf{\SI{1.32}{\s}} & \SI{2.01}{\s}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{The simulated arm swings up from hanging and balances} with all four controllers, in both MATLAB and Simulink.
+\item \textbf{It also works from other starts.} With LQR, all 20 random starts near hanging balanced, with a median of \SI{2.35}{\s} and a slowest run of \SI{4.69}{\s}.
+\item \textbf{Checking ahead before balancing fixed the switching.} From hanging, the controller went from 13 mode switches and \SI{3.82}{\s} to 1 switch and \SI{2.28}{\s}.
+\item \textbf{NMPC recovers from larger leans.} It recovered from \SI{28}{\degree} and \SI{32}{\degree}, where LQR fell. Its slowest solve took \SI{46.6}{\ms} against a \SI{10}{\ms} deadline, so it cannot run in real time as written.
+\item \textbf{The CAD draft is heavier than the simulated arm.} It estimates \SI{0.58}{\kg} and \SI{0.34}{\kg} for the two links, against \SI{0.24}{\kg} each in the simulation.
+\item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
+\end{itemize}
+
+Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27, 2026.
+
+\section{System and assumptions}
+
+The Pendubot is a two-link arm. A motor drives the shoulder (joint~1), and the elbow (joint~2) turns freely. Angle $q_1$ is link~1's angle from vertically up, and $q_2$ is link~2's angle relative to link~1. Positive is clockwise. The state is $x=[q_1\;\,q_2\;\,\dot q_1\;\,\dot q_2]^T$, so upright is $x=0$ and hanging is $q_1=\pi$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.82,>={Stealth[length=5pt]}]
+\draw[gray,dashed] (0,0)--(0,3.2);
+\draw[gray,dashed] (1.5,2.598)--(2.6,4.503);
+\draw[line width=7pt,accent!80,line cap=round] (0,0)--(1.5,2.598);
+\draw[line width=7pt,warm!85,line cap=round] (1.5,2.598)--(4.319,3.624);
+\fill[white] (0,0) circle (3pt); \draw[thick] (0,0) circle (3pt);
+\fill[white] (1.5,2.598) circle (3pt); \draw[thick] (1.5,2.598) circle (3pt);
+\draw[->,thick] (0,1.7) arc[start angle=90,end angle=60,radius=1.7];
+\node at (0.52,2.05) {$q_1$};
+\draw[->,thick] (2.25,3.897) arc[start angle=60,end angle=20,radius=1.5];
+\node at (3.05,3.95) {$q_2$};
+\draw[->,thick] (-0.45,-0.35) arc[start angle=218,end angle=-38,radius=0.57];
+\node at (-0.8,0.45) {$\tau$};
+\node[accent] at (1.75,1.15) {Link 1};
+\node[warm] at (3.6,2.7) {Link 2};
+\draw[->] (5.6,0)--(6.5,0) node[right]{$+x$};
+\draw[->] (5.6,0)--(5.6,0.9) node[above]{$+y$};
+\end{tikzpicture}
+\caption{Angle convention. Both angles are positive clockwise, and the motor torque $\tau$ acts only on joint~1.}
+\label{fig:convention}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Model parameters.}
+\label{tab:params}
+\begin{tabular}{lll}
+\toprule
+Parameter & Value & Status\\
+\midrule
+Link lengths $l_1,l_2$ & \SI{0.2794}{\m} (11 in) each & Design length\\
+Link masses $m_1,m_2$ & \SI{0.2433}{\kg} each & Assumed, solid 6061-T6 bar\\
+Joint to center of mass $r_1,r_2$ & \SI{0.1397}{\m} each & Assumed, half the length\\
+Inertia about center of mass $I_1,I_2$ & \SI{0.001583}{\kg\m\squared} each & Assumed, solid bar\\
+Motor torque limit & \SI{3}{\Nm} & Assumed\\
+Shoulder friction $b_1$ & \SI{0.002}{\Nm\s\per\radian} & Assumed\\
+Elbow friction $b_2$ & 0 & Assumed\\
+Control rate & \SI{1}{\kHz} & Design target\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \SI{2}{\degree} band, start angles, push size and pass limits in this report are test choices.
+
+\section{Equations of motion}
+
+Define the constants
+\begin{gather*}
+a = I_1 + m_1r_1^2 + m_2l_1^2,\qquad d = I_2 + m_2r_2^2,\qquad h = m_2l_1r_2,\\
+p = (m_1r_1+m_2l_1)g,\qquad s = m_2r_2g .
+\end{gather*}
+With viscous friction $F=\operatorname{diag}(b_1,b_2)$, the Euler--Lagrange equations are
+\begin{equation}
+M(q)\ddot q + C(q,\dot q)\dot q + G(q) + F\dot q = \begin{bmatrix}\tau\\0\end{bmatrix},
+\label{eq:eom}
+\end{equation}
+\begin{equation*}
+M=\begin{bmatrix} a+d+2h\cos q_2 & d+h\cos q_2\\ d+h\cos q_2 & d\end{bmatrix},\qquad
+C=\begin{bmatrix} -h\sin q_2\,\dot q_2 & -h\sin q_2(\dot q_1+\dot q_2)\\ h\sin q_2\,\dot q_1 & 0\end{bmatrix},
+\end{equation*}
+\begin{equation*}
+G=\begin{bmatrix} -p\sin q_1 - s\sin(q_1+q_2)\\ -s\sin(q_1+q_2)\end{bmatrix}.
+\end{equation*}
+The total energy, with zero potential at the motor shaft, is
+\begin{equation}
+E = \tfrac12\dot q^T M(q)\,\dot q + p\cos q_1 + s\cos(q_1+q_2),
+\label{eq:energy}
+\end{equation}
+so at rest $E=p+s=\SI{1.334}{\J}$ upright. The full derivation is in \repofile{docs/derivation.md}.
+
+\section{Plant checks}
+
+\subsection{The plant code solves its equations correctly}
+
+These checks test the math and the code. They do not test whether the assumed parameters are realistic.
+
+\begin{table}[H]
+\centering
+\caption{Plant validation in MATLAB. All six checks passed.}
+\label{tab:validation}
+\begin{tabularx}{\textwidth}{Yll}
+\toprule
+Check & Result & Limit\\
+\midrule
+Acceleration at rest, upright and hanging & \num{9.21e-15} & \num{1e-10}\\
+Energy drift over \SI{10}{\s}, no torque or friction & \SI{1.43e-10}{\J} & \SI{1e-6}{\J}\\
+Work balance error over \SI{5}{\s}, with torque and friction & \SI{4.41e-12}{\J} & \SI{1e-6}{\J}\\
+Released \SI{0.01}{\radian} from hanging, largest link 1 deviation & \SI{0.01}{\radian} & \SI{0.05}{\radian}\\
+Released \SI{0.01}{\radian} from upright, largest link 1 deviation & \SI{5.47}{\radian} & Must exceed \SI{1}{\radian}\\
+Largest energy increase during a free fall & \SI{0}{\J} & \SI{1e-6}{\J}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hanging is stable and upright is not, as expected. In the \SI{10}{\s} free fall in \cref{fig:fall}, friction takes the energy from \SI{1.3289}{\J} down to \SI{0.1687}{\J}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{val_fall.png}
+\caption{Free fall from \SI{5}{\degree} with no motor torque. Link 2 spins through several full turns, so angles beyond \SI{360}{\degree} are normal.}
+\label{fig:fall}
+\end{figure}
+
+\subsection{Simulink matches the equations}
+
+\begin{table}[H]
+\centering
+\caption{Simulink plant checks. All three passed.}
+\label{tab:simulink}
+\begin{tabular}{lll}
+\toprule
+Check & Result & Limit\\
+\midrule
+Largest angle difference from \texttt{ode45}, \SI{2}{\s} fall & \SI{3.98e-6}{\radian} & \SI{0.001}{\radian}\\
+Energy block difference & \SI{0}{\J} & \SI{1e-9}{\J}\\
+Torque applied when asked for \SI{10}{\Nm} & \SI{3}{\Nm} & \SI{3}{\Nm}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The free motion is very sensitive to small differences, so the comparison in \cref{fig:ode45} is kept to \SI{2}{\s}. \Cref{fig:model} shows the closed-loop model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{sim_vs_ode45.png}
+\caption{Free fall in Simulink and \texttt{ode45}. The curves lie on top of each other.}
+\label{fig:ode45}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{simulink_closed_loop.png}
+\caption{Closed-loop Simulink model.}
+\label{fig:model}
+\end{figure}
+
+\section{Swing-up and switching}
+
+\subsection{How it works}
+
+The swing-up controller picks a link 1 acceleration that pushes the energy $E$ toward its upright value $E_\text{top}=p+s$:
+\begin{equation}
+v = -k_p q_1 - k_d\dot q_1 + (E_\text{top}-E)(k_e\dot q_1 + k_x\dot q_2).
+\end{equation}
+The motor torque that produces $v$ then follows from \cref{eq:eom}. Near upright, a balance controller takes over. Closeness is measured with $V=z^TPz$, where $z$ is the state with wrapped angles and $P$ comes from the LQR design.
+
+\subsection{Checking ahead fixed the switching}
+
+\textbf{Why the first rule struggled.} It switched to balancing whenever $V$ was small, even when LQR could not hold the arm. The arm fell out and had to try again.
+
+\textbf{The fix.} Before switching, the controller now simulates the balance controller \SI{0.4}{\s} ahead with the torque limit applied. It switches only if the arm would hold.
+
+\begin{table}[H]
+\centering
+\caption{Swing-up from hanging in Simulink, with LQR balance.}
+\label{tab:switching}
+\begin{tabular}{lll}
+\toprule
+Result & First rule & Current rule\\
+\midrule
+Both links stay within \SI{2}{\degree} from & \SI{3.82}{\s} & \textbf{\SI{2.28}{\s}}\\
+Mode switches & 13 & \textbf{1}\\
+Final angle error, \SI{8}{\s} run & \num{2.58e-7} deg & \num{6.92e-10} deg\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{swingup_first_rule.png}
+\caption{First rule: 13 switches}
+\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{swingup_simulink.png}
+\caption{Current rule: 1 switch}
+\end{subfigure}
+\caption{Swing-up from hanging. Mode 0 is swing-up and mode 1 is balance. A video of the current rule is in \repofile{results/swingup_simulink.mp4}.}
+\label{fig:switching}
+\end{figure}
+
+Plain MATLAB gives the same \SI{2.28}{\s} and 1 switch, and matches Simulink exactly over the first second. The motor reaches the assumed \SI{3}{\Nm} limit during swing-up, so a different limit could change this result.
+
+\subsection{Random starts}
+
+With LQR, all 20 random starts near hanging balanced. The median time was \SI{2.35}{\s}, the slowest \SI{4.69}{\s}, and the average was 1.4 switches. Each start was within about \SI{17}{\degree} of hanging on both angles, with speeds up to \SI{1}{\radian\per\s}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{random_starts.png}
+\caption{Twenty random starts near hanging. Sixteen needed 1 switch and four needed 3.}
+\label{fig:random}
+\end{figure}
+
+\subsection{Cleaner catches, not faster ones on average}
+
+A larger comparison used 400 random starts in \textbf{a separate Python copy of the model, not MATLAB}.
+
+\begin{table}[H]
+\centering
+\caption{Switching rules over 400 random starts (Python).}
+\label{tab:rules}
+\begin{tabular}{llll}
+\toprule
+Rule & Balanced & Median time & Average switches\\
+\midrule
+First & 400 of 400 & \SI{2.14}{\s} & 8.5\\
+Current & 400 of 400 & \SI{2.29}{\s} & 1.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The current rule was slightly slower at the median but switched far less. The drop from \SI{3.82}{\s} to \SI{2.28}{\s} is one start, so it should not be quoted as a typical speedup.
+
+\section{LQR balance}
+
+\subsection{Design and stability}
+
+LQR uses $\tau=-Kz$, where $K$ minimizes
+\begin{equation}
+J=\int_0^\infty\left(z^TQz+R\,\tau^2\right)dt,\qquad Q=\operatorname{diag}(10,40,1,1),\quad R=2,
+\end{equation}
+on the model linearized at upright. The result is $K=[-29.311\;\,-25.212\;\,-6.466\;\,-3.422]$.
+
+\begin{table}[H]
+\centering
+\caption{Real parts of the eigenvalues at upright.}
+\label{tab:eig}
+\begin{tabular}{lrrrr}
+\toprule
+No control & $-13.675$ & $-5.086$ & $5.055$ & $13.525$\\
+With LQR & $-172.782$ & $-6.030$ & $-6.030$ & $-3.853$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two positive values without control mean the arm falls by itself. With LQR all are negative, so upright is stable for small angles. The linear model matches a numerical derivative of the full model to \num{2.63e-10}, and the arm is controllable from the shoulder motor alone.
+
+\subsection{Balance and push tests}
+
+\begin{table}[H]
+\centering
+\caption{LQR balance tests. RMS torque is over the full \SI{5}{\s} run.}
+\label{tab:lqr}
+\begin{tabularx}{\textwidth}{Yllll}
+\toprule
+Test & Within \SI{2}{\degree} & Peak, link 1 / 2 & Peak torque & RMS torque\\
+\midrule
+Start \SI{5}{\degree} off on link 1 & \SI{0.87}{\s} & \SI{10.40}{\degree} / \SI{12.55}{\degree} & \SI{2.56}{\Nm} & \SI{0.088}{\Nm}\\
+\SI{0.05}{\Nm} on joint 2 for \SI{0.1}{\s} & \SI{0.75}{\s} after it ends & \SI{6.95}{\degree} / \SI{10.23}{\degree} & \SI{0.27}{\Nm} & \SI{0.057}{\Nm}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Link 1 leans further before it recovers.} From \SI{5}{\degree} it first moves out to \SI{10.40}{\degree}, because the motor has to move link 1 to bring link 2 back.
+\item \textbf{A \SI{5}{\degree} lean already uses most of the motor.} Its \SI{2.56}{\Nm} peak is 85\% of the assumed limit, though only for an instant.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{lqr_balance.png}
+\caption{Start \SI{5}{\degree} off on link 1}
+\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{lqr_pulse.png}
+\caption{Push on joint 2 from \SI{1.0}{\s} to \SI{1.1}{\s}}
+\end{subfigure}
+\caption{LQR balance tests in MATLAB. Simulink gives the same peaks and times.}
+\label{fig:lqr}
+\end{figure}
+
+\subsection{Choosing the weights}
+
+\begin{table}[H]
+\centering
+\caption{Effect of $Q$ and $R$. The largest lean is on link 1, tested in \SI{1}{\degree} steps from rest.}
+\label{tab:qr}
+\small
+\begin{tabular}{lllllll}
+\toprule
+Choice & $Q$ diagonal & $R$ & Settles & Push peak, link 2 & RMS torque & Largest lean\\
+\midrule
+\rowcolor{soft}\textbf{Current} & 10, 40, 1, 1 & 2 & \SI{0.87}{\s} & \SI{10.23}{\degree} & \SI{0.088}{\Nm} & \SI{25}{\degree}\\
+Less torque & 10, 40, 1, 1 & 8 & \SI{0.86}{\s} & \SI{10.84}{\degree} & \SI{0.077}{\Nm} & \SI{24}{\degree}\\
+More torque & 10, 40, 1, 1 & 0.5 & \SI{0.87}{\s} & \SI{9.92}{\degree} & \SI{0.102}{\Nm} & \SI{26}{\degree}\\
+Tighter angles & 40, 160, 1, 1 & 2 & \textbf{\SI{0.69}{\s}} & \SI{10.43}{\degree} & \SI{0.110}{\Nm} & \SI{20}{\degree}\\
+More damping & 10, 40, 4, 4 & 2 & \SI{1.23}{\s} & \SI{9.93}{\degree} & \SI{0.095}{\Nm} & \textbf{\SI{29}{\degree}}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Speed trades against safety margin. Tighter angles settle fastest but recover from the smallest lean, and more damping does the opposite. Changing $R$ alone has a much smaller effect on both. The current weights stay because they sit in the middle.
+
+\section{The four controllers compared}
+
+\subsection{What differs}
+
+All four use the same swing-up, torque limit and switching logic. Only the balance controller changes. The \SI{0.4}{\s} look-ahead uses whichever controller is active, except that NMPC uses LQR's look-ahead to save time.
+
+\begin{itemize}
+\item \textbf{LQR} is the controller from the previous section.
+\item \textbf{PID} uses PID on link 1's angle and PD on link 2's absolute angle, added into one motor torque. PID on link 1 alone cannot hold up link 2.
+\item \textbf{Fuzzy} uses 25 rules on a combined angle error and a combined rate error. Both errors are built from the LQR gains.
+\item \textbf{NMPC} predicts \SI{0.4}{\s} ahead with the full nonlinear model and the torque limit, and makes a new plan every \SI{10}{\ms}. It adds a correction to the LQR torque, and uses the same $Q$ and $R$.
+\end{itemize}
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{All four controllers on the same three tests. Simulink gives the same settling times in all twelve runs.}
+\label{tab:four}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llllll}
+\toprule
+Test & Result & LQR & PID & Fuzzy & NMPC\\
+\midrule
+\multirow{4}{*}{\SI{5}{\degree} start} & Within \SI{2}{\degree} [s] & \textbf{0.87} & 2.53 & 0.91 & \textbf{0.87}\\
+ & Peak, link 1 / 2 [deg] & 10.40 / 12.55 & 10.70 / 12.71 & 10.28 / 12.24 & 10.43 / 12.57\\
+ & Peak torque [N$\cdot$m] & 2.56 & 2.49 & 3.00 & 2.34\\
+ & RMS torque [N$\cdot$m] & 0.088 & 0.090 & 0.091 & 0.110$^*$\\
+\midrule
+\multirow{4}{*}{Push} & Within \SI{2}{\degree} [s] & \textbf{0.75} & 2.04 & 0.77 & \textbf{0.75}\\
+ & Peak, link 1 / 2 [deg] & 6.95 / 10.23 & 7.67 / 10.41 & 6.87 / 10.10 & 6.99 / 10.26\\
+ & Peak torque [N$\cdot$m] & 0.27 & 0.24 & 0.27 & 0.26\\
+ & RMS torque [N$\cdot$m] & 0.057 & 0.063 & 0.057 & 0.074$^*$\\
+\midrule
+\multirow{3}{*}{Swing-up} & Within \SI{2}{\degree} [s] & 2.28 & 5.39 & \textbf{1.32} & 2.01\\
+ & Peak torque [N$\cdot$m] & 3.00 & 3.00 & 3.00 & 3.00\\
+ & RMS torque [N$\cdot$m] & 0.528 & 0.533 & 0.385 & 0.662$^*$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$^*$\textbf{Do not compare NMPC's RMS torque directly.} Its runs were shorter (3, 3 and \SI{6}{\s}, against 5, 5 and \SI{10}{\s}), which raises the average. Spread over the same run lengths, and assuming no torque once the arm is still, it works out to about 0.085, 0.057 and \SI{0.513}{\Nm}. That is close to LQR. These three are calculated, not measured in a run.
+
+Simulink's angles stay within \SI{0.0153}{\degree} of MATLAB's. For swing-up, that angle comparison covers only the first second.
+
+\begin{itemize}
+\item \textbf{LQR and fuzzy are nearly tied near upright.} That is expected, because the fuzzy controller is built from the LQR gains. It is not an independent design.
+\item \textbf{NMPC matches LQR for small motions.} That is also expected, because both use the same cost, and LQR is already the best answer when the arm stays near upright and the torque limit is not reached.
+\item \textbf{PID is slower because it overshoots.} It swings about \SI{3}{\degree} past upright, then creeps back as its integral term fades.
+\item \textbf{Fuzzy reaches the \SI{3}{\Nm} limit from only a \SI{5}{\degree} lean}, so it has the least torque to spare at the start.
+\item \textbf{Fuzzy's faster swing-up is not proof that it is better.} It took over at about \SI{0.4}{\s}, while LQR and PID took over on a later pass at about \SI{0.7}{\s}. This is one start. A fair ranking needs many random starts.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{controllers_balance.png}
+\caption{\SI{5}{\degree} start}
+\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{controllers_pulse.png}
+\caption{Push on joint 2}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}{0.6\textwidth}
+\includegraphics[width=\textwidth,trim=20 0 38 0,clip]{controllers_swingup.png}
+\caption{Swing-up from hanging}
+\end{subfigure}
+\caption{LQR, PID and fuzzy on the same tests in MATLAB.}
+\label{fig:three}
+\end{figure}
+
+\subsection{NMPC recovers from larger leans}
+
+\begin{table}[H]
+\centering
+\caption{Time to stay within \SI{2}{\degree} from larger starts on link 1, in \SI{2.5}{\s} runs.}
+\label{tab:leans}
+\begin{tabular}{lll}
+\toprule
+Start & LQR & NMPC\\
+\midrule
+\SI{20}{\degree} & \SI{1.19}{\s} & \SI{1.15}{\s}\\
+\SI{25}{\degree} & \SI{1.31}{\s} & \textbf{\SI{1.04}{\s}}\\
+\SI{28}{\degree} & Did not settle & \textbf{\SI{1.08}{\s}}\\
+\SI{32}{\degree} & Did not settle & \textbf{\SI{0.85}{\s}}\\
+\SI{36}{\degree} & Did not settle & Did not settle\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+NMPC's limit is somewhere between \SI{32}{\degree} and \SI{36}{\degree}, against \SI{25}{\degree} for LQR. It does better because it plans around the torque limit, while LQR ignores it. \Cref{fig:nmpc} shows both from \SI{32}{\degree}:
+
+\begin{itemize}
+\item \textbf{LQR} hits the \SI{3}{\Nm} limit immediately and cannot catch the arm. Link 1 passes horizontal at \SI{0.13}{\s}.
+\item \textbf{NMPC} lets link 1 swing out to about \SI{65}{\degree}, then brings both links back.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{nmpc_vs_lqr.png}
+\caption{From \SI{32}{\degree} in MATLAB, LQR falls and NMPC balances. The LQR trace stops when the motor switches off.}
+\label{fig:nmpc}
+\end{figure}
+
+An earlier LQR plot and video of this start showed link 1 spinning. That spinning meant nothing, because the test left the motor on after the arm had fallen. The motor now switches off once link 1 passes \SI{90}{\degree} in balance-only tests. LQR still falls and NMPC still recovers.
+
+\subsection{NMPC is too slow for real time}
+
+\begin{itemize}
+\item \textbf{It can miss its deadline.} On Wesley's computer the median solve took \SI{1.3}{\ms} and the slowest \SI{46.6}{\ms}. A new plan is due every \SI{10}{\ms}.
+\item \textbf{The simulation hides this.} It waits for each solve, so a late plan never affects the motion.
+\item \textbf{The times cover only the \SI{5}{\degree} and push tests.} The arm is nearly still for much of those runs. Swing-up and large leans were not timed.
+\end{itemize}
+
+\subsection{Limits of this comparison}
+
+\begin{itemize}
+\item \textbf{The PID gains are fixed numbers from the portfolio demo.} Better tuning might close the gap. They would also need retuning if the masses change, while the other three update automatically.
+\item \textbf{The portfolio demo's fuzzy controller was not used.} Near upright its math reduces to exactly the LQR law, so comparing the two would show nothing. The version here uses different rules.
+\end{itemize}
+
+\section{First CAD draft}
+
+A first solid model of the arm, motor, encoders and stand opens in Onshape, and both joints swing. It is shown on the cover. The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are assumed.
+
+\textbf{The simulation does not use the CAD masses.} They are estimates from handbook densities.
+
+\begin{table}[H]
+\centering
+\caption{Mass properties in the simulation and in the CAD draft. COM is the center of mass.}
+\label{tab:cad}
+\begin{tabular}{llll}
+\toprule
+ & Mass & Joint to COM & Inertia about COM\\
+\midrule
+Simulation, each link & \SI{0.2433}{\kg} & \SI{0.1397}{\m} & \SI{0.001583}{\kg\m\squared}\\
+CAD, link 1 with attached parts & \SI{0.5765}{\kg} & \SI{0.1467}{\m} & \SI{0.008302}{\kg\m\squared}\\
+CAD, link 2 with attached parts & \SI{0.3449}{\kg} & \SI{0.1051}{\m} & \SI{0.003331}{\kg\m\squared}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Link 1 is more than twice as heavy as in the simulation}, mainly because it carries encoder 2 and the joint hardware.
+\item \textbf{There would be less torque to spare.} Holding the arm straight out sideways would take about \SI{2.1}{\Nm}, against \SI{1.3}{\Nm} with the simulated masses. That is about 70\% of the assumed \SI{3}{\Nm} limit.
+\end{itemize}
+
+Using these masses in the simulation would mean rerunning every controller test. Details are in \repofile{cad/CAD_NOTES.md}.
+
+\section{What is still open}
+
+\begin{table}[H]
+\centering
+\caption{Remaining simulation work.}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{ll}
+\toprule
+Item & Why it matters\\
+\midrule
+Many random swing-up starts, all four controllers & One start cannot rank them\\
+Added-mass tests & Shows how each controller copes with a wrong model\\
+Rerun with the CAD draft masses & Shows how much the assumed masses matter\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

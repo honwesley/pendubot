@@ -1,6 +1,6 @@
 # Pendubot findings report
 
-Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC) and the first CAD draft.
+This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC) and the first CAD draft.
 
 ## Summary
 
@@ -9,11 +9,11 @@ Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swi
 - **Checking ahead before balancing fixed the switching.** From hanging, the controller went from 13 mode switches and 3.82 s to 1 switch and 2.28 s.
 - **LQR holds the arm upright.** It settles from a 5 deg lean in 0.87 s and recovers 0.75 s after a push on link 2.
 - **LQR and fuzzy perform almost the same near upright, and PID is slower.** From a 5 deg lean they settle in 0.87 s, 0.91 s and 2.53 s.
-- **NMPC recovers from larger leans.** It matches LQR for small motions, but it also recovered from 28 and 32 deg, where LQR fell. Its slowest solve took 46.6 ms against a 10 ms deadline, so it is not ready for real hardware.
-- **The real arm will probably be heavier than the simulated one.** The first CAD draft estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
+- **NMPC recovers from larger leans.** It matches LQR for small motions, but it also recovered from 28 and 32 deg, where LQR fell. Its slowest solve took 46.6 ms against a 10 ms deadline, so it cannot run in real time as written.
+- **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
 
-**These results are not final.** The masses, centers of mass and inertias are solid-bar placeholders, not values from the CAD draft. The 3 N·m torque limit and the friction are assumptions. Every number could change when real values go in. There is no hardware data yet.
+**These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
 
 Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27, 2026.
 
@@ -27,10 +27,10 @@ The Pendubot is a two-link arm. A motor drives the shoulder (joint 1), and the e
 | Parameter | Value used | Status |
 |---|---|---|
 | Link lengths | 0.2794 m (11 in) each | Design length |
-| Link masses | 0.2433 kg each | **Placeholder**, solid 6061-T6 bar |
-| Joint to center of mass | 0.1397 m each | **Placeholder**, half the length |
-| Inertia about center of mass | 0.001583 kg·m² each | **Placeholder**, solid bar |
-| Motor torque limit | 3 N·m | **Assumption**, not motor data |
+| Link masses | 0.2433 kg each | **Assumption**, solid 6061-T6 bar |
+| Joint to center of mass | 0.1397 m each | **Assumption**, half the length |
+| Inertia about center of mass | 0.001583 kg·m² each | **Assumption**, solid bar |
+| Motor torque limit | 3 N·m | **Assumption** |
 | Shoulder friction | 0.002 N·m·s/rad | **Assumption** |
 | Elbow friction | 0 | **Assumption** |
 | Control rate | 1 kHz | Design target |
@@ -39,7 +39,7 @@ The 2 deg band, start angles, push size and pass limits in this report are test 
 
 ## 2. The plant code solves its equations correctly
 
-This checks the math and the code. It does not show that the model matches a real arm.
+This checks the math and the code. It does not test whether the assumed parameters are realistic.
 
 | Check | Result | Limit |
 |---|---|---|
@@ -98,7 +98,7 @@ Both columns are Simulink runs. Plain MATLAB gives the same 2.28 s and 1 switch 
 
 *Current rule: one switch, and the arm stays up. [Watch the video](../results/swingup_simulink.mp4).*
 
-The motor reaches the assumed 3 N·m limit during swing-up. A different real limit could therefore change this result.
+The motor reaches the assumed 3 N·m limit during swing-up. A different limit could therefore change this result.
 
 ### From 20 random starts near hanging
 
@@ -223,11 +223,18 @@ Simulink gives the same settling times in all twelve runs. Its angles stay withi
 
 Times are until both links stay within 2 deg, in 2.5 s runs. NMPC's limit is somewhere between 32 and 36 deg, against 25 deg for LQR. It does better because it plans around the torque limit, while LQR ignores it.
 
+**What happens from 32 deg:**
+
+- **LQR** hits the 3 N·m limit immediately and cannot catch the arm. Link 1 passes horizontal at 0.13 s.
+- **NMPC** lets link 1 swing out to about 65 deg, then brings both links back.
+
 ![LQR and NMPC from 32 deg](../results/nmpc_vs_lqr.png)
 
-*From 32 deg, LQR hits the torque limit and link 1 spins. NMPC brings the arm back.*
+*From 32 deg, LQR falls and NMPC balances. The LQR trace stops when the motor switches off.*
 
-### NMPC is not fast enough for real hardware yet
+An earlier LQR plot and video of this start showed link 1 spinning. That spinning meant nothing, because the test left the motor on after the arm had fallen. The motor now switches off once link 1 passes 90 deg in balance-only tests. LQR still falls and NMPC still recovers.
+
+### NMPC is too slow for real time
 
 - **It can miss its deadline.** On Wesley's computer the median solve took 1.3 ms and the slowest 46.6 ms. A new plan is due every 10 ms.
 - **The simulation hides this.** It waits for each solve, so a late plan never affects the motion.
@@ -235,7 +242,7 @@ Times are until both links stay within 2 deg, in 2.5 s runs. NMPC's limit is som
 
 ### Limits of this comparison
 
-- **The PID gains are fixed numbers from the portfolio demo.** Better tuning might close the gap. They also need retuning once CAD masses go in, while the other three update automatically.
+- **The PID gains are fixed numbers from the portfolio demo.** Better tuning might close the gap. They would also need retuning if the masses change, while the other three update automatically.
 - **The portfolio demo's fuzzy controller was not used.** Near upright its math reduces to exactly the LQR law, so comparing the two would show nothing. The version here uses different rules.
 
 ## 7. First CAD draft
@@ -244,9 +251,9 @@ A first solid model of the arm, motor, encoders and stand now opens in Onshape, 
 
 ![CAD draft](../cad/images/pose.png)
 
-The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are placeholders or assumptions until real parts are chosen.
+The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are assumed.
 
-**The simulation does not use the CAD masses yet.** They are estimates from handbook densities:
+**The simulation does not use the CAD masses.** They are estimates from handbook densities:
 
 | | Mass | Joint to center of mass | Inertia about center of mass |
 |---|---|---|---|
@@ -254,20 +261,18 @@ The link width, thickness and 11 in length are design values. The motor, encoder
 | CAD estimate, link 1 with attached parts | 0.5765 kg | 0.1467 m | 0.008302 kg·m² |
 | CAD estimate, link 2 with attached parts | 0.3449 kg | 0.1051 m | 0.003331 kg·m² |
 
-- **Link 1 is more than twice as heavy as assumed**, mainly because it carries encoder 2 and the joint hardware.
-- **There would be less torque to spare.** Holding the arm straight out sideways would take about 2.1 N·m, against 1.3 N·m with the placeholders. That is about 70% of the assumed 3 N·m limit.
+- **Link 1 is more than twice as heavy as in the simulation**, mainly because it carries encoder 2 and the joint hardware.
+- **There would be less torque to spare.** Holding the arm straight out sideways would take about 2.1 N·m, against 1.3 N·m with the simulated masses. That is about 70% of the assumed 3 N·m limit.
 
-Every controller result needs repeating once real masses are in. Details are in [the CAD notes](../cad/CAD_NOTES.md).
+Using these masses in the simulation would mean rerunning every controller test. Details are in [the CAD notes](../cad/CAD_NOTES.md).
 
 ## 8. What is still open
 
 | Item | Why it matters |
 |---|---|
-| Real motor, encoder and coupling | Sets the torque limit and the final CAD masses |
-| Rerun everything with CAD masses | Every result here uses placeholders |
-| Swing-up from many random starts with PID, fuzzy and NMPC | One start cannot rank them |
+| Swing-up from many random starts with all four controllers | One start cannot rank them |
 | Added-mass tests | Shows how each controller copes with a wrong model |
-| Faster NMPC | It must finish within 10 ms every time to run on hardware |
+| Rerun with the CAD draft masses | Shows how much the results depend on the assumed masses |
 
 ## Update log
 
@@ -276,3 +281,4 @@ Every controller result needs repeating once real masses are in. Details are in 
 | December 27, 2026 | First version: plant, Simulink plant, swing-up, switching fix, LQR, early Octave numbers for PID and fuzzy |
 | December 27, 2026 | PID and fuzzy results from MATLAB and Simulink, replacing the Octave preview |
 | December 27, 2026 | NMPC results from MATLAB and Simulink, and the first CAD draft |
+| December 27, 2026 | Made the report simulation-only, explained the 32 deg LQR fall, and added a LaTeX version |
