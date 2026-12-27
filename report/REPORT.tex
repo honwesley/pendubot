@@ -97,6 +97,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\
 \item \textbf{Checking ahead before balancing fixed the switching.} From hanging, the controller went from 13 mode switches and \SI{3.82}{\s} to 1 switch and \SI{2.28}{\s}.
 \item \textbf{NMPC balances from the most starts.} It balanced 80 of 100 starts near upright, against 75 for PID and 72 each for LQR and fuzzy. It also recovers from a \SI{32}{\degree} lean, where LQR falls.
 \item \textbf{Swing-up is reliable with all four.} From 50 starts near hanging, only NMPC missed one. PID took about twice as long as the others.
+\item \textbf{NMPC's lead depends on a correct model.} With \SI{0.1}{\kg} or more of unknown mass on link 2, PID balances from as many starts as NMPC or more. Every controller balances from fewer starts as the unknown mass grows.
 \item \textbf{NMPC usually finishes on time, but not always.} Its median solve took \SI{1.3}{\ms} against a \SI{10}{\ms} deadline, but the slowest took \SI{46.6}{\ms}.
 \item \textbf{The CAD draft is heavier than the simulated arm.} It estimates \SI{0.58}{\kg} and \SI{0.34}{\kg} for the two links, against \SI{0.24}{\kg} each in the simulation.
 \item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
@@ -521,7 +522,7 @@ A run counts as balanced if both links stay within \SI{2}{\degree} for at least 
 \item \textbf{NMPC does not use more torque for balancing.} Its \SI{0.190}{\Nm} median is higher than LQR's only because it includes harder starts. On the 71 starts that all four balanced, NMPC used the least: \SI{0.162}{\Nm}, against 0.178 for LQR, 0.175 for PID and 0.174 for fuzzy.
 \item \textbf{Fuzzy and NMPC usually swing up faster than LQR, although their medians look slower.} On the 49 starts that all four balanced, NMPC beat LQR in 45, typically by \SI{0.33}{\s}. Fuzzy beat LQR in 41, typically by \SI{0.53}{\s}. The medians mislead because LQR's times fall into two groups with a gap right at the middle.
 \item \textbf{PID is the slowest but uses the least torque in swing-up.} It was slower than LQR on all 49 of those starts, typically by \SI{3.0}{\s}.
-\item \textbf{NMPC failed one swing-up that the other three balanced.} The cause has not been looked into.
+\item \textbf{NMPC failed one swing-up that the other three balanced, because it ran out of time.} It caught the arm very early, lost it, and only got another good approach near the end. It then settled at \SI{9.77}{\s}, too late to hold for \SI{0.5}{\s} before the \SI{10}{\s} run ended. This explanation comes from \textbf{a separate C++ copy of the model, not MATLAB}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -593,6 +594,71 @@ Run & Median & Slowest\\
 \item \textbf{Swing-up solves were not timed.}
 \end{itemize}
 
+\subsection{Unknown mass on link 2}
+
+This test adds a mass at the tip of link 2 without telling the controllers. The swing-up energy target, the check before balancing and NMPC's predictions all still use the original arm, so they are all slightly wrong. For scale, link 2 itself is \SI{0.243}{\kg}.
+
+Each controller got 50 starts near upright and 20 near hanging, from the same ranges and with the same run lengths and pass rule as before.
+
+\begin{table}[H]
+\centering
+\caption{Starts balanced with an unknown mass on link 2, in MATLAB. Bold marks the most in each group.}
+\label{tab:mass}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Balance only, of 50} & \multicolumn{4}{c}{Swing-up, of 20}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Mass [kg] & LQR & PID & Fuzzy & NMPC & LQR & PID & Fuzzy & NMPC\\
+\midrule
+0 & 35 & 36 & 35 & \textbf{39} & \textbf{20} & \textbf{20} & \textbf{20} & 19\\
+0.05 & 30 & 32 & 29 & \textbf{35} & \textbf{20} & 18 & \textbf{20} & \textbf{20}\\
+0.1 & 26 & \textbf{30} & 26 & 29 & 17 & \textbf{19} & 18 & 17\\
+0.2 & 22 & \textbf{26} & 22 & 25 & 9 & \textbf{12} & 5 & 11\\
+0.4 & 16 & \textbf{22} & 16 & 16 & 6 & 14 & 5 & \textbf{17}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{added_mass.png}
+\caption{Share of starts balanced as the unknown mass grows. In the left plot, LQR and fuzzy overlap from \SI{0.1}{\kg}.}
+\label{fig:mass}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Every controller balances from fewer starts as the mass grows.} At \SI{0.4}{\kg}, PID keeps 22 of its 36 and the others keep 16.
+\item \textbf{NMPC loses its lead.} It is ahead up to \SI{0.05}{\kg}, about level with PID at 0.1 and \SI{0.2}{\kg}, and level with LQR and fuzzy at \SI{0.4}{\kg}.
+\item \textbf{PID holds up best at \SI{0.4}{\kg}.} It balanced every start that the others did, plus 6 more.
+\item \textbf{Swing-up copes with a small error, not a large one.} All four balanced at least 17 of 20 up to \SI{0.1}{\kg}, but only 5 to 12 at \SI{0.2}{\kg}.
+\item \textbf{NMPC's swing-ups go back up at \SI{0.4}{\kg}, from 11 to 17.} PID's also rise, from 12 to 14. The cause is not known yet.
+\end{itemize}
+
+\textbf{Small differences in the swing-up counts may be chance.} There are only 20 starts per mass, and which ones work changes a lot: at \SI{0.2}{\kg}, not one start balanced with all four controllers. The gap at \SI{0.4}{\kg} is clearer, with NMPC and PID at 17 and 14 against 6 and 5 for LQR and fuzzy.
+
+\begin{table}[H]
+\centering
+\caption{The \SI{0.05}{\Nm} push on joint 2 with the unknown mass. Every run recovered.}
+\label{tab:masspush}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Recovery time [s]} & \multicolumn{4}{c}{Peak, link 2 [deg]}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Mass [kg] & LQR & PID & Fuzzy & NMPC & LQR & PID & Fuzzy & NMPC\\
+\midrule
+0 & 0.75 & 2.04 & 0.77 & 0.75 & 10.23 & 10.41 & 10.10 & 10.26\\
+0.05 & 0.62 & 0.69 & 0.64 & 0.62 & 7.54 & 7.56 & 7.37 & 7.59\\
+0.1 & 0.51 & 0.61 & 0.53 & 0.51 & 6.07 & 5.99 & 5.87 & 6.13\\
+0.2 & 0.38 & 0.50 & 0.38 & 0.38 & 4.51 & 4.32 & 4.27 & 4.59\\
+0.4 & 0.22 & 0.33 & 0.21 & 0.22 & 3.22 & 2.93 & 2.91 & 3.31\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The push test gets easier with more mass, so it says little about robustness.} The push stays the same size while the arm gets heavier, so the arm moves less and settles sooner.
+
 \subsection{Limits of this comparison}
 
 \begin{itemize}
@@ -635,12 +701,12 @@ Using these masses in the simulation would mean rerunning every controller test.
 \caption{Remaining simulation work.}
 \small
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{ll}
+\begin{tabular}{p{0.47\textwidth}p{0.43\textwidth}}
 \toprule
 Item & Why it matters\\
 \midrule
-Added-mass tests & Shows how each controller copes with a wrong model\\
-Find out why NMPC failed one swing-up & The other three balanced that start\\
+Find out why NMPC's swing-ups go back up at \SI{0.4}{\kg} & LQR's and fuzzy's do not\\
+Sensor noise, motor and encoder models, friction and delay tests & Shows how the controllers cope with a less ideal arm\\
 Rerun with the CAD draft masses & Shows how much the assumed masses matter\\
 \bottomrule
 \end{tabular}

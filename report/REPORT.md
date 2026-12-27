@@ -1,6 +1,6 @@
 # Pendubot findings report
 
-This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC) and the first CAD draft.
+This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, and the first CAD draft.
 
 ## Summary
 
@@ -11,6 +11,7 @@ This project is simulation and modeling only. Last updated: December 27, 2026. C
 - **LQR and fuzzy perform almost the same near upright, and PID is slower.** From a 5 deg lean they settle in 0.87 s, 0.91 s and 2.53 s.
 - **NMPC balances from the most starts.** It balanced 80 of 100 starts near upright, against 75 for PID and 72 each for LQR and fuzzy. It also recovers from a 32 deg lean, where LQR falls.
 - **Swing-up is reliable with all four.** From 50 starts near hanging, LQR, PID and fuzzy balanced all 50 and NMPC balanced 49. PID took about twice as long as the others.
+- **NMPC's lead depends on a correct model.** With 0.1 kg or more of unknown mass on link 2, PID balances from as many starts as NMPC or more. Every controller balances from fewer starts as the unknown mass grows.
 - **NMPC usually finishes on time, but not always.** Its median solve took 1.3 ms against a 10 ms deadline. The slowest was 46.6 ms in one run, 10.5 ms in another and 6.2 ms in a third.
 - **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
@@ -239,7 +240,7 @@ A run counts as balanced if both links stay within 2 deg for at least the last 0
 - **NMPC does not use more torque for balancing.** Its 0.190 N·m median is higher than LQR's only because it includes harder starts. On the 71 starts that all four balanced, NMPC used the least: 0.162 N·m, against 0.178 for LQR, 0.175 for PID and 0.174 for fuzzy.
 - **Fuzzy and NMPC usually swing up faster than LQR, although their medians look slower.** On the 49 starts that all four balanced, NMPC beat LQR in 45, typically by 0.33 s. Fuzzy beat LQR in 41, typically by 0.53 s. The medians mislead because LQR's times fall into two groups with a gap right at the middle.
 - **PID is the slowest but uses the least torque in swing-up.** It was slower than LQR on all 49 of those starts, typically by 3.0 s.
-- **NMPC failed one swing-up that the other three balanced.** The cause has not been looked into.
+- **NMPC failed one swing-up that the other three balanced, because it ran out of time.** It caught the arm very early, lost it, and only got another good approach near the end. It then settled at 9.77 s, too late to hold for 0.5 s before the 10 s run ended. This explanation comes from **a separate C++ copy of the model, not MATLAB**.
 
 **The 90 deg rule affects NMPC's score.** In balance-only tests the motor switches off once link 1 passes 90 deg, and that counts as a fall. Without this rule, NMPC balanced 99 of 100, because it could swing the arm down and around and catch it again. The other three did not change. Those numbers come from **a separate copy of the model, not MATLAB**.
 
@@ -280,6 +281,56 @@ A new plan is due every 10 ms. These are the solve times on Wesley's computer:
 - **The simulation hides late plans.** It waits for each solve, so a late plan never affects the motion.
 - **Swing-up solves were not timed.**
 
+### Unknown mass on link 2
+
+This test adds a mass at the tip of link 2 without telling the controllers. The swing-up energy target, the check before balancing and NMPC's predictions all still use the original arm, so they are all slightly wrong. For scale, link 2 itself is 0.243 kg.
+
+Each controller got 50 starts near upright and 20 near hanging, from the same ranges and with the same run lengths and pass rule as before.
+
+**Balance only, starts balanced out of 50:**
+
+| Unknown mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | 35 | 36 | 35 | **39** |
+| 0.05 kg | 30 | 32 | 29 | **35** |
+| 0.1 kg | 26 | **30** | 26 | 29 |
+| 0.2 kg | 22 | **26** | 22 | 25 |
+| 0.4 kg | 16 | **22** | 16 | 16 |
+
+**Swing-up, starts balanced out of 20:**
+
+| Unknown mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | **20** | **20** | **20** | 19 |
+| 0.05 kg | **20** | 18 | **20** | **20** |
+| 0.1 kg | 17 | **19** | 18 | 17 |
+| 0.2 kg | 9 | **12** | 5 | 11 |
+| 0.4 kg | 6 | 14 | 5 | **17** |
+
+![Starts balanced with an unknown mass](../results/added_mass.png)
+
+*Share of starts balanced as the unknown mass grows. In the left plot, LQR and fuzzy overlap from 0.1 kg.*
+
+- **Every controller balances from fewer starts as the mass grows.** At 0.4 kg, PID keeps 22 of its 36 and the others keep 16.
+- **NMPC loses its lead.** It is ahead up to 0.05 kg, about level with PID at 0.1 and 0.2 kg, and level with LQR and fuzzy at 0.4 kg.
+- **PID holds up best at 0.4 kg.** It balanced every start that the others did, plus 6 more.
+- **Swing-up copes with a small error, not a large one.** All four balanced at least 17 of 20 up to 0.1 kg, but only 5 to 12 at 0.2 kg.
+- **NMPC's swing-ups go back up at 0.4 kg, from 11 to 17.** PID's also rise, from 12 to 14. The cause is not known yet.
+
+**Small differences in the swing-up counts may be chance.** There are only 20 starts per mass, and which ones work changes a lot: at 0.2 kg, not one start balanced with all four controllers. The gap at 0.4 kg is clearer, with NMPC and PID at 17 and 14 against 6 and 5 for LQR and fuzzy.
+
+**Push on joint 2, recovery time / peak of link 2.** Every run recovered.
+
+| Unknown mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | 0.75 s / 10.23 deg | 2.04 s / 10.41 deg | 0.77 s / 10.10 deg | 0.75 s / 10.26 deg |
+| 0.05 kg | 0.62 s / 7.54 deg | 0.69 s / 7.56 deg | 0.64 s / 7.37 deg | 0.62 s / 7.59 deg |
+| 0.1 kg | 0.51 s / 6.07 deg | 0.61 s / 5.99 deg | 0.53 s / 5.87 deg | 0.51 s / 6.13 deg |
+| 0.2 kg | 0.38 s / 4.51 deg | 0.50 s / 4.32 deg | 0.38 s / 4.27 deg | 0.38 s / 4.59 deg |
+| 0.4 kg | 0.22 s / 3.22 deg | 0.33 s / 2.93 deg | 0.21 s / 2.91 deg | 0.22 s / 3.31 deg |
+
+**The push test gets easier with more mass, so it says little about robustness.** The push stays the same size while the arm gets heavier, so the arm moves less and settles sooner.
+
 ### Limits of this comparison
 
 - **The PID gains are fixed numbers from the portfolio demo.** Better tuning might close the gap. They would also need retuning if the masses change, while the other three update automatically.
@@ -310,8 +361,8 @@ Using these masses in the simulation would mean rerunning every controller test.
 
 | Item | Why it matters |
 |---|---|
-| Added-mass tests | Shows how each controller copes with a wrong model |
-| Find out why NMPC failed one swing-up | The other three balanced that start |
+| Find out why NMPC's swing-ups go back up at 0.4 kg | LQR's and fuzzy's do not |
+| Sensor noise, motor and encoder models, friction and delay tests | Shows how the controllers cope with a less ideal arm |
 | Rerun with the CAD draft masses | Shows how much the results depend on the assumed masses |
 
 ## Update log
@@ -323,3 +374,4 @@ Using these masses in the simulation would mean rerunning every controller test.
 | December 27, 2026 | NMPC results from MATLAB and Simulink, and the first CAD draft |
 | December 27, 2026 | Made the report simulation-only, explained the 32 deg LQR fall, and added a LaTeX version |
 | December 27, 2026 | Four-controller comparison over 150 starts, equal-length NMPC runs, and new NMPC solve times |
+| December 27, 2026 | Tests with an unknown mass on link 2, and why NMPC missed one swing-up |
