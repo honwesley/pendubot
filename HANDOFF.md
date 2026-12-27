@@ -1,42 +1,83 @@
-# Pendubot simulation handoff
+# Pendubot handoff for an LLM
 
-## Outline
+You are helping Wesley's project partner (the user) finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 3.2".
 
-**1. Set up**
-- 1.1 Clone and check toolboxes
-- 1.2 Learn the convention
-- 1.3 Rerun existing tests
+## Project
+- **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
+- **Goal:** swing up from hanging, balance upright, and compare PID, LQR, NMPC and fuzzy control on the same plant. It ends with a recorded simulation video for a portfolio.
+- **Hardware, later:** two 6061-T6 links, each 11 x 2 x 1/4 in, direct drive, absolute encoders on both joints. This task is simulation only.
+- **Repo:** https://github.com/honwesley/pendubot
 
-**2. Real parameters**
-- 2.1 CAD values
-- 2.2 Motor and friction
-- 2.3 Retest
+## Rules for you
+1. Do one numbered step at a time: goal, exact code, what to run, expected result. Then stop and wait for the user to paste the output.
+2. Never invent results or parameters. If something is missing, ask or mark it TODO. Label assumptions as assumptions.
+3. Do not change the convention in 1.2. Repeat it at the top of every new file.
+4. Reuse the existing functions. Keep a single copy of the equations, in `pendubot_dynamics.m`.
+5. Read the existing files before changing them. If you can't open the repo, ask the user to paste the files a step needs.
+6. The user runs all git commands. Give them as copy-paste blocks and always use `git add .`.
+7. Save figures in `results/`.
+8. If a test fails, fix it before moving on. Do not loosen a pass limit to make it pass.
 
-**3. Swing-up and balance**
-- 3.1 Run the MATLAB version
-- 3.2 Build it in Simulink
-- 3.3 Tune the switching
+## Existing code
 
-**4. LQR**
-- 4.1 Check the linear model
-- 4.2 Choose Q and R
-- 4.3 Balance and disturbance tests
+| File | What it does |
+|---|---|
+| `matlab/params.m` | `p = params()`: all parameters, SI units |
+| `matlab/pendubot_dynamics.m` | `xdot = pendubot_dynamics(x, tau, p, taud)`: `taud = [d1; d2]` is optional, torque is not limited here |
+| `matlab/pendubot_energy.m` | `E = pendubot_energy(x, p)`: `x` is 4-by-N |
+| `matlab/validate_plant.m` | Plant checks, 6 PASS lines |
+| `matlab/pendubot_linearize.m` | `[A, B] = pendubot_linearize(p)`: about upright |
+| `matlab/controller_params.m` | `c = controller_params(p)`: gains `K`, `P`, `Q`, `R`, swing-up gains, `Vcatch`, `Vlose` |
+| `matlab/swingup_control.m` | `tau = swingup_control(x, p, c)` |
+| `matlab/hybrid_controller.m` | `[tau, mode] = hybrid_controller(x, mode, p, c)`: mode 0 swing-up, 1 balance, torque limited |
+| `matlab/check_swingup.m` | Swing-up from hanging without Simulink |
+| `simulink/init_pendubot.m` | Sets paths, `p`, `x0`, `tau_test` |
+| `simulink/build_plant_model.m` | Builds `pendubot_plant.slx` from code |
+| `simulink/test_simulink_plant.m` | Simulink checks, 3 PASS lines |
+| `simulink/sfun_pendubot_*.m` | Level-2 MATLAB S-functions that call the `matlab/` files, no C compiler needed |
+| `docs/derivation.md` | Equations of motion |
 
-**5. Other controllers**
-- 5.1 PID
-- 5.2 Fuzzy
-- 5.3 NMPC
+`p` has `l1 l2 m1 m2 r1 r2 I1 I2 g b1 b2 tauMax Ts massSource`, start states `x0_hang x0_upright x0_balance`, and derived constants `a d h p s Etop`.
 
-**6. Compare**
-- 6.1 Same tests for all four
-- 6.2 Metrics
-- 6.3 Added-mass sweep
+`pendubot_plant.slx`: `tau_cmd` (constant `tau_test`) goes through `Torque limit` into the `Plant` subsystem, along with `Disturbance`. `Plant` outputs `x` and `E` to `Scopes` and to the logs `x_log`, `tau_log` and `E_log`. The solver is ode4 with a fixed 1 ms step.
 
-**7. Publish**
-- 7.1 Animation and video
-- 7.2 README results
+## Physics and parameters
 
-**Ask Wesley** only for CAD access, the motor model, and anything that changes the convention.
+Solve `M(q)*qdd + C(q,qd)*qd + G(q) + F*qd = [tau; 0] + taud`. Constants:
+```text
+a = I1 + m1*r1^2 + m2*l1^2     d = I2 + m2*r2^2     h = m2*l1*r2
+p = (m1*r1 + m2*l1)*g          s = m2*r2*g          Etop = p + s
+
+M  = [a+d+2h*cos(q2), d+h*cos(q2); d+h*cos(q2), d]
+w1 = tau + d1 + h*sin(q2)*(2*q1d*q2d + q2d^2) + p*sin(q1) + s*sin(q1+q2) - b1*q1d
+w2 =       d2 - h*sin(q2)*q1d^2               +             s*sin(q1+q2) - b2*q2d
+[q1dd; q2dd] = M \ [w1; w2]
+
+Kinetic   T = 0.5*(a+d+2h*cos(q2))*q1d^2 + (d+h*cos(q2))*q1d*q2d + 0.5*d*q2d^2
+Potential V = p*cos(q1) + s*cos(q1+q2)      (zero at motor shaft height)
+```
+
+| Parameter | Value now | Source |
+|---|---|---|
+| `l1`, `l2` | 0.2794 m | 11 in design length |
+| `m1`, `m2` | 0.2433 kg | **Placeholder**, solid bar at 2700 kg/m³ |
+| `r1`, `r2` | 0.1397 m | **Placeholder**, half length |
+| `I1`, `I2` | 0.001583 kg·m² | **Placeholder**, `m*l^2/12` |
+| `g` | 9.81 m/s² | Standard |
+| `b1`, `b2` | 0.002, 0 N·m·s/rad | Assumption, portfolio demo |
+| `tauMax` | 3 N·m | Assumption, portfolio demo |
+| `Ts` | 0.001 s | Design target, 1 kHz control |
+
+Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placeholder masses:
+
+| Check | Result |
+|---|---|
+| Energy drift, 10 s, no friction or torque | 1.43e-10 J |
+| Work balance error, 5 s | 4.41e-12 J |
+| 0.01 rad from hanging | Stays within 0.01 rad |
+| 0.01 rad from upright | Falls, 5.47 rad peak |
+| Simulink vs `ode45`, 2 s fall | 3.98e-06 rad difference |
+| Torque limit | Asked for 10, applied 3 N·m |
 
 ## Where things stand
 
@@ -45,10 +86,12 @@
 | Parameters, dynamics, energy, validation | Done, passed in Wesley's MATLAB R2026b |
 | Simulink plant | Done, passed in Wesley's Simulink |
 | Swing-up, switching and LQR functions in `matlab/` | Written, tested in Octave only |
-| Controller block in Simulink | Not started, recipe in 3.2 |
-| PID, fuzzy, NMPC, metrics, video | Not started |
+| Controller block and closed-loop model | Code in 3.2, not run in Simulink yet |
+| PID, fuzzy, test runner, metrics | Code is in this file, tested in Octave only, not in the repo yet |
+| NMPC | Untested skeleton in 5.3 |
+| Animation, video, README | Not started |
 
-Every number below marked **reference** came from Octave with placeholder masses. Use them to check your work. Do not publish them, and expect them to change once CAD values go in.
+Every number below marked **reference** came from Octave with placeholder masses. Use them to check the user's results. Never present them as MATLAB results or publish them, and expect them to change once CAD values go in.
 
 ---
 
@@ -68,7 +111,7 @@ git add .
 git commit -m "Say what you did"
 git push
 ```
-You need collaborator access to push. Ask Wesley if it is refused.
+The user needs collaborator access to push. If it is refused, they should ask Wesley.
 
 ### 1.2 Learn the convention
 - `q1`: link 1 angle from vertically **up**. `q2`: link 2 angle **relative** to link 1.
@@ -78,7 +121,7 @@ You need collaborator access to push. Ask Wesley if it is refused.
 - Use SI units and radians in code. Use degrees only in plots.
 - Put the convention at the top of every new file. Ignore the angles in portfolio Figure 2, which use a different convention.
 
-Equations are in `docs/derivation.md`. Check them by hand where you want to.
+The equations are in `docs/derivation.md`. They were checked with a symbolic solver.
 
 ### 1.3 Rerun existing tests
 ```matlab
@@ -88,14 +131,14 @@ cd ../simulink
 init_pendubot             % always run this before opening the model by hand
 test_simulink_plant       % 3 PASS lines
 ```
-**Done when:** all nine lines say PASS on your computer.
+**Done when:** all nine lines say PASS on the user's computer.
 
 ---
 
 ## 2. Real parameters
 
 ### 2.1 CAD values
-Replace the six `TODO CAD` lines in `matlab/params.m`:
+Ask the user for these six values, then replace the `TODO CAD` lines in `matlab/params.m`:
 
 | Value | Meaning | Unit |
 |---|---|---|
@@ -117,7 +160,7 @@ Replace the six `TODO CAD` lines in `matlab/params.m`:
 - `p.b1 = 0.002` and `p.b2 = 0` are assumptions. Leave them until there is hardware to measure.
 
 ### 2.3 Retest
-Rerun everything in 1.3. **Done when:** it all passes and the printed mass source is no longer PLACEHOLDER. Until then you can keep going with placeholders, but do not publish results.
+Rerun everything in 1.3. **Done when:** it all passes and the printed mass source is no longer PLACEHOLDER. If the CAD values aren't available yet, carry on with placeholders, but results can't be published.
 
 ---
 
@@ -135,9 +178,14 @@ check_swingup
 **Reference:** from hanging, both links stay within 2 deg from about 3.8 s, with 13 mode switches and torque hitting the 3 N·m limit.
 
 ### 3.2 Build it in Simulink
-1. Save a copy of `pendubot_plant.slx` as `pendubot_closed_loop.slx` in `simulink/`. Keep the original for the plant test.
-2. Add this line at the end of `init_pendubot.m`: `c = controller_params(p);`
-3. Save this as `simulink/sfun_pendubot_controller.m`. It follows the two existing `sfun_` files but **has not been run in Simulink yet**:
+Both files below follow patterns that already work in this repo, but **they have not been run in Simulink yet**. Expect to fix small things.
+
+1. Add these lines at the end of `simulink/init_pendubot.m`:
+```matlab
+c  = controller_params(p);   % controller gains
+d2 = 0;                      % joint 2 pulse size [N*m], on from 1.0 to 1.1 s
+```
+2. Save this as `simulink/sfun_pendubot_controller.m`:
 
 ```matlab
 function sfun_pendubot_controller(block)
@@ -192,14 +240,73 @@ block.Dwork(1).Data = block.OutputPort(1).Data(2);
 end
 ```
 
-4. In the new model, delete `tau_cmd`. Add a **Level-2 MATLAB S-Function** block with name `sfun_pendubot_controller` and parameters `p, c`.
-5. Wire Plant output `x` to the controller, and the controller to a 2-output Demux. Send output 1 to `Torque limit`. Send output 2 to a new scope input and a To Workspace block called `mode_log`, format Timeseries.
-6. Run it:
+3. Save this as `simulink/build_closed_loop_model.m`. It copies the plant model, swaps the constant torque for the controller, and adds the pulse disturbance:
+
 ```matlab
-init_pendubot
+function build_closed_loop_model(overwrite)
+%BUILD_CLOSED_LOOP_MODEL  Create pendubot_closed_loop.slx from pendubot_plant.slx.
+% build_closed_loop_model(true) replaces an existing file, including hand edits.
+% Convention: see params.m.
+if nargin < 1, overwrite = false; end
+simdir = fileparts(mfilename('fullpath'));
+evalin('base', sprintf('run(''%s'')', fullfile(simdir, 'init_pendubot.m')));
+
+mdl  = 'pendubot_closed_loop';
+file = fullfile(simdir, [mdl '.slx']);
+if exist(file, 'file') && ~overwrite
+    error('%s already exists. Use build_closed_loop_model(true).', file);
+end
+if bdIsLoaded(mdl), close_system(mdl, 0); end
+if bdIsLoaded('pendubot_plant'), close_system('pendubot_plant', 0); end
+copyfile(fullfile(simdir, 'pendubot_plant.slx'), file);
+open_system(file);
+
+% Controller replaces the constant torque
+delete_line(mdl, 'tau_cmd/1', 'Torque limit/1');
+delete_block([mdl '/tau_cmd']);
+add_block('simulink/User-Defined Functions/Level-2 MATLAB S-Function', [mdl '/Controller'], ...
+    'FunctionName', 'sfun_pendubot_controller', 'Parameters', 'p, c', 'Position', [-60 95 60 135]);
+add_block('built-in/Demux', [mdl '/Split'], 'Outputs', '2', 'Position', [100 90 105 140]);
+add_line(mdl, 'Plant/1', 'Controller/1', 'autorouting', 'on');
+add_line(mdl, 'Controller/1', 'Split/1', 'autorouting', 'on');
+add_line(mdl, 'Split/1', 'Torque limit/1', 'autorouting', 'on');
+
+% Mode: sixth scope input and a log
+set_param([mdl '/Scopes'], 'NumInputPorts', '6');
+add_block('simulink/Sinks/To Workspace', [mdl '/mode_log'], 'VariableName', 'mode_log', ...
+    'SaveFormat', 'Timeseries', 'Position', [180 300 260 325]);
+add_line(mdl, 'Split/2', 'Scopes/6', 'autorouting', 'on');
+add_line(mdl, 'Split/2', 'mode_log/1', 'autorouting', 'on');
+
+% Disturbance: [0; d2] between 1.0 and 1.1 s
+delete_line(mdl, 'Disturbance/1', 'Plant/2');
+delete_block([mdl '/Disturbance']);
+add_block('built-in/Constant', [mdl '/d1'], 'Value', '0', 'Position', [100 170 130 190]);
+add_block('simulink/Sources/Step', [mdl '/Pulse on'],  'Time', '1.0', 'Before', '0', ...
+    'After', 'd2', 'SampleTime', '0', 'Position', [60 210 90 240]);
+add_block('simulink/Sources/Step', [mdl '/Pulse off'], 'Time', '1.1', 'Before', '0', ...
+    'After', 'd2', 'SampleTime', '0', 'Position', [60 255 90 285]);
+add_block('built-in/Sum', [mdl '/Pulse'], 'Inputs', '+-', 'Position', [130 215 150 280]);
+add_block('built-in/Mux', [mdl '/taud'], 'Inputs', '2', 'Position', [230 165 235 255]);
+add_line(mdl, 'Pulse on/1',  'Pulse/1', 'autorouting', 'on');
+add_line(mdl, 'Pulse off/1', 'Pulse/2', 'autorouting', 'on');
+add_line(mdl, 'd1/1',    'taud/1', 'autorouting', 'on');
+add_line(mdl, 'Pulse/1', 'taud/2', 'autorouting', 'on');
+add_line(mdl, 'taud/1',  'Plant/2', 'autorouting', 'on');
+
+save_system(mdl);
+fprintf('Built %s\n', file);
+end
+```
+4. Build and run:
+```matlab
+build_closed_loop_model
 x0 = p.x0_hang;
 out = sim('pendubot_closed_loop', 'StopTime', '8');
 ```
+If the script fails, the user can wire the same thing by hand: Plant `x` to Controller, Controller to a 2-output Demux, output 1 to `Torque limit`, output 2 to the scope and `mode_log`.
+
+5. Write `simulink/test_closed_loop.m` in the style of `test_simulink_plant.m`. Check that the final angle error is under 0.1 deg, the logged torque never exceeds `p.tauMax`, and `mode` ends at 1. Save a figure of angles, torque and mode as `results/swingup_simulink.png`.
 
 **Done when:** Simulink reaches and holds upright, with timing close to `check_swingup`. Swing-up is very sensitive, so small differences are normal.
 
@@ -238,7 +345,7 @@ Raise an angle weight for tighter angles, or raise `R` for less torque. Record w
 
 ### 4.3 Balance and disturbance tests
 1. **Balance:** set `x0 = p.x0_balance` (5 deg on link 1) and run 5 s.
-2. **Impulse:** set `x0 = p.x0_upright`. Replace the `Disturbance` constant with `[0; d2]`, where `d2` is 0.05 N·m from 1.0 s to 1.1 s. Two Step blocks subtracted make this pulse, and a Mux adds the zero for joint 1.
+2. **Impulse:** set `x0 = p.x0_upright`. Set `d2 = 0.05` in the workspace. The closed-loop model from 3.2 applies it to joint 2 from 1.0 s to 1.1 s.
 3. **Limit:** increase the starting angle until it fails.
 
 **Reference for LQR:** the 5 deg test settles within 2 deg in 0.87 s with 2.56 N·m peak torque. The pulse peaks at 7.0 deg on link 1 and 10.2 deg on link 2. Balancing alone, with switching turned off, recovers from 25 deg on link 1 and fails from 26 deg.
@@ -249,30 +356,121 @@ Raise an angle weight for tighter angles, or raise `R` for less torque. Record w
 
 ## 5. Other controllers
 
-Give every controller the same input `z` (angles wrapped to ±pi) and the same torque limit. Add `c.kind = 'lqr'` to `controller_params.m`, then switch on it where `hybrid_controller.m` computes `tau = -c.K*z`. Swing-up and capture stay the same for all four.
+### 5.0 Shared setup
+Swing-up, capture, wrapped angles and torque limit are the same for every controller. Only the balance torque changes. The code in 5.0 to 5.2 and 6.1 to 6.2 was **tested in Octave, not yet in MATLAB**.
+
+1. Add `c.kind = 'lqr';` to `matlab/controller_params.m`.
+2. Create `matlab/balance_torque.m`:
+```matlab
+function [tau, mem] = balance_torque(z, mem, p, c)
+%BALANCE_TORQUE  Balance torque before the limit. z has wrapped angles.
+% mem is one number of controller memory (PID integral). Convention: see params.m.
+switch c.kind
+    case 'lqr'
+        tau = -c.K*z;
+    case 'pid'
+        a1 = z(1);          w1 = z(3);             % link 1 angle and rate
+        a2 = z(1) + z(2);   w2 = z(3) + z(4);      % link 2 ABSOLUTE angle and rate
+        mem = max(-0.5, min(0.5, mem + a1*p.Ts));  % clamped integral (anti-windup)
+        tau = 3.2789*a1 + 2.58753*w1 + 25.21231*a2 + 3.42211*w2 + 2.0*mem;
+    case 'fuzzy'
+        tau = fuzzy_torque(z, c);
+    otherwise
+        error('Unknown controller: %s', c.kind);
+end
+end
+```
+3. Replace `matlab/hybrid_controller.m` with this version. Old calls without `mem` still work, so rerun `check_swingup` to confirm nothing changed:
+```matlab
+function [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem)
+%HYBRID_CONTROLLER  Swing-up plus capture logic. mode: 0 = swing-up, 1 = balance.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Call once per control step. Pass the returned mode and mem back in on the next step.
+% mem is the PID integral. c.kind picks the balance controller.
+
+if nargin < 5, mem = 0; end
+
+wrap = @(a) atan2(sin(a), cos(a));
+z = [wrap(x(1)); wrap(x(2)); x(3); x(4)];   % error from the nearest upright
+V = z.'*c.P*z;                              % LQR cost-to-go, small near upright
+
+if mode == 0 && V < c.Vcatch
+    mode = 1;  mem = 0;
+elseif mode == 1 && V > c.Vlose
+    mode = 0;
+end
+
+if mode == 1
+    [tau, mem] = balance_torque(z, mem, p, c);
+else
+    tau = swingup_control(x, p, c);
+end
+tau = max(-p.tauMax, min(p.tauMax, tau));
+end
+```
+4. In `sfun_pendubot_controller.m`, give the PID its memory:
+   - In `memory`, set `block.Dwork(1).Name = 'state'` and `block.Dwork(1).Dimensions = 2`.
+   - In `start`, use `block.Dwork(1).Data = [0; 0];`.
+   - Set the output port size to 3 and output `[tau; mode; mem]`.
+   - In `outputs`, call `hybrid_controller(x, block.Dwork(1).Data(1), p, c, block.Dwork(1).Data(2))` with all three outputs.
+   - In `update`, use `block.Dwork(1).Data = block.OutputPort(1).Data(2:3);`.
+   - In the model, change the `Split` Demux to 3 outputs and end the third in a Terminator block.
+5. Pick a controller with `c.kind = 'pid';` in the workspace before running `sim`.
 
 ### 5.1 PID
-A PID on link 1 alone cannot hold up link 2. Use two loops added into one torque: one on link 1's angle, one on link 2's **absolute** angle.
-```matlab
-a1 = z(1);  a2 = z(1) + z(2);  w1 = z(3);  w2 = z(3) + z(4);
-I  = max(-0.5, min(0.5, I + a1*p.Ts));     % integral with anti-windup clamp
-tau = -(-3.2789*a1 - 2.58753*w1 - 25.21231*a2 - 3.42211*w2 - 2.0*I);
-```
-The gains are from the portfolio demo. `I` needs its own memory, like `mode` in 3.2: add a second Dwork, and reset it to 0 whenever balancing starts.
+A PID on link 1 alone cannot hold up link 2. The version in `balance_torque.m` adds two loops into one torque: PID on link 1's angle, and PD on link 2's **absolute** angle. The gains come from the portfolio demo.
 
-**Reference:** the 5 deg test settles in 2.53 s. It is slower than LQR because the integral term decays slowly.
+- The signs look reversed for a normal PID. They are right for this plant, because pushing link 1 one way whips link 2 the other way.
+- Retune after the CAD values go in. A good start is to take the LQR gain and convert it: link 2 gains are `K(2)` and `K(4)`, link 1 gains are `K(1)-K(2)` and `K(3)-K(4)`. The demo's link 1 gains are 0.8 and 0.85 times those values.
+- Then check that every closed-loop eigenvalue has a negative real part, including the integral state.
+
+**Reference:** the 5 deg test settles in 2.53 s. It is slower than LQR because the integral decays slowly.
 
 ### 5.2 Fuzzy
-Start with two inputs built from the state, five labels each (NB, NS, ZE, PS, PB) and 25 rules:
+Create `matlab/fuzzy_torque.m`. It has 25 rules and needs no toolbox:
 ```matlab
-e  = -(c.K(1)*z(1) + c.K(2)*z(2))/30;      % combined angle error, limited to +-1
-de = -(c.K(3)*z(3) + c.K(4)*z(4))/30;      % combined rate error, limited to +-1
+function tau = fuzzy_torque(z, c)
+%FUZZY_TORQUE  25-rule Mamdani-type controller, min AND, weighted-average output.
+% Convention: see params.m.
+S  = 30;                                                  % scale [N*m]
+e  = max(-1, min(1, -(c.K(1)*z(1) + c.K(2)*z(2))/S));     % combined angle error
+de = max(-1, min(1, -(c.K(3)*z(3) + c.K(4)*z(4))/S));     % combined rate error
+in = [-1 -0.4 0 0.4 1];                                   % NB NS ZE PS PB peaks
+out = [-1 -0.5 0 0.5 1];                                  % output label values
+rule = [1 1 1 2 3; 1 1 2 3 4; 1 2 3 4 5; 2 3 4 5 5; 3 4 5 5 5];  % row e, column de
+w = min(member(e, in).', member(de, in));                 % 5x5 rule strengths
+tau = S*sum(sum(w.*out(rule)))/sum(w(:));
+end
+
+function m = member(v, pk)
+% Triangles with peaks at pk. Neighbouring triangles cross at 0.5.
+m = zeros(1, 5);
+i = find(v >= pk(1:4) & v <= pk(2:5), 1);
+f = (v - pk(i))/(pk(i+1) - pk(i));
+m(i) = 1 - f;  m(i+1) = f;
+end
 ```
-Build it with `mamfis`, `addMF` and `addRule`, evaluate with `evalfis`, and multiply the output by 30.
+How to read it:
+- Inputs are the LQR angle part and rate part, each scaled by 30 N·m and limited to ±1.
+- Rule outputs, with rows for angle error and columns for rate error:
 
-**Important:** do not copy the portfolio demo's fuzzy controller. With its evenly spaced triangles, product rule and evenly spaced outputs, the math reduces to exactly the LQR law near upright. In the tests here it gave the same numbers as LQR, so the comparison would mean nothing. Make it truly different, for example with narrower sets near zero, or outputs that grow faster than linearly.
+| | NB | NS | ZE | PS | PB |
+|---|---|---|---|---|---|
+| **NB** | NB | NB | NB | NS | ZE |
+| **NS** | NB | NB | NS | ZE | PS |
+| **ZE** | NB | NS | ZE | PS | PB |
+| **PS** | NS | ZE | PS | PB | PB |
+| **PB** | ZE | PS | PB | PB | PB |
 
-`evalfis` is slow at 1 kHz. If runs take too long, precompute a 2-D lookup table with `interp2`, and say so in the results.
+**Important:** do not copy the portfolio demo's fuzzy controller. With evenly spaced triangles, product AND and evenly spaced outputs, the math reduces to exactly the LQR law near upright. It gave the same numbers as LQR in tests, so the comparison would mean nothing. This version uses min AND and moves the NS and PS peaks to ±0.4, which makes it a different, nonlinear controller. It still builds on the LQR gains, so say that in the write-up.
+
+To tune it, change the peaks in `in`, the values in `out`, or the scale `S`. To use Fuzzy Logic Toolbox instead, rebuild the same sets and rules with `mamfis`, `addMF` and `addRule`. Compare its output to `fuzzy_torque` on a grid. It won't match exactly, because `mamfis` uses a different output calculation. `evalfis` is also much slower.
+
+**Reference:** 5 deg settles in 0.91 s. The pulse peaks at 6.9 and 10.1 deg.
 
 ### 5.3 NMPC
 Use `nlmpc(4, 4, 1)` from Model Predictive Control Toolbox. These are starting values, **not tested**:
@@ -286,12 +484,54 @@ Use `nlmpc(4, 4, 1)` from Model Predictive Control Toolbox. These are starting v
 | Stage cost | same `Q` and `R` as LQR |
 | Terminal cost | `z'*P*z`, with `P` from `controller_params` |
 
-- The state function is `pendubot_dynamics(x, u, p)`. Pass `p` as a model parameter, or wrap it in a function handle.
-- The terminal cost needs `Optimization.CustomCostFcn` with `Optimization.ReplaceStandardCost = true`.
-- Run `validateFcns` before the first simulation.
-- Start each solve from the previous solution.
-- Get the 5 deg balance test working in a plain MATLAB loop before moving to Simulink.
-- Log solve time and exit flag at every step. If a solve fails, use the LQR torque and count it.
+Skeleton for a plain MATLAB balance test. **Not run yet.** Property names were checked against the MathWorks R2026b documentation:
+```matlab
+p = params();  c = controller_params(p);
+Tc = 0.02;  Np = 25;                         % controller step [s], horizon [steps]
+nl = nlmpc(4, 4, 1);
+nl.Ts = Tc;  nl.PredictionHorizon = Np;  nl.ControlHorizon = 5;
+nl.Model.IsContinuousTime = true;
+nl.Model.StateFcn = @(x,u) pendubot_dynamics(x, u, p);
+nl.MV.Min = -p.tauMax;  nl.MV.Max = p.tauMax;
+nl.Optimization.CustomCostFcn = @(X,U,e,data) nmpc_cost(X, U, c, Tc);
+nl.Optimization.ReplaceStandardCost = true;
+validateFcns(nl, p.x0_balance, 0);
+
+x = p.x0_balance;  u = 0;  opt = nlmpcmoveopt;  fails = 0;
+sub = round(Tc/p.Ts);  N = round(5/Tc);
+Xlog = zeros(4, N+1);  Xlog(:,1) = x;  Ulog = zeros(1, N);  cpu = zeros(1, N);
+for k = 1:N
+    z  = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
+    t0 = tic;
+    [u, opt, info] = nlmpcmove(nl, z, u, [], [], opt);     % opt carries the warm start
+    cpu(k) = toc(t0);
+    if info.ExitFlag < 0                                   % no feasible answer: use LQR
+        fails = fails + 1;
+        u = max(-p.tauMax, min(p.tauMax, -c.K*z));
+    end
+    Ulog(k) = u;
+    f = @(s) pendubot_dynamics(s, u, p);
+    for j = 1:sub                                          % plant at 1 ms, torque held
+        k1 = f(x);  k2 = f(x + p.Ts/2*k1);  k3 = f(x + p.Ts/2*k2);  k4 = f(x + p.Ts*k3);
+        x = x + p.Ts/6*(k1 + 2*k2 + 2*k3 + k4);
+    end
+    Xlog(:,k+1) = x;
+end
+fprintf('Final angles %.3g, %.3g deg. Failed solves %d of %d\n', x(1:2)*180/pi, fails, N);
+
+function J = nmpc_cost(X, U, c, Tc)
+% X is (Np+1)-by-4, U is (Np+1)-by-1. Same Q and R as LQR, plus terminal cost P.
+xN = X(end,:).';
+J  = Tc*(sum(sum((X(2:end-1,:)*c.Q).*X(2:end-1,:))) + c.R*sum(U(1:end-1).^2)) + xN.'*c.P*xN;
+end
+```
+What to watch for:
+- One fast closed-loop eigenvalue sits near -173, so a 20 ms hold is slow for this arm. If it oscillates or falls, reduce `Tc` to 0.01 or 0.005 before touching the weights. Keep the horizon near 0.5 s.
+- A better fallback is the demo's approach: apply `-c.K*z + v` at 1 kHz and let the optimizer choose `v`. This keeps the arm stable between solves.
+- Angles are wrapped before each solve. Near ±180 deg the prediction could jump, but NMPC only runs in balance mode, close to upright.
+- `ExitFlag` 0 means it hit the iteration limit but the answer is usable. Count those separately.
+- Do not call the solver inside the 1 kHz Simulink block. Give it its own block with sample time `Tc`.
+- Compare it fairly: report its slower update rate next to its results.
 
 **Done when:** all three pass the 5 deg test and the pulse test.
 
@@ -300,13 +540,47 @@ Use `nlmpc(4, 4, 1)` from Model Predictive Control Toolbox. These are starting v
 ## 6. Compare
 
 ### 6.1 Same tests for all four
-Write one script, `run_experiments.m`, that loops over controllers and tests:
+Create `matlab/run_case.m`, which runs one test in plain MATLAB:
+```matlab
+function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
+%RUN_CASE  One closed-loop run in plain MATLAB. Convention: see params.m.
+% kind 'lqr' | 'pid' | 'fuzzy'. d2: joint 2 pulse size [N*m], on from 1.0 to 1.1 s.
+% p: parameters the controller believes. pt: true plant. useSwing: allow swing-up.
+c.kind = kind;  h = p.Ts;  N = round(T/h);
+r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;
+r.tau = zeros(1, N);  r.mode = zeros(1, N);  r.cpu = zeros(1, N);
+wrap = @(a) atan2(sin(a), cos(a));
+mode = double(~useSwing);  mem = 0;
+for k = 1:N
+    x = r.x(:,k);  t0 = tic;
+    z = [wrap(x(1)); wrap(x(2)); x(3); x(4)];
+    if useSwing
+        V = z.'*c.P*z;
+        if mode == 0 && V < c.Vcatch, mode = 1; mem = 0;
+        elseif mode == 1 && V > c.Vlose, mode = 0; end
+    end
+    if mode == 1, [tau, mem] = balance_torque(z, mem, p, c);
+    else, tau = swingup_control(x, p, c); end
+    tau = max(-p.tauMax, min(p.tauMax, tau));
+    r.cpu(k) = toc(t0);  r.tau(k) = tau;  r.mode(k) = mode;
+    taud = [0; d2*(r.t(k) >= 1.0 - h/2 && r.t(k) < 1.1 - h/2)];
+    f  = @(s) pendubot_dynamics(s, tau, pt, taud);
+    k1 = f(x);  k2 = f(x + h/2*k1);  k3 = f(x + h/2*k2);  k4 = f(x + h*k3);
+    r.x(:,k+1) = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
+end
+end
+```
+
+Then write `run_experiments.m`, which loops over controllers and these tests:
+
 
 | Test | Start | Disturbance | Length |
 |---|---|---|---|
 | Balance | 5 deg on link 1 | none | 5 s |
 | Pulse | upright | 0.05 N·m on joint 2, 1.0 to 1.1 s | 5 s |
 | Swing-up | hanging | none | 10 s |
+
+Example: `r = run_case('pid', p.x0_upright, 5, 0.05, p, p, c, false);`. Add NMPC as its own case, because it runs at a different rate. Repeat the final chosen runs in Simulink and check that they agree.
 
 Save each run to a `.mat` file in `results/` so plots can be redone without rerunning.
 
@@ -325,15 +599,46 @@ The 2 deg band is a choice. Keep it the same for everyone and state it.
 
 If a run never settles, write "did not settle". Never leave out failed runs. Compute times are from a laptop, not the motor board, so label them that way.
 
-**Reference check for your metrics code** (LQR, PID):
+Create `matlab/run_metrics.m`:
+```matlab
+function m = run_metrics(r, tPulseEnd)
+%RUN_METRICS  Metrics for one run. Angles in degrees. tPulseEnd = 0 if no pulse.
+band = 2;                                             % settling band [deg], a choice
+ang  = atan2(sin(r.x(1:2,:)), cos(r.x(1:2,:)))*180/pi;
+worst = max(abs(ang));
+last = find(worst > band, 1, 'last');
+if isempty(last), m.settle = 0;
+elseif last == numel(r.t), m.settle = NaN;            % NaN means did not settle
+else, m.settle = r.t(last+1); end
+m.recovery  = max(0, m.settle - tPulseEnd);
+if isnan(m.settle), m.recovery = NaN; end
+m.peak1     = max(abs(ang(1,:)));
+m.peak2     = max(abs(ang(2,:)));
+s0 = sign(ang(1,1));
+m.overshoot = max([0, -s0*ang(1,:)])*(s0 ~= 0);       % link 1, past upright
+m.sse       = mean(worst(r.t >= r.t(end) - 1));       % last 1 s
+m.tauPeak   = max(abs(r.tau));
+m.tauRms    = sqrt(mean(r.tau.^2));
+m.cpuMed    = median(r.cpu)*1e6;                      % [us]
+m.cpuMax    = max(r.cpu)*1e6;
+end
+```
 
-| | LQR | PID |
-|---|---|---|
-| 5 deg settling time | 0.87 s | 2.53 s |
-| 5 deg peak, link 1 / link 2 | 10.4 / 12.6 deg | 10.7 / 12.7 deg |
-| 5 deg peak torque | 2.56 N·m | 2.49 N·m |
-| Pulse peak, link 1 / link 2 | 7.0 / 10.2 deg | 7.7 / 10.4 deg |
-| Pulse recovery time | 0.75 s | 2.04 s |
+Pass `tPulseEnd = 1.1` for the pulse test and 0 otherwise. Overshoot only makes sense for the 5 deg test.
+
+**Reference check for the metrics code**, 5 s runs:
+
+| | LQR | PID | Fuzzy |
+|---|---|---|---|
+| 5 deg: settling time | 0.87 s | 2.53 s | 0.91 s |
+| 5 deg: peak, link 1 / link 2 | 10.40 / 12.55 deg | 10.70 / 12.71 deg | 10.28 / 12.24 deg |
+| 5 deg: overshoot, link 1 | 0 deg | 2.86 deg | 0 deg |
+| 5 deg: peak / RMS torque | 2.56 / 0.088 N·m | 2.49 / 0.090 N·m | 3.00 / 0.091 N·m |
+| Pulse: peak, link 1 / link 2 | 6.95 / 10.23 deg | 7.67 / 10.41 deg | 6.87 / 10.10 deg |
+| Pulse: recovery time | 0.75 s | 2.04 s | 0.77 s |
+| Swing-up: settling time | 3.82 s | 6.52 s | 1.32 s |
+
+The swing-up times mostly reflect luck in when the arm gets caught, not controller quality. Compare them over many random starts, not one.
 
 ### 6.3 Added-mass sweep
 Put a mass `m` at the tip of link 2, but keep the controller designed for the original `p`:
@@ -345,9 +650,9 @@ pt.h = p.h + m*p.l1*p.l2;
 pt.p = p.p + m*p.l1*p.g;
 pt.s = p.s + m*p.l2*p.g;
 ```
-In the Simulink model, change the `Dynamics` and `Energy` block parameter from `p` to `pt`. Set `pt = p` in `init_pendubot.m` for normal runs.
+In `run_case`, pass `p` for the controller and `pt` for the plant. In the Simulink model, change the `Dynamics` and `Energy` block parameter from `p` to `pt`. Set `pt = p` in `init_pendubot.m` for normal runs.
 
-Sweep 0, 0.025, 0.05, 0.1 and 0.2 kg, then go up until each controller fails. **Reference:** LQR and PID both still pass the 5 deg test at 0.2 kg. Test swing-up too, since its energy target will be wrong.
+Sweep 0, 0.025, 0.05, 0.1 and 0.2 kg, then go up until each controller fails. **Reference:** LQR, PID and fuzzy all still pass the 5 deg test at 0.8 kg, over three times the placeholder link mass, so a 5 deg start is too easy to separate them. Repeat with larger starts and with the pulse. Test swing-up too, since its energy target will be wrong.
 
 **Done when:** you have one results table and one plot per test comparing all four.
 
@@ -376,7 +681,7 @@ close(v);
 Then add angle and torque plots beside the arm with a moving time marker. Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
 
 ### 7.2 README results
-Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from your own MATLAB runs with CAD masses. State the torque limit, the 2 deg band, and which values are still assumptions.
+Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from the user's own MATLAB runs with CAD masses. State the torque limit, the 2 deg band, and which values are still assumptions.
 
 **Done when:** someone new can clone the repo and reproduce the table from the README.
 
@@ -392,3 +697,292 @@ Add how to run it, the block diagram, one comparison plot, the video, and the re
 | Arm falls right away | Check the sign: `tau = -K*z`, not `+K*z` |
 | Arm spins near upright | Wrap the angles before using `K` |
 | Results differ on long falls | Normal, the free motion is very sensitive |
+
+---
+
+## Appendix: current source files
+
+Copies of the main `matlab/` files, for an LLM that can't open the repo. **If the repo differs, the repo is right.** In particular, 5.0 replaces `hybrid_controller.m`.
+
+### `matlab/params.m`
+```matlab
+function p = params()
+%PARAMS  Pendubot physical parameters, limits and initial conditions (SI units).
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1  absolute angle of link 1 from vertically UP          [rad]
+%   q2  angle of link 2 RELATIVE to link 1                   [rad]
+%   Positive angles rotate from up (+y) toward +x (clockwise as drawn).
+%   x = [q1; q2; q1dot; q2dot],  u = tau (motor torque, joint 1 only)
+%   Upright: x = [0;0;0;0].  Hanging: x = [pi;0;0;0].
+%   Positive tau accelerates q1 in the positive direction.
+
+% --- Link geometry (design dimensions, 11 x 2 x 1/4 in) ---
+in   = 0.0254;            % m per inch
+p.l1 = 11*in;             % link 1 length [m]
+p.l2 = 11*in;             % link 2 length [m]
+w    = 2*in;              % link width [m]
+t    = 0.25*in;           % link thickness [m]
+
+% --- Mass, COM, inertia ---
+% TODO: PLACEHOLDERS, NOT CAD VALUES. Replace all six with CAD numbers.
+% Computed for a solid bar with no holes, encoder, coupling or fasteners.
+rho  = 2700;              % 6061-T6 density, nominal handbook value [kg/m^3]
+p.m1 = rho*p.l1*w*t;      % TODO CAD: link 1 mass [kg]
+p.m2 = rho*p.l2*w*t;      % TODO CAD: link 2 mass [kg]
+p.r1 = p.l1/2;            % TODO CAD: motor shaft to link 1 COM [m]
+p.r2 = p.l2/2;            % TODO CAD: elbow pin to link 2 COM [m]
+p.I1 = p.m1*p.l1^2/12;    % TODO CAD: link 1 inertia ABOUT ITS COM [kg*m^2]
+p.I2 = p.m2*p.l2^2/12;    % TODO CAD: link 2 inertia ABOUT ITS COM [kg*m^2]
+p.massSource = 'PLACEHOLDER: uniform bar estimate, not CAD';
+
+% --- Environment and friction ---
+p.g  = 9.81;              % gravity [m/s^2]
+p.b1 = 0.002;             % ASSUMPTION from portfolio demo: shoulder viscous friction [N*m*s/rad]
+p.b2 = 0;                 % ASSUMPTION from portfolio demo: frictionless elbow [N*m*s/rad]
+
+% --- Actuator and timing ---
+p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]. TODO: motor datasheet
+p.Ts     = 0.001;         % design target from portfolio demo: 1 kHz control step [s]
+
+% --- Initial conditions, x = [q1; q2; q1dot; q2dot] ---
+p.x0_hang    = [pi; 0; 0; 0];            % at rest, hanging
+p.x0_upright = [0; 0; 0; 0];             % at rest, upright
+p.x0_balance = [deg2rad(5); 0; 0; 0];    % ASSUMPTION: 5 deg offset for balance tests
+
+% --- Derived constants (modeling PDF, eqs. 18-20) ---
+p.a = p.I1 + p.m1*p.r1^2 + p.m2*p.l1^2;
+p.d = p.I2 + p.m2*p.r2^2;
+p.h = p.m2*p.l1*p.r2;
+p.p = (p.m1*p.r1 + p.m2*p.l1)*p.g;
+p.s = p.m2*p.r2*p.g;
+p.Etop = p.p + p.s;       % energy at rest upright, zero at motor shaft height [J]
+end
+```
+
+### `matlab/pendubot_dynamics.m`
+```matlab
+function xdot = pendubot_dynamics(x, tau, p, taud)
+%PENDUBOT_DYNAMICS  Nonlinear Pendubot state derivative (SI units).
+%   xdot = pendubot_dynamics(x, tau, p)        no disturbance
+%   xdot = pendubot_dynamics(x, tau, p, taud)  taud = [d1; d2] joint disturbance [N*m]
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1  absolute angle of link 1 from vertically UP          [rad]
+%   q2  angle of link 2 RELATIVE to link 1                   [rad]
+%   Positive angles rotate from up (+y) toward +x (clockwise as drawn).
+%   x = [q1; q2; q1dot; q2dot],  tau = motor torque, joint 1 only.
+%   Upright: x = [0;0;0;0].  Hanging: x = [pi;0;0;0].
+%
+% Solves M(q)*qdd + C(q,qd)*qd + G(q) + F*qd = [tau; 0] + taud.
+% See docs/derivation.md. p comes from params().
+% tau is NOT limited here. Apply p.tauMax before calling this function.
+
+if nargin < 4
+    taud = [0; 0];
+end
+
+q1  = x(1);
+q2  = x(2);
+q1d = x(3);
+q2d = x(4);
+
+s2  = sin(q2);
+c2  = cos(q2);
+s12 = sin(q1 + q2);
+
+% Inertia matrix
+M = [p.a + p.d + 2*p.h*c2,  p.d + p.h*c2;
+     p.d + p.h*c2,          p.d];
+
+% Everything else moved to the right-hand side
+w1 = tau + taud(1) + p.h*s2*(2*q1d*q2d + q2d^2) + p.p*sin(q1) + p.s*s12 - p.b1*q1d;
+w2 = taud(2) - p.h*s2*q1d^2 + p.s*s12 - p.b2*q2d;
+
+qdd = M \ [w1; w2];
+
+xdot = [q1d; q2d; qdd(1); qdd(2)];
+end
+```
+
+### `matlab/pendubot_energy.m`
+```matlab
+function E = pendubot_energy(x, p)
+%PENDUBOT_ENERGY  Total mechanical energy [J], zero potential at the motor shaft.
+%   x is 4-by-N, one state per column. E is 1-by-N.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: E = p.Etop.  Hanging: E = -p.Etop.
+
+c2 = cos(x(2,:));
+T  = 0.5*(p.a + p.d + 2*p.h*c2).*x(3,:).^2 ...
+   + (p.d + p.h*c2).*x(3,:).*x(4,:) ...
+   + 0.5*p.d*x(4,:).^2;
+V  = p.p*cos(x(1,:)) + p.s*cos(x(1,:) + x(2,:));
+E  = T + V;
+end
+```
+
+### `matlab/pendubot_linearize.m`
+```matlab
+function [A, B] = pendubot_linearize(p)
+%PENDUBOT_LINEARIZE  Linear model about upright: dxdot = A*dx + B*dtau.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% From pendubot-state-space.pdf, eqs. 12 to 15.
+
+M0 = [p.a + p.d + 2*p.h, p.d + p.h; p.d + p.h, p.d];   % inertia at upright
+Kg = [p.p + p.s, p.s; p.s, p.s];                       % gravity stiffness, destabilizing
+F  = diag([p.b1, p.b2]);                               % viscous friction
+A  = [zeros(2), eye(2); M0\Kg, -(M0\F)];
+B  = [0; 0; M0\[1; 0]];
+end
+```
+
+### `matlab/controller_params.m`
+```matlab
+function c = controller_params(p)
+%CONTROLLER_PARAMS  Gains for swing-up, capture and balance.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% All numbers here are design choices taken from the portfolio demo, not measurements.
+% K and P are recomputed from p, so new CAD values update them automatically.
+% Needs Control System Toolbox.
+
+% --- Balance: LQR, tau = -K*z ---
+c.Q = diag([10 40 1 1]);      % weights on q1, q2, q1dot, q2dot
+c.R = 2;                      % weight on torque
+[A, B] = pendubot_linearize(p);
+[c.K, c.P] = lqr(A, B, c.Q, c.R);
+
+% --- Energy swing-up ---
+c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
+c.kd = 4;                     % damps link 1 [1/s]
+c.ke = 80;                    % energy pumping through link 1 rate
+c.kx = 8;                     % energy pumping through link 2 rate
+c.kick = 8;                   % extra push when the arm is at rest [rad/s^2]
+
+% --- Switching, on the LQR cost-to-go V = z'*P*z ---
+c.Vcatch = 40;                % swing-up -> balance when V drops below this
+c.Vlose  = 120;               % balance -> swing-up when V rises above this
+end
+```
+
+### `matlab/swingup_control.m`
+```matlab
+function tau = swingup_control(x, p, c)
+%SWINGUP_CONTROL  Energy swing-up torque [N*m], before the torque limit.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Picks a link 1 acceleration v that drives the energy toward p.Etop, then
+% solves the equations of motion for the torque that produces it.
+
+q1 = atan2(sin(x(1)), cos(x(1)));        % wrapped to [-pi, pi]
+q1d = x(3);  q2d = x(4);
+s2 = sin(x(2));  c2 = cos(x(2));  s12 = sin(x(1) + x(2));
+Eerr = p.Etop - pendubot_energy(x, p);   % positive means too little energy
+
+v = -c.kp*q1 - c.kd*q1d + Eerr*(c.ke*q1d + c.kx*q2d);
+if abs(q1d) < 0.05 && abs(q2d) < 0.05 && abs(Eerr) > 0.2
+    v = v + c.kick;                      % start moving from rest
+end
+
+M11 = p.a + p.d + 2*p.h*c2;  M12 = p.d + p.h*c2;  M22 = p.d;
+q2dd = (-M12*v - p.h*s2*q1d^2 + p.s*s12 - p.b2*q2d)/M22;       % free elbow equation
+tau  = M11*v + M12*q2dd - p.h*s2*(2*q1d*q2d + q2d^2) ...
+     - p.p*sin(x(1)) - p.s*s12 + p.b1*q1d;                     % motor equation
+end
+```
+
+### `matlab/hybrid_controller.m`
+```matlab
+function [tau, mode] = hybrid_controller(x, mode, p, c)
+%HYBRID_CONTROLLER  Swing-up plus capture logic. mode: 0 = swing-up, 1 = balance.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Call once per control step. Pass the returned mode back in on the next step.
+
+wrap = @(a) atan2(sin(a), cos(a));
+z = [wrap(x(1)); wrap(x(2)); x(3); x(4)];   % error from the nearest upright
+V = z.'*c.P*z;                              % LQR cost-to-go, small near upright
+
+if mode == 0 && V < c.Vcatch
+    mode = 1;
+elseif mode == 1 && V > c.Vlose
+    mode = 0;
+end
+
+if mode == 1
+    tau = -c.K*z;
+else
+    tau = swingup_control(x, p, c);
+end
+tau = max(-p.tauMax, min(p.tauMax, tau));
+end
+```
+
+### `matlab/check_swingup.m`
+```matlab
+%CHECK_SWINGUP  Swing-up and balance from hanging, in plain MATLAB (no Simulink).
+% Run from the matlab folder. Saves ../results/swingup_matlab.png.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+p = params();
+c = controller_params(p);
+h = p.Ts;  N = round(8/h);  t = (0:N)*h;
+X = zeros(4, N+1);  X(:,1) = p.x0_hang;
+U = zeros(1, N);  mode = zeros(1, N+1);
+
+for k = 1:N                                   % torque held constant over each step
+    [U(k), mode(k+1)] = hybrid_controller(X(:,k), mode(k), p, c);
+    f  = @(x) pendubot_dynamics(x, U(k), p);
+    k1 = f(X(:,k));  k2 = f(X(:,k) + h/2*k1);  k3 = f(X(:,k) + h/2*k2);  k4 = f(X(:,k) + h*k3);
+    X(:,k+1) = X(:,k) + h/6*(k1 + 2*k2 + 2*k3 + k4);
+end
+
+ang  = atan2(sin(X(1:2,:)), cos(X(1:2,:)))*180/pi;    % wrapped to +-180 deg
+last = find(max(abs(ang)) > 2, 1, 'last');            % 2 deg band is a test choice
+fprintf('Mass data: %s\n', p.massSource);
+if max(abs(ang(:,end))) < 0.1, r = 'PASS'; else, r = 'FAIL'; end
+fprintf('%s  Final angle error = %.3g deg (limit 0.1)\n', r, max(abs(ang(:,end))));
+fprintf('      Inside 2 deg from t = %.2f s, peak torque %.2f N*m, mode switches %d\n', ...
+    t(last+1), max(abs(U)), sum(abs(diff(mode))));
+
+fig = figure('Color', 'w');
+subplot(3,1,1); plot(t, ang(1,:), '.', t, ang(2,:), '.', 'MarkerSize', 3); grid on;
+ylabel('Angle [deg]'); legend('q1', 'q2'); title('Swing-up and balance from hanging');
+subplot(3,1,2); plot(t(1:N), U, 'LineWidth', 1); grid on; ylabel('Torque [N m]');
+subplot(3,1,3); plot(t, mode, 'LineWidth', 1.2); grid on; ylim([-0.1 1.1]);
+ylabel('Mode'); xlabel('Time [s]');
+print(fig, fullfile(fileparts(mfilename('fullpath')), '..', 'results', 'swingup_matlab.png'), '-dpng', '-r150');
+```
+
+### `simulink/init_pendubot.m`
+```matlab
+%INIT_PENDUBOT  Paths and workspace variables the Simulink model needs.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+simdir = fileparts(mfilename('fullpath'));
+addpath(simdir, fullfile(simdir, '..', 'matlab'));
+p        = params();
+x0       = p.x0_balance;   % initial state used by the model
+tau_test = 0;              % constant motor torque command [N*m]
+```
