@@ -57,18 +57,22 @@ Then $\dot x = [\dot q_1,\ \dot q_2,\ \ddot q_1,\ \ddot q_2]^T$.
 
 Energy obeys $\dot E = \tau\dot q_1 - b_1\dot q_1^2 - b_2\dot q_2^2$. It is constant when $\tau = b_1 = b_2 = 0$.
 
-## Status and what is next
+## Linear model at upright
+
+For small angles, $\sin q \approx q$ and $\cos q_2 \approx 1$, which gives $M_0\ddot q + F\dot q - K_g q = [\tau,\ 0]^T$ with
+
+$$M_0 = \begin{bmatrix} a+d+2h & d+h\\ d+h & d\end{bmatrix}, \quad K_g = \begin{bmatrix} p+s & s\\ s & s\end{bmatrix}, \quad F = \begin{bmatrix} b_1 & 0\\ 0 & b_2\end{bmatrix}$$
+
+$$\dot x = \begin{bmatrix} 0 & I\\ M_0^{-1}K_g & -M_0^{-1}F\end{bmatrix}x + \begin{bmatrix} 0\\ M_0^{-1}[1,\ 0]^T\end{bmatrix}\tau$$
+
+This is `matlab/pendubot_linearize.m`, used to design LQR.
+
+## Status
 
 The equations come from `pendubot-modeling.pdf` in the portfolio. They were re-derived from the kinematics with a symbolic solver and matched.
 
-Done so far, checked in MATLAB R2026b: `params.m`, `pendubot_dynamics.m` and `validate_plant.m` (all six checks passed, with placeholder masses). Simulink, Control System, Fuzzy Logic, Model Predictive Control, Optimization, Simscape and Simscape Multibody are installed on Wesley's Mac.
+The dynamics, energy and Simulink plant built from these equations passed all their checks in MATLAB R2026b, with placeholder masses.
 
-For the partner, in order:
+Masses, centers of mass and inertias in `params.m` are solid-bar estimates until CAD values go in. The 3 N·m torque limit and the 0.002 N·m·s/rad shoulder friction are assumptions, not motor data.
 
-1. Read through this derivation and check it by hand where you want to.
-2. Replace the six `TODO CAD` values in `matlab/params.m`, and change `p.massSource` to say where they came from. For each link: mass, distance from the driving joint to the center of mass, and inertia about the center of mass, about the axis parallel to the joint. Count everything that moves with the link, including encoder 2 and the coupling on link 1. Until then they are solid-bar estimates, not CAD values.
-3. Run `matlab/validate_plant.m` again with the CAD values. Every line should say PASS.
-4. Simulink plant: from the `simulink` folder run `build_plant_model`, then `test_simulink_plant`. Every line should say PASS.
-5. Next is energy swing-up with switching to the balance controller.
-
-The 3 N·m torque limit and the 0.002 N·m·s/rad shoulder friction in `params.m` are assumptions, not motor data.
+For what to do next, see `OUTLINE.md`. For full detail, see `HANDOFF.md`.

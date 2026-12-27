@@ -1,6 +1,6 @@
 # Pendubot outline
 
-**How to use this:** give `HANDOFF.md` and the repo to your LLM, then say "start at 1.1". Work down this list. You run the MATLAB code and paste the results back.
+**How to use this:** give `HANDOFF.md` and the repo to your LLM, then say "start at 1.1". Work down this list. ✅ means Wesley already finished it. You run the MATLAB code and paste the results back.
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -13,9 +13,9 @@
 - 2.3 Retest
 
 **3. Swing-up and balance**
-- 3.1 Run the MATLAB version
-- 3.2 Build it in Simulink
-- 3.3 Tune the switching
+- 3.1 Test swing-up in MATLAB
+- ✅ 3.2 Build it in Simulink
+- 3.3 Test the new switching rule (code is written)
 
 **4. LQR**
 - 4.1 Check the linear model
@@ -34,7 +34,7 @@
 - 6.3 Added-mass sweep
 
 **7. Publish**
-- 7.1 Animation and video
-- 7.2 README results
+- 7.1 Final videos (animation script works)
+- 7.2 Final README results
 
 **Get from Wesley:** repo access, CAD files, motor model.

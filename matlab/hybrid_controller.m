@@ -11,7 +11,7 @@ wrap = @(a) atan2(sin(a), cos(a));
 z = [wrap(x(1)); wrap(x(2)); x(3); x(4)];   % error from the nearest upright
 V = z.'*c.P*z;                              % LQR cost-to-go, small near upright
 
-if mode == 0 && V < c.Vcatch
+if mode == 0 && V < c.Vcatch && can_balance(z, p, c)   % close, and LQR would hold it
     mode = 1;
 elseif mode == 1 && V > c.Vlose
     mode = 0;
