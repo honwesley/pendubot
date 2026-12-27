@@ -58,6 +58,8 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `simulink/test_lqr_simulink.m` | LQR balance and pulse tests in Simulink, 2 PASS lines |
 | `simulink/sfun_pendubot_*.m` | Level-2 MATLAB S-functions that call the `matlab/` files, no C compiler needed |
 | `docs/derivation.md` | Equations of motion |
+| `report/REPORT.pdf`, `.md`, `.tex` | Written report of the findings |
+| `cad/` | Draft CAD model, see `cad/CAD_NOTES.md`. Not used by the simulation |
 
 `p` has `l1 l2 m1 m2 r1 r2 I1 I2 g b1 b2 tauMax Ts massSource`, start states `x0_hang x0_upright x0_balance`, and derived constants `a d h p s Etop`.
 
@@ -112,10 +114,10 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 5.0 to 5.2 PID and fuzzy | Done, passed in Wesley's MATLAB and Simulink |
 | 5.3 NMPC | Done, passed in Wesley's MATLAB and Simulink |
 | 6.1 and 6.2 Comparison | Done in Wesley's MATLAB |
-| 6.3 Added-mass sweep | Being run in Wesley's MATLAB. Results are not in this file yet |
-| 7.1 Animation | Works in Wesley's MATLAB. Final videos still to do |
+| 6.3 Added-mass sweep | Done in Wesley's MATLAB |
+| 7.1 Animation | **Next step.** The script works in Wesley's MATLAB. Final videos still to do |
 | 7.2 README | Started, update it after every step |
-| 8 Extras | Planned only, nothing started. All optional |
+| 8 Beyond the simulation | All ten parts are required. On hold until Wesley says to resume. None is finished, and no files for it are in the repo |
 | 9 Launch video | Planned only. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
@@ -159,6 +161,22 @@ init_pendubot             % always run this before opening the model by hand
 test_simulink_plant       % 3 PASS lines
 ```
 **Done when:** all nine lines say PASS on the user's computer.
+
+To check the rest too, these are the other scripts and how many PASS lines each should print:
+
+| Script | PASS lines |
+|---|---|
+| `matlab/check_swingup.m` | 1 |
+| `matlab/compare_controllers.m` | None, it prints tables |
+| `matlab/check_random_starts.m` | 1 |
+| `matlab/check_lqr.m` | 5 |
+| `matlab/check_controllers.m` | 9 |
+| `matlab/check_nmpc.m` | 4 |
+| `matlab/check_added_mass.m` | 1, then a table |
+| `simulink/test_closed_loop.m` | 4 |
+| `simulink/test_lqr_simulink.m` | 2 |
+| `simulink/test_controllers_simulink.m` | 9 |
+| `simulink/test_nmpc_simulink.m` | 3 |
 
 ---
 
@@ -399,7 +417,7 @@ The LQR part runs at 1 kHz between solves. It keeps the prediction stable, becau
 - **Solve time** on Wesley's Mac was 1.3 ms median, with a new plan due every 10 ms. The worst solve was 46.6, 10.5 and 6.2 ms in three runs. The simulation waits for each solve, so the motion is not affected.
 - `nmpc_predict.m` has its own many-at-once copy of the dynamics for speed. `check_nmpc` compares it with `pendubot_dynamics.m`. Change both together.
 - The capture check predicts with LQR for NMPC, because solving inside it would be far too slow.
-- It is a local optimizer, so it can miss a better plan for large starts.
+- It is a local optimizer, so it can miss a better plan for large starts. In the C++ copy it recovers from every lean up to 28 deg, then only from 30 and 32 deg, not 29 or 31. Do not claim it works everywhere up to 32 deg.
 - Do not try 0.5 s with 5 blocks and 20 ms between solves. In early tests that failed from 28 deg.
 
 **Done.**
@@ -491,24 +509,41 @@ check_added_mass         % 1 PASS line, then a table. Takes about 5 to 10 minute
 - A 5 deg start is too easy to separate the controllers. In Octave, LQR, PID and fuzzy all still pass it at 0.8 kg.
 - To try it in Simulink, set `pt = add_tip_mass(p, 0.1)` and change the `Dynamics` and `Energy` block parameter from `p` to `pt`.
 
-**Reference** from the C++ copy, starts that worked:
+**Confirmed in Wesley's MATLAB**, starts near upright that worked:
 
-| Tip mass | Test | LQR | PID | Fuzzy | NMPC |
-|---|---|---|---|---|---|
-| 0 kg | Balance, of 50 | 35 | 36 | 35 | 40 |
-| 0.05 kg | Balance, of 50 | 30 | 32 | 29 | 36 |
-| 0.1 kg | Balance, of 50 | 26 | 30 | 26 | 29 |
-| 0.2 kg | Balance, of 50 | 22 | 26 | 22 | 26 |
-| 0.4 kg | Balance, of 50 | 16 | 22 | 16 | 16 |
-| 0 kg | Swing-up, of 20 | 20 | 20 | 20 | 19 |
-| 0.05 kg | Swing-up, of 20 | 20 | 18 | 20 | 20 |
-| 0.1 kg | Swing-up, of 20 | 17 | 19 | 18 | 15 |
-| 0.2 kg | Swing-up, of 20 | 9 | 12 | 5 | 10 |
-| 0.4 kg | Swing-up, of 20 | 6 | 14 | 6 | 18 |
+| Added mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | 35 of 50 | 36 of 50 | 35 of 50 | 39 of 50 |
+| 0.05 kg | 30 of 50 | 32 of 50 | 29 of 50 | 35 of 50 |
+| 0.1 kg | 26 of 50 | 30 of 50 | 26 of 50 | 29 of 50 |
+| 0.2 kg | 22 of 50 | 26 of 50 | 22 of 50 | 25 of 50 |
+| 0.4 kg | 16 of 50 | 22 of 50 | 16 of 50 | 16 of 50 |
 
-NMPC loses its lead as its model gets more wrong. Do not read much into small swing-up differences. With 20 starts and a very sensitive motion, the counts jump around and may differ by a few in MATLAB.
+Swing-ups that worked, of 20, and the pulse test:
 
-**Done when:** the user's numbers and `results/added_mass.png` are in the README.
+| Added mass | LQR | PID | Fuzzy | NMPC | Pulse recovery, LQR | Pulse peak on link 2, LQR |
+|---|---|---|---|---|---|---|
+| 0 kg | 20 | 20 | 20 | 19 | 0.75 s | 10.23 deg |
+| 0.05 kg | 20 | 18 | 20 | 20 | 0.62 s | 7.54 deg |
+| 0.1 kg | 17 | 19 | 18 | 17 | 0.51 s | 6.07 deg |
+| 0.2 kg | 9 | 12 | 5 | 11 | 0.38 s | 4.51 deg |
+| 0.4 kg | 6 | 14 | 5 | 17 | 0.22 s | 3.22 deg |
+
+**Why pulse recovery gets faster with more mass.** The push is the same 0.05 N·m, so it moves a heavier arm less. The arm has less to recover from. It does not mean the controllers handle a heavy arm better.
+
+**Why NMPC swing-ups go back up at 0.4 kg.** The C++ copy with 200 starts shows the bump is real, but it is luck in the swing path, not a trend:
+
+| Added mass | NMPC swing-ups, of 200 | Held the first catch |
+|---|---|---|
+| 0.1 kg | 159 | 42 |
+| 0.2 kg | 117 | 12 |
+| 0.3 kg | 122 | 58 |
+| 0.4 kg | 162 | 133 |
+| 0.5 kg | 123 | 48 |
+
+At 0.4 kg the first swing happens to arrive in a state that NMPC can hold. LQR gets the same arrivals but holds only 10 of 200. At 0.5 kg the effect is mostly gone. The capture check uses the wrong mass in all these runs, so it approves many catches that fail.
+
+**Done.**
 
 ---
 
@@ -523,6 +558,16 @@ animate_pendubot(t, X, U, p, 'swingup')
 % After a Simulink run:
 animate_pendubot(out.x_log.Time, squeeze(out.x_log.Data), out.tau_log.Data(:), p, 'swingup_simulink')
 ```
+For any controller, without Simulink:
+```matlab
+p = params();  c = controller_params(p);
+r = run_case('pid', p.x0_hang, 8, 0, p, p, c, true);            % swing-up
+animate_pendubot(r.t, r.x, r.tau, p, 'pid_swingup')
+r = run_case('pid', p.x0_upright, 4, 0.05, p, p, c, false);     % push at 1 s
+animate_pendubot(r.t, r.x, r.tau, p, 'pid_push')
+```
+Already in `results/`: `swingup_simulink.mp4` (LQR), `nmpc_swingup.mp4`, `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_lean32.mp4`. PID and fuzzy have no videos yet.
+
 Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
 
 ### 7.2 README results
@@ -532,11 +577,13 @@ Add how to run it, the block diagram, one comparison plot, the video, and the re
 
 ---
 
-## 8. Extras
+## 8. Beyond the simulation
 
-All optional, and all done on a computer. Nothing gets built, bought or measured. Ask the user which one to do, then do one at a time. Good first picks are 8.1, 8.4 and 8.9, because they need nothing new to be designed.
+**On hold.** Wesley paused this section on 2026-12-27. Do not start it until Wesley says to resume. All ten parts are required, and all are done on a computer. Nothing gets built, bought or measured. Do one at a time.
 
-**Rules for every extra**
+Some parts were started before the pause. Their files are not in the repo, so ask Wesley for them first. What is known so far is written under each part. Treat it as unfinished and check it again.
+
+**Rules for every part**
 - Put new code in new files. Do not change `run_case.m`, `params.m` or the finished tests, so the existing results stay valid.
 - Every new number is an assumption unless it comes from a datasheet. Name the source next to it.
 - Say "designed and simulated, not built" wherever a result is shown.
@@ -551,6 +598,10 @@ So far the controllers get perfect angles and speeds. Real encoders only give an
 3. Keep angle wrapping in mind when the filter compares measured and predicted angles.
 4. Repeat the 5 deg, pulse and swing-up tests at several noise levels, with a fixed random seed.
 
+**Started, no MATLAB code yet.** A first C++ test compared the two methods, with noise given as the standard deviation of each angle reading. It used 20 mild balance starts (15 deg, 0.5 rad/s) and 10 swing-ups per controller. Reference only:
+- **Kalman filter:** all four controllers passed every run up to 0.2 deg of noise. At 0.5 deg they still passed at least 18 of 20 balance starts and all swing-ups. A good first setting was process noise of 10 rad/s² on both accelerations.
+- **Filtered difference at 30 Hz:** fine at 0.02 deg. At 0.1 deg the motor torque was mostly noise, about 2 N·m RMS, and at 0.2 deg almost every run failed.
+
 **Done when:** a plot shows true against estimated speed, and a table shows how much noise each controller can take.
 
 ### 8.2 Motor and encoder models
@@ -559,12 +610,23 @@ So far the controllers get perfect angles and speeds. Real encoders only give an
 - Take the motor numbers from one real datasheet, name the part, and call it an example. Do not make them up.
 - Rotor inertia adds to `p.a`, because the motor drives joint 1 directly.
 
+**Example parts, chosen for 8.6 from datasheets.** Nothing was bought.
+
+| Part | Values |
+|---|---|
+| Motor: Anaheim Automation BLY343D-48V-1000 (sheet L010350) | Rated 2.40 N·m at 1000 rpm, 7.5 A, 48 V. Torque constant 0.320 N·m/A, 0.42 ohm and 1.03 mH line to line, rotor inertia 1.60e-4 kg·m² |
+| Encoders: Omron E6B2-CWZ1X, 2000 P/R | 8000 counts per turn, 0.045 deg. Incremental with an index pulse. Starting torque up to 0.98 mN·m |
+
+- 3 N·m needs 9.4 A, which is above the rated 2.40 N·m, so it only works in short bursts.
+- The sheet's back-EMF, 22 V per 1000 rpm, is 0.210 V·s/rad. That does not match the torque constant, and the sheet does not say why. Try both 0.210 and 0.320.
+- The board was planned for a 24 V supply, which is a design choice.
+
 **Done when:** a table shows the fewest encoder bits that still balance, and whether swing-up still works with the motor model.
 
 ### 8.3 Friction and time delay
 - **Delay:** apply the torque 1, 2, 5 and 10 ms late. Find the longest delay each controller survives.
 - **Friction:** add Coulomb friction at both joints as `Fc*tanh(qd/0.01)`, and sweep `Fc`. The smooth form avoids solver trouble at zero speed.
-- Elbow friction matters most, because no motor acts there.
+- Elbow friction matters most, because no motor acts there. The example encoder alone can add up to 0.98 mN·m.
 
 **Done when:** one plot per effect shows the share of starts that worked for all four controllers, using the start formula from 6.1.
 
@@ -577,6 +639,8 @@ Write the controller as plain C, as it would run on a microcontroller, and test 
 
 `mex` needs Xcode on a Mac, which is free but large. Run `mex -setup C` to check. The rest of this project needs no compiler. MATLAB Coder is not needed.
 
+**Barely started.** The C code was being written when work paused. Nothing has been tested.
+
 **Done when:** for 1000 random states, C and MATLAB torques agree to within single-precision rounding, and the C version swings up and balances. Compare short runs only, because swing-up is very sensitive.
 
 ### 8.5 C code on a simulated microcontroller
@@ -584,6 +648,8 @@ Needs 8.4. Run the same C code on an emulated chip, using a free emulator such a
 1. Build the code for the chosen chip, with a 1 kHz timer calling `pendubot_step`.
 2. Feed it recorded states and print the torques over the serial port.
 3. Compare them with the MATLAB values.
+
+The plan was Renode with an STM32F407, which matches the chip in 8.6. No code has run on it yet.
 
 Emulators are usually not cycle-accurate, so do not claim real timing from this.
 
@@ -602,6 +668,13 @@ kicad-cli pcb drc --exit-code-violations board.kicad_pcb
 kicad-cli pcb export step board.kicad_pcb
 kicad-cli pcb render -o board.png board.kicad_pcb
 ```
+**Parts and pins are chosen, nothing is drawn yet.** The main choices:
+- Microcontroller STM32F407VGT6, motor driver TI DRV8323RS, and the motor and encoders from 8.2.
+- Encoder 1 on PA6, PA7 and PC4. Encoder 2 on PB6, PB7 and PB5.
+- Motor PWM on PA8, PA9, PA10 and PB13, PB14, PB15. Driver enable PC8, driver fault PC9.
+- Emergency stop on PB12, low means stop. It also cuts the driver through a logic gate, without software.
+- Current sensing on PA0, PC0 and PC1, supply voltage on PA1, serial on PA2 and PA3.
+
 Put everything in `pcb/`. You cannot see the board, so have the user open it in KiCad and check placement and routing.
 
 **Done when:** ERC and DRC show no errors, or each remaining one is explained. Passing them does not prove the circuit works, so say it was rule-checked, not tested.
@@ -614,6 +687,8 @@ A second, independent model of the arm, and a better-looking animation. Wesley's
 4. Drop the arm from the same start in both models and compare the angles over 2 s.
 5. After that matches, the CAD masses can be tried as in 2.3.
 
+**Planned out, not written.** The layout, angles and signs were worked out before the pause.
+
 **Done when:** the two models agree on the 2 s fall, and there is a video of the CAD arm swinging up.
 
 ### 8.8 Stress check of the links
@@ -623,6 +698,8 @@ A second, independent model of the arm, and a better-looking animation. Wesley's
 4. Look up the 6061-T6 yield strength and give the safety factor.
 
 The links are probably much stronger than they need to be. A good follow-up is a lighter link, with its new masses run through the simulation.
+
+**First results, not finished.** The hand calculation and a finite element model agreed at the middle of the link. The highest stress was about 3.4 MPa, roughly 1/70 of the yield strength, with the solid-bar masses. It has not been run in Wesley's MATLAB.
 
 **Done when:** the hand and finite element results are compared in one table, with the loads and assumptions listed.
 
@@ -661,7 +738,7 @@ A small `uifigure` app: choose the controller, starting angle, push size, added 
 
 ## 9. Launch video
 
-A short product-launch style video of the project. **This is always the last step**, after section 7 and any extras the user wants. Do not start it early, because it uses the final numbers and footage.
+A short product-launch style video of the project. **This is always the last step**, after sections 7 and 8. Do not start it early, because it uses the final numbers and footage.
 
 ### 9.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.

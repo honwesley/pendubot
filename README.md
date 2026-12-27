@@ -18,8 +18,9 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | NMPC | Done |
 | Draft CAD model | Done, not used in the simulation |
 | Comparison over many starts | Done |
-| Added-mass test | Written, being tested |
-| Optional extras and launch video | Planned, see `OUTLINE.md` |
+| Added-mass test | Done |
+| Sensors, motor, C code, PCB, 3D model and more | Planned, on hold, see section 8 of `OUTLINE.md` |
+| Launch video | Last step |
 
 **Nothing here was measured.** Masses, centers of mass and inertias are solid-bar estimates. The 3 N·m torque limit and shoulder friction are assumptions. The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
 
@@ -102,6 +103,20 @@ Times only count the starts that worked. Starts near upright are within 30 deg o
 
 ![Push test: LQR, PID and fuzzy](results/controllers_pulse.png)
 
+**Added mass the controllers don't know about.** A weight goes on the tip of link 2, which is 0.243 kg by itself. Starts near upright that worked:
+
+| Added mass | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 kg | 35 of 50 | 36 of 50 | 35 of 50 | 39 of 50 |
+| 0.05 kg | 30 of 50 | 32 of 50 | 29 of 50 | 35 of 50 |
+| 0.1 kg | 26 of 50 | 30 of 50 | 26 of 50 | 29 of 50 |
+| 0.2 kg | 22 of 50 | 26 of 50 | 22 of 50 | 25 of 50 |
+| 0.4 kg | 16 of 50 | 22 of 50 | 16 of 50 | 16 of 50 |
+
+NMPC loses its lead as the mass grows, because it plans with the wrong model. PID holds on best. Swing-up works in at least 17 of 20 runs up to 0.1 kg, then becomes unreliable.
+
+![Added-mass results](results/added_mass.png)
+
 **NMPC against LQR from larger leans.** For small leans they behave almost the same. NMPC recovers from larger ones, because it plans around the torque limit:
 
 | Lean on link 1 | LQR | NMPC |
@@ -134,6 +149,7 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `simulink/` | Models, build scripts, tests |
 | `results/` | Figures and videos |
 | `cad/` | Draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
+| `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |
 | `docs/derivation.md` | Equations of motion and linear model |
 | `OUTLINE.md` | Short to-do list |
 | `HANDOFF.md` | Full detail for continuing the work with an LLM |

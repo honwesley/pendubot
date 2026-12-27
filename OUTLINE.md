@@ -4,6 +4,8 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
+**Next up:** do section 1 on your computer, then go to 7.1. Sections 2 to 6 are done.
+
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
 - 1.2 Learn the angle convention
@@ -33,21 +35,21 @@ Simulation and modeling only. Nothing gets built or bought.
 **6. Compare**
 - ✅ 6.1 Same tests for all four
 - ✅ 6.2 Metrics
-- 6.3 Added-mass sweep (running now)
+- ✅ 6.3 Added-mass sweep
 
 **7. Publish**
 - 7.1 Final videos (animation script works)
 - 7.2 Final README results
 
-**8. Extras** (optional, all on a computer, pick any)
+**8. Beyond the simulation** (all required, on hold until Wesley says to resume)
 - 8.1 Sensor noise and a state estimator
 - 8.2 Motor and encoder models
 - 8.3 Friction and time delay tests
-- 8.4 Controller in C, tested against MATLAB
+- 8.4 Controller in C, tested against MATLAB (barely started)
 - 8.5 C code on a simulated microcontroller (after 8.4)
-- 8.6 Controller PCB in KiCad, schematic and layout only
-- 8.7 3D model in Simscape Multibody from the CAD
-- 8.8 Stress check of the links
+- 8.6 Controller PCB in KiCad, schematic and layout only (parts chosen)
+- 8.7 3D model in Simscape Multibody from the CAD (planned out)
+- 8.8 Stress check of the links (first results)
 - 8.9 Automatic tests on GitHub
 - 8.10 MATLAB app with sliders
 
