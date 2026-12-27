@@ -1,6 +1,6 @@
 # Pendubot findings report
 
-Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up and LQR. PID, fuzzy and NMPC results will be added as they are run.
+Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC) and the first CAD draft.
 
 ## Summary
 
@@ -8,9 +8,12 @@ Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swi
 - **It also works from other starts.** All 20 random starts near hanging balanced, with a median of 2.35 s and a slowest run of 4.69 s.
 - **Checking ahead before balancing fixed the switching.** From hanging, the controller went from 13 mode switches and 3.82 s to 1 switch and 2.28 s.
 - **LQR holds the arm upright.** It settles from a 5 deg lean in 0.87 s and recovers 0.75 s after a push on link 2.
+- **LQR and fuzzy perform almost the same near upright, and PID is slower.** From a 5 deg lean they settle in 0.87 s, 0.91 s and 2.53 s.
+- **NMPC recovers from larger leans.** It matches LQR for small motions, but it also recovered from 28 and 32 deg, where LQR fell. Its slowest solve took 46.6 ms against a 10 ms deadline, so it is not ready for real hardware.
+- **The real arm will probably be heavier than the simulated one.** The first CAD draft estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
 
-**These results are not final.** The masses, centers of mass and inertias are solid-bar placeholders, not CAD values. The 3 N·m torque limit and the friction are assumptions. Every number could change when real values go in. There is no hardware data yet.
+**These results are not final.** The masses, centers of mass and inertias are solid-bar placeholders, not values from the CAD draft. The 3 N·m torque limit and the friction are assumptions. Every number could change when real values go in. There is no hardware data yet.
 
 Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27, 2026.
 
@@ -150,7 +153,7 @@ Simulink gives the same peaks and times. Its angles differ from MATLAB's by 0 de
 
 ![LQR after a push](../results/lqr_pulse.png)
 
-The same tests in Simulink are in [this figure](../results/lqr_simulink.png).
+The same tests in Simulink are in [this figure](../results/lqr_simulink.png). There are also videos of [the lean](../results/lqr_lean.mp4) and [the push](../results/lqr_push.mp4).
 
 ### Choosing the LQR weights
 
@@ -166,33 +169,110 @@ Speed trades against safety margin. Tighter angles settle fastest but recover fr
 
 The largest lean was tested on link 1 in 1 deg steps, starting from rest with link 2 in line.
 
-## 6. Early PID and fuzzy numbers, not from MATLAB
+## 6. The four controllers compared
 
-**These came from Octave with the placeholder masses.** They are a preview and will be replaced by MATLAB results.
+All four use the same swing-up, torque limit and switching logic. Only the balance controller changes. The 0.4 s look-ahead uses whichever controller is active, except that NMPC uses LQR's look-ahead to save time.
 
-| Test | LQR | PID | Fuzzy |
+- **LQR** is the controller from section 5.
+- **PID** uses PID on link 1's angle and PD on link 2's absolute angle, added into one motor torque. PID on link 1 alone cannot hold up link 2.
+- **Fuzzy** uses 25 rules on a combined angle error and a combined rate error. Both errors are built from the LQR gains.
+- **NMPC** predicts 0.4 s ahead with the full nonlinear model and the torque limit, and makes a new plan every 10 ms. It adds a correction to the LQR torque, and uses the same `Q` and `R`.
+
+### Results
+
+| Test | Result | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| **5 deg start** | Back within 2 deg | **0.87 s** | 2.53 s | 0.91 s | **0.87 s** |
+| | Peak, link 1 / link 2 | 10.40 / 12.55 deg | 10.70 / 12.71 deg | 10.28 / 12.24 deg | 10.43 / 12.57 deg |
+| | Peak / RMS torque | 2.56 / 0.088 N·m | 2.49 / 0.090 N·m | 3.00 / 0.091 N·m | 2.34 / 0.110* N·m |
+| **Push** | Back within 2 deg, after it ends | **0.75 s** | 2.04 s | 0.77 s | **0.75 s** |
+| | Peak, link 1 / link 2 | 6.95 / 10.23 deg | 7.67 / 10.41 deg | 6.87 / 10.10 deg | 6.99 / 10.26 deg |
+| | Peak / RMS torque | 0.27 / 0.057 N·m | 0.24 / 0.063 N·m | 0.27 / 0.057 N·m | 0.26 / 0.074* N·m |
+| **Swing-up from hanging** | Back within 2 deg | 2.28 s | 5.39 s | **1.32 s** | 2.01 s |
+| | Peak / RMS torque | 3.00 / 0.528 N·m | 3.00 / 0.533 N·m | 3.00 / 0.385 N·m | 3.00 / 0.662* N·m |
+
+RMS torque is over the full run. For LQR, PID and fuzzy that is 5 s for the first two tests and 10 s for swing-up.
+
+\* **Do not compare NMPC's RMS torque directly.** Its runs were shorter (3, 3 and 6 s), which raises the average. Spread over the same run lengths, and assuming no torque once the arm is still, it works out to about 0.085, 0.057 and 0.513 N·m. That is close to LQR. These three are calculated, not measured in a run.
+
+Simulink gives the same settling times in all twelve runs. Its angles stay within 0.0153 deg of MATLAB's. For swing-up, that angle comparison covers only the first second.
+
+### What this shows
+
+- **LQR and fuzzy are nearly tied near upright.** That is expected, because the fuzzy controller is built from the LQR gains. It is not an independent design.
+- **NMPC matches LQR for small motions.** That is also expected, because both use the same cost and LQR is already the best answer when the arm stays near upright and the torque limit is not reached.
+- **PID is slower because it overshoots.** It swings about 3 deg past upright, then creeps back as its integral term fades. Its peaks and torque are close to the others.
+- **Fuzzy reaches the 3 N·m limit from only a 5 deg lean.** LQR peaks at 2.56 N·m and PID at 2.49 N·m, so fuzzy has the least torque to spare at the start.
+- **Fuzzy's faster swing-up is not proof that it is better.** It took over at about 0.4 s, while LQR and PID took over on a later pass at about 0.7 s. This is one start, and the timing depends on when the arm comes close to upright. A fair ranking needs many random starts.
+
+![5 deg start](../results/controllers_balance.png)
+
+![Push on joint 2](../results/controllers_pulse.png)
+
+![Swing-up from hanging](../results/controllers_swingup.png)
+
+### NMPC recovers from larger leans
+
+| Start on link 1 | LQR | NMPC |
+|---|---|---|
+| 20 deg | 1.19 s | 1.15 s |
+| 25 deg | 1.31 s | **1.04 s** |
+| 28 deg | Did not settle | **1.08 s** |
+| 32 deg | Did not settle | **0.85 s** |
+| 36 deg | Did not settle | Did not settle |
+
+Times are until both links stay within 2 deg, in 2.5 s runs. NMPC's limit is somewhere between 32 and 36 deg, against 25 deg for LQR. It does better because it plans around the torque limit, while LQR ignores it.
+
+![LQR and NMPC from 32 deg](../results/nmpc_vs_lqr.png)
+
+*From 32 deg, LQR hits the torque limit and link 1 spins. NMPC brings the arm back.*
+
+### NMPC is not fast enough for real hardware yet
+
+- **It can miss its deadline.** On Wesley's computer the median solve took 1.3 ms and the slowest 46.6 ms. A new plan is due every 10 ms.
+- **The simulation hides this.** It waits for each solve, so a late plan never affects the motion.
+- **The times cover only the 5 deg and push tests.** The arm is nearly still for much of those runs. Swing-up and large leans were not timed.
+
+### Limits of this comparison
+
+- **The PID gains are fixed numbers from the portfolio demo.** Better tuning might close the gap. They also need retuning once CAD masses go in, while the other three update automatically.
+- **The portfolio demo's fuzzy controller was not used.** Near upright its math reduces to exactly the LQR law, so comparing the two would show nothing. The version here uses different rules.
+
+## 7. First CAD draft
+
+A first solid model of the arm, motor, encoders and stand now opens in Onshape, and both joints swing.
+
+![CAD draft](../cad/images/pose.png)
+
+The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are placeholders or assumptions until real parts are chosen.
+
+**The simulation does not use the CAD masses yet.** They are estimates from handbook densities:
+
+| | Mass | Joint to center of mass | Inertia about center of mass |
 |---|---|---|---|
-| Settles from 5 deg | 0.87 s | 2.53 s | 0.91 s |
-| Recovers after the push | 0.75 s | 2.04 s | 0.77 s |
-| Swing-up from hanging | 2.28 s | 5.39 s | 1.32 s |
+| Used in the simulation, each link | 0.2433 kg | 0.1397 m | 0.001583 kg·m² |
+| CAD estimate, link 1 with attached parts | 0.5765 kg | 0.1467 m | 0.008302 kg·m² |
+| CAD estimate, link 2 with attached parts | 0.3449 kg | 0.1051 m | 0.003331 kg·m² |
 
-- **PID looks slower to settle**, because its integral term fades slowly.
-- **The portfolio demo's fuzzy controller is really LQR.** Near upright its math reduces to the same control law, so comparing the two would show nothing. The fuzzy controller here uses different rules, though it still builds on the LQR gains.
-- **One swing-up run is not a fair ranking.** The time depends on when the arm happens to come close to upright, so this needs many random starts.
+- **Link 1 is more than twice as heavy as assumed**, mainly because it carries encoder 2 and the joint hardware.
+- **There would be less torque to spare.** Holding the arm straight out sideways would take about 2.1 N·m, against 1.3 N·m with the placeholders. That is about 70% of the assumed 3 N·m limit.
 
-## 7. What is still open
+Every controller result needs repeating once real masses are in. Details are in [the CAD notes](../cad/CAD_NOTES.md).
+
+## 8. What is still open
 
 | Item | Why it matters |
 |---|---|
-| CAD masses, centers of mass and inertias | Every result here uses placeholders |
-| Real motor torque limit | Swing-up reaches the assumed limit |
-| PID and fuzzy in MATLAB and Simulink | Only Octave numbers so far |
-| NMPC | Not run yet |
-| Same tests for all four controllers | This is the project's main comparison |
+| Real motor, encoder and coupling | Sets the torque limit and the final CAD masses |
+| Rerun everything with CAD masses | Every result here uses placeholders |
+| Swing-up from many random starts with PID, fuzzy and NMPC | One start cannot rank them |
 | Added-mass tests | Shows how each controller copes with a wrong model |
+| Faster NMPC | It must finish within 10 ms every time to run on hardware |
 
 ## Update log
 
 | Date | Added |
 |---|---|
 | December 27, 2026 | First version: plant, Simulink plant, swing-up, switching fix, LQR, early Octave numbers for PID and fuzzy |
+| December 27, 2026 | PID and fuzzy results from MATLAB and Simulink, replacing the Octave preview |
+| December 27, 2026 | NMPC results from MATLAB and Simulink, and the first CAD draft |

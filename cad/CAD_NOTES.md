@@ -7,12 +7,20 @@ First-draft solid model. The link sizes are yours. Almost everything else was ch
 2. Choose **Import to a single document**. Leave **Y Axis Up** off.
 3. You get one top assembly with three subassemblies: `stand_and_motor`, `link1_group`, `link2_group`.
 
-STEP brings in solid shapes, not a feature history or mates. To make the arm swing:
-1. If a subassembly's parts drag apart, open it, select all its parts and add a **Group**.
-2. In the top assembly, right-click `stand_and_motor` and choose **Fix**.
-3. **Shoulder:** Revolute mate between the rear circular edge of `shoulder_hub` and the edge of the large hole on the front of `motor_plate`. Offset 4 mm.
-4. **Elbow:** Revolute mate between the edge of the gold `elbow_shaft` flange that faces link 1 and the center hole on the front face of the link 1 `link`. Offset 2 mm.
-5. If a part jumps, flip the mate direction or the sign of the offset.
+STEP brings in solid shapes, not a feature history or mates. The imported subassemblies are not rigid either, so group them first. With groups and two Revolute mates, both joints swing in Wesley's Onshape (2026-12-27).
+
+**1. Group each subassembly.** Do this in all three tabs: `stand_and_motor`, `link1_group` and `link2_group`. Open the tab, select every part and add a **Group**. If you skip this, the hub or the motor moves on its own when you drag the arm.
+
+**2. Fix the stand.** In the top assembly, right-click `stand_and_motor` and choose **Fix**.
+
+**3. Add two Revolute mates in the top assembly:**
+
+| Joint | First pick | Second pick | Offset |
+|---|---|---|---|
+| Shoulder | Front circle of `shoulder_hub`, seen through the hole at the bottom of link 1 | Front pilot face of `motor_body_PLACEHOLDER` | 47 mm |
+| Elbow | Front circle of the gold disc (`elbow_shaft`), seen through the hole at the bottom of link 2 | Rear end of `encoder2_PLACEHOLDER` | 108.35 mm |
+
+The offsets are calculated from `build_cad.py` and keep the parts where they were built. The sign Onshape needs was not recorded, so if a part jumps along the shaft, flip the mate direction or the sign of the offset. The offsets change if you change the hub, elbow, encoder or motor dimensions in `build_cad.py`.
 
 The model is posed upright, so both mates start at q1 = q2 = 0. Positive angles tip the arm toward +X, as in `matlab/params.m`. If Onshape counts the other way, flip the mate axis.
 

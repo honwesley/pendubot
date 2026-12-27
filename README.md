@@ -14,11 +14,11 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | Simulink plant | Done |
 | Swing-up with LQR balance | Done |
 | LQR balance and disturbance tests | Done |
-| PID and fuzzy | Written, being tested |
-| NMPC | Next |
+| PID and fuzzy | Done |
+| NMPC | Written, being tested |
 | Comparison and added-mass tests | Not started |
 
-**Masses are not final.** Masses, centers of mass and inertias are solid-bar estimates until CAD values go in. The 3 N·m torque limit and shoulder friction are assumptions.
+**Masses are not final.** Masses, centers of mass and inertias are solid-bar estimates until CAD values go in. The 3 N·m torque limit and shoulder friction are assumptions. A first-draft CAD model is in `cad/`. Its masses are also estimates, and `params.m` does not use them. See [the CAD notes](cad/CAD_NOTES.md).
 
 ## Run it
 
@@ -32,12 +32,14 @@ animate_pendubot(t, X, U, p, 'swingup')     % saves a video in results/
 check_random_starts     % 20 random starts
 check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
+check_nmpc              % NMPC against LQR, takes a few minutes
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
 test_closed_loop        % Simulink swing-up
 test_lqr_simulink       % Simulink balance and pulse tests
-test_controllers_simulink   % all three controllers in Simulink
+test_controllers_simulink   % LQR, PID and fuzzy in Simulink
+test_nmpc_simulink          % NMPC in Simulink
 open_system('pendubot_closed_loop')
 ```
 
@@ -66,6 +68,18 @@ LQR recovers from a lean of up to 25 deg on link 1. The Simulink and plain MATLA
 
 ![LQR in Simulink](results/lqr_simulink.png)
 
+**LQR, PID and fuzzy** on the same tests, time to get back within 2 deg:
+
+| Test | LQR | PID | Fuzzy |
+|---|---|---|---|
+| 5 deg start on link 1 | 0.87 s | 2.53 s | 0.91 s |
+| Push on link 2, after it ends | 0.75 s | 2.04 s | 0.77 s |
+| Swing-up from hanging, one run | 2.28 s | 5.39 s | 1.32 s |
+
+One swing-up run is not a fair ranking, because the time depends on when the arm happens to come close to upright. The fuzzy controller uses the LQR gains to build its inputs.
+
+![Push test, all three controllers](results/controllers_pulse.png)
+
 ![Closed-loop Simulink model](results/simulink_closed_loop.png)
 
 ## Angles
@@ -81,6 +95,7 @@ LQR recovers from a lean of up to 25 deg on link 1. The Simulink and plain MATLA
 | `matlab/` | Parameters, dynamics, controllers, checks, animation |
 | `simulink/` | Models, build scripts, tests |
 | `results/` | Figures and videos |
+| `cad/` | First-draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
 | `docs/derivation.md` | Equations of motion and linear model |
 | `OUTLINE.md` | Short to-do list |
 | `HANDOFF.md` | Full detail for continuing the work with an LLM |

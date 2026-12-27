@@ -13,7 +13,8 @@ h  = 0.002;                                   % prediction step [s]
 V0 = z.'*c.P*z;
 x  = z;
 ok = true;
-mem = 0;                                      % PID memory during the prediction
+mem = zeros(c.nMem, 1);                       % controller memory during the prediction
+if strcmp(c.kind, 'nmpc'), c.kind = 'lqr'; end   % NMPC would be too slow here, and LQR is its fallback
 for k = 1:round(c.Tpredict/h)
     e = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
     if e.'*c.P*e > c.Vlose

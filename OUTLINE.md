@@ -8,7 +8,7 @@
 - 1.3 Rerun existing tests
 
 **2. Real parameters**
-- 2.1 Enter CAD mass, center of mass, inertia
+- 2.1 Enter CAD mass, center of mass, inertia (draft CAD is in `cad/`, see `cad/CAD_NOTES.md`; its masses are estimates that `params.m` does not use)
 - 2.2 Enter motor torque limit
 - 2.3 Retest
 
@@ -22,11 +22,11 @@
 - ✅ 4.2 Choose Q and R
 - ✅ 4.3 Balance and disturbance tests
 
-**5. Other controllers** (5.0 to 5.2 are written, run them)
-- 5.0 Shared controller code
-- 5.1 PID
-- 5.2 Fuzzy
-- 5.3 NMPC
+**5. Other controllers**
+- ✅ 5.0 Shared controller code
+- ✅ 5.1 PID
+- ✅ 5.2 Fuzzy
+- 5.3 NMPC (written, run it)
 
 **6. Compare**
 - 6.1 Same tests for all four

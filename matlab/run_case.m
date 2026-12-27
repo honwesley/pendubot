@@ -1,6 +1,6 @@
 function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %RUN_CASE  One closed-loop run in plain MATLAB.
-%   kind: 'lqr', 'pid' or 'fuzzy'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
+%   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
 %   p: parameters the controller believes.  pt: the true plant (use p if the same).
 %   useSwing: true allows swing-up, false forces balance mode for the whole run.
 %
@@ -9,7 +9,7 @@ function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 
 c.kind = kind;
-mode = 0;  mem = 0;
+mode = 0;  mem = zeros(c.nMem, 1);
 if ~useSwing, mode = 1;  c.Vlose = Inf; end
 h = p.Ts;  N = round(T/h);
 r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;

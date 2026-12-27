@@ -28,11 +28,13 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `matlab/pendubot_energy.m` | `E = pendubot_energy(x, p)`: `x` is 4-by-N |
 | `matlab/validate_plant.m` | Plant checks, 6 PASS lines |
 | `matlab/pendubot_linearize.m` | `[A, B] = pendubot_linearize(p)`: about upright |
-| `matlab/controller_params.m` | `c = controller_params(p)`: `kind`, gains `K`, `P`, `Q`, `R`, `pid`, `fuzzyScale`, swing-up gains, `Vcatch`, `Vlose`, `Tpredict` |
+| `matlab/controller_params.m` | `c = controller_params(p)`: `kind`, gains `K`, `P`, `Q`, `R`, `pid`, `fuzzyScale`, `nmpc`, swing-up gains, `Vcatch`, `Vlose`, `Tpredict` |
 | `matlab/swingup_control.m` | `tau = swingup_control(x, p, c)` |
-| `matlab/hybrid_controller.m` | `[tau, mode, mem] = hybrid_controller(x, mode, p, c, mem)`: mode 0 swing-up, 1 balance, `mem` is the PID integral, torque limited |
+| `matlab/hybrid_controller.m` | `[tau, mode, mem] = hybrid_controller(x, mode, p, c, mem)`: mode 0 swing-up, 1 balance, `mem` is controller memory, torque limited |
 | `matlab/can_balance.m` | `ok = can_balance(z, p, c)`: simulates the chosen controller 0.4 s ahead to decide if it would hold |
-| `matlab/balance_torque.m` | `[tau, mem] = balance_torque(z, mem, p, c)`: LQR, PID or fuzzy, chosen by `c.kind` |
+| `matlab/balance_torque.m` | `[tau, mem] = balance_torque(z, mem, p, c)`: LQR, PID, fuzzy or NMPC, chosen by `c.kind`. `mem` is `c.nMem`-by-1 |
+| `matlab/nmpc_solve.m`, `matlab/nmpc_predict.m` | NMPC optimizer and its fast prediction model |
+| `matlab/check_nmpc.m` | NMPC against LQR, 4 PASS lines, start-angle table, solve time, 1 figure |
 | `matlab/fuzzy_torque.m` | `tau = fuzzy_torque(z, c)`: 25-rule controller |
 | `matlab/run_case.m` | `r = run_case(kind, x0, T, d2, p, pt, c, useSwing)`: one closed-loop run |
 | `matlab/check_controllers.m` | LQR, PID and fuzzy on three tests, 9 PASS lines, 3 figures |
@@ -48,6 +50,7 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `simulink/build_closed_loop_model.m` | Builds `pendubot_closed_loop.slx` |
 | `simulink/test_closed_loop.m` | Closed-loop checks, 4 PASS lines |
 | `simulink/test_controllers_simulink.m` | LQR, PID and fuzzy in Simulink, 9 PASS lines |
+| `simulink/test_nmpc_simulink.m` | NMPC in Simulink, 3 PASS lines |
 | `simulink/test_lqr_simulink.m` | LQR balance and pulse tests in Simulink, 2 PASS lines |
 | `simulink/sfun_pendubot_*.m` | Level-2 MATLAB S-functions that call the `matlab/` files, no C compiler needed |
 | `docs/derivation.md` | Equations of motion |
@@ -102,8 +105,8 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b, with placehold
 | Simulink plant | Done, passed in Wesley's Simulink |
 | 3 Swing-up, switching rule, closed-loop Simulink model | Done, passed in Wesley's MATLAB and Simulink |
 | 4 LQR tests | Done, passed in Wesley's MATLAB and Simulink |
-| 5.0 to 5.2 PID and fuzzy | In the repo. `check_controllers` tested in Octave, Simulink test not run yet |
-| NMPC | Untested skeleton in 5.3 |
+| 5.0 to 5.2 PID and fuzzy | Done, passed in Wesley's MATLAB and Simulink |
+| 5.3 NMPC | In the repo, tested in Octave. MATLAB timing and Simulink test not run yet |
 | 7.1 Animation | Works in Wesley's MATLAB. Final videos wait for CAD values |
 | 7.2 README | Started, update it after every step |
 
@@ -154,6 +157,8 @@ test_simulink_plant       % 3 PASS lines
 ## 2. Real parameters
 
 ### 2.1 CAD values
+A first-draft CAD model is in `cad/`. Read `cad/CAD_NOTES.md` first. Its masses are estimates built on assumed parts, and `params.m` does not use them. Do not copy them in unless the user says to.
+
 Ask the user for these six values, then replace the `TODO CAD` lines in `matlab/params.m`:
 
 | Value | Meaning | Unit |
@@ -196,7 +201,7 @@ check_swingup
 ### 3.2 Build it in Simulink
 These files are in `simulink/`. All four checks passed in Wesley's Simulink with the current switching rule: upright to 6.92e-10 deg, inside 2 deg from 2.28 s, 1 mode switch, and an exact match with plain MATLAB over the first second.
 
-- `sfun_pendubot_controller.m`: Level-2 S-function at 1 kHz. Input `x`, output `[tau; mode]`, parameters `p, c`. It stores `mode` and the PID integral in a Dwork and calls `hybrid_controller.m`.
+- `sfun_pendubot_controller.m`: Level-2 S-function at 1 kHz. Input `x`, output `[tau; mode]`, parameters `p, c`. It stores `mode` and the controller memory in a Dwork and calls `hybrid_controller.m`.
 - `build_closed_loop_model.m`: copies `pendubot_plant.slx` to `pendubot_closed_loop.slx`, replaces the constant torque with the controller, logs `mode_log`, and adds the joint 2 pulse. The pulse size is `d2`, on from 1.0 s to 1.1 s.
 - `test_closed_loop.m`: 4 checks and 2 figures.
 
@@ -300,7 +305,7 @@ Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo.
 ### 5.0 Shared setup
 Swing-up, capture, wrapped angles and torque limit are the same for every controller. Only the balance torque changes. This is all in the repo:
 
-- `c.kind` picks `'lqr'`, `'pid'` or `'fuzzy'`. The default is `'lqr'`.
+- `c.kind` picks `'lqr'`, `'pid'`, `'fuzzy'` or `'nmpc'`. The default is `'lqr'`.
 - `balance_torque.m` computes the torque. `hybrid_controller.m` and `can_balance.m` both use it.
 - The capture check must predict with the same controller that will balance. When it used LQR for everyone, fuzzy was caught in states it could not hold and never settled in the hanging test.
 - The Simulink controller block reads `c.kind` from the workspace. The model does not need rebuilding.
@@ -318,7 +323,7 @@ c.kind = 'pid';  x0 = p.x0_hang;
 out = sim('pendubot_closed_loop', 'StopTime', '10');
 ```
 
-**Reference** from `check_controllers` in Octave:
+**Confirmed in Wesley's MATLAB and Simulink.** All 18 checks passed, and Simulink differs from plain MATLAB by at most 0.0151 deg:
 
 | Test | LQR | PID | Fuzzy |
 |---|---|---|---|
@@ -326,7 +331,7 @@ out = sim('pendubot_closed_loop', 'StopTime', '10');
 | Pulse: recovery time | 0.75 s | 2.04 s | 0.77 s |
 | Swing-up from hanging: settling time | 2.28 s | 5.39 s | 1.32 s |
 
-**Done when:** both scripts pass, and the user's numbers are in the README.
+**Done** with placeholder masses. Repeat after the CAD values go in.
 
 ### 5.1 PID
 A PID on link 1 alone cannot hold up link 2. This one adds two loops into one torque: PID on link 1's angle, and PD on link 2's **absolute** angle. The gains are in `c.pid` and come from the portfolio demo.
@@ -356,67 +361,45 @@ A PID on link 1 alone cannot hold up link 2. This one adds two loops into one to
 To tune it, change the peaks in `in`, the values in `out`, or `c.fuzzyScale`. To use Fuzzy Logic Toolbox instead, rebuild the same sets and rules with `mamfis`, `addMF` and `addRule`. It won't match exactly, because `mamfis` calculates its output differently, and `evalfis` is much slower.
 
 ### 5.3 NMPC
-Use `nlmpc(4, 4, 1)` from Model Predictive Control Toolbox. These are starting values, **not tested**:
+A solver written for this project, in plain MATLAB. It needs no extra toolbox and runs the same way in Simulink.
 
-| Setting | Start with |
-|---|---|
-| Sample time | 0.02 s (hold torque between solves) |
-| Prediction horizon | 25 steps (0.5 s) |
-| Control horizon | 5 |
-| Torque limits | ± `p.tauMax` |
-| Stage cost | same `Q` and `R` as LQR |
-| Terminal cost | `z'*P*z`, with `P` from `controller_params` |
-
-Skeleton for a plain MATLAB balance test. **Not run yet.** Property names were checked against the MathWorks R2026b documentation:
 ```matlab
-p = params();  c = controller_params(p);
-Tc = 0.02;  Np = 25;                         % controller step [s], horizon [steps]
-nl = nlmpc(4, 4, 1);
-nl.Ts = Tc;  nl.PredictionHorizon = Np;  nl.ControlHorizon = 5;
-nl.Model.IsContinuousTime = true;
-nl.Model.StateFcn = @(x,u) pendubot_dynamics(x, u, p);
-nl.MV.Min = -p.tauMax;  nl.MV.Max = p.tauMax;
-nl.Optimization.CustomCostFcn = @(X,U,e,data) nmpc_cost(X, U, c, Tc);
-nl.Optimization.ReplaceStandardCost = true;
-validateFcns(nl, p.x0_balance, 0);
-
-x = p.x0_balance;  u = 0;  opt = nlmpcmoveopt;  fails = 0;
-sub = round(Tc/p.Ts);  N = round(5/Tc);
-Xlog = zeros(4, N+1);  Xlog(:,1) = x;  Ulog = zeros(1, N);  cpu = zeros(1, N);
-for k = 1:N
-    z  = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
-    t0 = tic;
-    [u, opt, info] = nlmpcmove(nl, z, u, [], [], opt);     % opt carries the warm start
-    cpu(k) = toc(t0);
-    if info.ExitFlag < 0                                   % no feasible answer: use LQR
-        fails = fails + 1;
-        u = max(-p.tauMax, min(p.tauMax, -c.K*z));
-    end
-    Ulog(k) = u;
-    f = @(s) pendubot_dynamics(s, u, p);
-    for j = 1:sub                                          % plant at 1 ms, torque held
-        k1 = f(x);  k2 = f(x + p.Ts/2*k1);  k3 = f(x + p.Ts/2*k2);  k4 = f(x + p.Ts*k3);
-        x = x + p.Ts/6*(k1 + 2*k2 + 2*k3 + k4);
-    end
-    Xlog(:,k+1) = x;
-end
-fprintf('Final angles %.3g, %.3g deg. Failed solves %d of %d\n', x(1:2)*180/pi, fails, N);
-
-function J = nmpc_cost(X, U, c, Tc)
-% X is (Np+1)-by-4, U is (Np+1)-by-1. Same Q and R as LQR, plus terminal cost P.
-xN = X(end,:).';
-J  = Tc*(sum(sum((X(2:end-1,:)*c.Q).*X(2:end-1,:))) + c.R*sum(U(1:end-1).^2)) + xN.'*c.P*xN;
-end
+cd matlab
+check_nmpc               % 4 PASS lines, a start-angle table, solve times, 1 figure
+cd ../simulink
+test_nmpc_simulink       % 3 PASS lines
 ```
-What to watch for:
-- One fast closed-loop eigenvalue sits near -173, so a 20 ms hold is slow for this arm. If it oscillates or falls, reduce `Tc` to 0.01 or 0.005 before touching the weights. Keep the horizon near 0.5 s.
-- A better fallback is the demo's approach: apply `-c.K*z + v` at 1 kHz and let the optimizer choose `v`. This keeps the arm stable between solves.
-- Angles are wrapped before each solve. Near ±180 deg the prediction could jump, but NMPC only runs in balance mode, close to upright.
-- `ExitFlag` 0 means it hit the iteration limit but the answer is usable. Count those separately.
-- Do not call the solver inside the 1 kHz Simulink block. Give it its own block with sample time `Tc`.
-- Compare it fairly: report its slower update rate next to its results.
 
-**Done when:** all three pass the 5 deg test and the pulse test.
+**How it works**
+1. Every 10 ms it predicts 0.4 s ahead with the full nonlinear model and the torque limit.
+2. The plan is 8 torque corrections `v`, one per 50 ms block. The applied torque is `limit(limit(-K*z) + v)`.
+3. A Gauss-Newton optimizer changes `v` to lower the cost: the LQR weights `Q` and `R` along the way, and `z'*P*z` at the end.
+4. Only the first correction is used, then it solves again, starting from the last plan.
+
+The LQR part runs at 1 kHz between solves. It keeps the prediction stable, because one closed-loop eigenvalue sits near -173. The settings are in `c.nmpc`.
+
+**What to expect.** For small motions, LQR is already the best answer for this cost, so NMPC gives almost the same result. The difference shows when the torque limit matters.
+
+**Reference** from Octave:
+
+| Test | LQR | NMPC |
+|---|---|---|
+| 5 deg start: settling time | 0.87 s | 0.87 s |
+| Pulse: recovery time | 0.75 s | 0.75 s |
+| Swing-up from hanging: settling time | 2.28 s | 2.01 s |
+| 25 deg start: settling time | 1.31 s | 1.04 s |
+| 28 deg start: settling time | Falls | 1.08 s |
+| 32 deg start: settling time | Falls | 0.85 s |
+| 34, 36 and 40 deg start | Falls | Did not settle |
+
+**Things to know**
+- **It is slow.** Octave took about 260 ms per solve, against a 10 ms deadline. `check_nmpc` prints the MATLAB time. In simulation this does not change the motion, but the write-up must say if it misses the deadline. On the motor board it would need compiled code or a smaller problem.
+- `nmpc_predict.m` has its own many-at-once copy of the dynamics for speed. `check_nmpc` compares it with `pendubot_dynamics.m`. Change both together.
+- The capture check predicts with LQR for NMPC, because solving inside it would be far too slow.
+- It is a local optimizer, so it can miss a better plan for large starts.
+- Do not try 0.5 s with 5 blocks and 20 ms between solves. In early tests that failed from 28 deg.
+
+**Done when:** both scripts pass, and the user's numbers are in the README.
 
 ---
 
@@ -425,8 +408,7 @@ What to watch for:
 ### 6.1 Same tests for all four
 `matlab/run_case.m` is in the repo and runs one test in plain MATLAB.
 
-Then write `run_experiments.m`, which loops over controllers and these tests:
-
+Write `run_experiments.m`, which loops over controllers and these tests:
 
 | Test | Start | Disturbance | Length |
 |---|---|---|---|
@@ -434,7 +416,7 @@ Then write `run_experiments.m`, which loops over controllers and these tests:
 | Pulse | upright | 0.05 N·m on joint 2, 1.0 to 1.1 s | 5 s |
 | Swing-up | hanging | none | 10 s |
 
-Example: `r = run_case('pid', p.x0_upright, 5, 0.05, p, p, c, false);`. Add NMPC as its own case, because it runs at a different rate. Repeat the final chosen runs in Simulink and check that they agree.
+Example: `r = run_case('pid', p.x0_upright, 5, 0.05, p, p, c, false);`. `'nmpc'` works the same way but is much slower to run. Repeat the final chosen runs in Simulink and check that they agree.
 
 Save each run to a `.mat` file in `results/` so plots can be redone without rerunning.
 
@@ -675,11 +657,11 @@ function c = controller_params(p)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
-% demo, except Tpredict.
+% demo, except Tpredict and the NMPC settings.
 % K and P are recomputed from p, so new CAD values update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
-c.kind = 'lqr';               % balance controller: 'lqr', 'pid' or 'fuzzy'
+c.kind = 'lqr';               % balance controller: 'lqr', 'pid', 'fuzzy' or 'nmpc'
 
 % --- Balance: LQR, tau = -K*z ---
 c.Q = diag([10 40 1 1]);      % weights on q1, q2, q1dot, q2dot
@@ -695,6 +677,15 @@ c.pid.kp2 = 25.21231; c.pid.kd2 = 3.42211;
 
 % --- Balance: fuzzy ---
 c.fuzzyScale = 30;            % input and output scale [N*m]
+
+% --- Balance: NMPC, same Q, R and P as LQR ---
+c.nmpc.Ts      = 0.01;        % time between solves [s]
+c.nmpc.horizon = 0.4;         % prediction length [s]
+c.nmpc.blocks  = 8;           % torque changes in the plan
+c.nmpc.h       = 0.005;       % prediction step [s]
+c.nmpc.iters   = 3;           % most optimizer steps per solve
+c.cholP = chol(c.P);          % so that z'*P*z = sum((cholP*z).^2)
+c.nMem  = c.nmpc.blocks + 2;  % controller memory: PID integral, NMPC plan, NMPC countdown
 
 % --- Energy swing-up ---
 c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
@@ -743,7 +734,7 @@ end
 ```matlab
 function [tau, mem] = balance_torque(z, mem, p, c)
 %BALANCE_TORQUE  Balance torque before the limit. z has wrapped angles.
-% mem is one number of controller memory (PID integral).
+% mem is controller memory, c.nMem-by-1: PID integral, NMPC plan, NMPC countdown.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
@@ -755,11 +746,18 @@ switch c.kind
     case 'pid'
         a1 = z(1);          w1 = z(3);             % link 1 angle and rate
         a2 = z(1) + z(2);   w2 = z(3) + z(4);      % link 2 ABSOLUTE angle and rate
-        mem = max(-0.5, min(0.5, mem + a1*p.Ts));  % clamped integral (anti-windup)
+        mem(1) = max(-0.5, min(0.5, mem(1) + a1*p.Ts));   % clamped integral (anti-windup)
         g = c.pid;
-        tau = g.kp1*a1 + g.kd1*w1 + g.kp2*a2 + g.kd2*w2 + g.ki1*mem;
+        tau = g.kp1*a1 + g.kd1*w1 + g.kp2*a2 + g.kd2*w2 + g.ki1*mem(1);
     case 'fuzzy'
         tau = fuzzy_torque(z, c);
+    case 'nmpc'
+        if mem(end) <= 0                           % time for a new plan
+            mem(2:end-1) = nmpc_solve(z, mem(2:end-1), p, c);
+            mem(end) = round(c.nmpc.Ts/p.Ts);
+        end
+        mem(end) = mem(end) - 1;
+        tau = max(-p.tauMax, min(p.tauMax, -c.K*z)) + mem(2);   % first block of the plan
     otherwise
         error('Unknown controller: %s', c.kind);
 end
@@ -795,6 +793,93 @@ m(i) = 1 - f;  m(i+1) = f;
 end
 ```
 
+### `matlab/nmpc_solve.m`
+```matlab
+function v = nmpc_solve(z, v, p, c)
+%NMPC_SOLVE  Find the torque plan v that minimizes the predicted cost from z.
+%   v: plan from the previous solve, used as the starting guess. One value per block.
+%   Gauss-Newton with a line search, on the full nonlinear model. No toolbox needed.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+n  = c.nmpc;  nb = n.blocks;
+W  = [v, zeros(nb,1)];                              % old plan, and plain LQR
+[R, B] = nmpc_predict(z, W, p, c);
+[J, i] = min(sum(R.^2, 1));
+for it = 1:n.iters
+    v = W(:,i);  r = R(:,i);  Jv = J;
+    e = 1e-2*ones(nb,1);  e(B(:,i) + v >= 0) = -1e-2;          % step away from the active limit
+    G = nmpc_predict(z, repmat(v, 1, nb) + diag(e), p, c);
+    G = (G - repmat(r, 1, nb))./repmat(e.', size(G,1), 1);     % numerical Jacobian
+    H = G.'*G;
+    d = -(H + 1e-3*max(1e-6, trace(H)/nb)*eye(nb))\(G.'*r);
+    W = repmat(v, 1, 5) + d*[1 0.5 0.25 0.1 0.03];             % line search
+    W = max(-2*p.tauMax, min(2*p.tauMax, W));
+    [R, B] = nmpc_predict(z, W, p, c);
+    [J, i] = min(sum(R.^2, 1));
+    if J >= Jv*(1 - 1e-6), return; end                         % no more improvement
+end
+v = W(:,i);
+end
+```
+
+### `matlab/nmpc_predict.m`
+```matlab
+function [r, base] = nmpc_predict(z, V, p, c)
+%NMPC_PREDICT  Simulate the nonlinear model ahead for several torque plans at once.
+%   V: one plan per column, one row per time block, in N*m.
+%   Applied torque: limit(limit(-K*z) + v). LQR keeps the prediction stable, v is
+%   what the optimizer changes.
+%   r: weighted residuals, one column per plan. Cost J = sum(r.^2), using the LQR
+%   weights Q and R along the way and the LQR cost-to-go P at the end.
+%   base: average limit(-K*z) torque in each block, same size as V.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% The dynamics below are a many-at-once copy of pendubot_dynamics, for speed.
+% check_nmpc compares the two. Change both together.
+
+n = c.nmpc;  h = n.h;
+[nb, m] = size(V);
+per = round(n.horizon/nb/h);                       % prediction steps per block
+x = repmat(z, 1, m);
+wq = sqrt(h*diag(c.Q));  wr = sqrt(h*c.R);
+r = zeros(5*nb*per + 4, m);  row = 0;
+base = zeros(nb, m);
+for b = 1:nb
+    for j = 1:per
+        e = [atan2(sin(x(1:2,:)), cos(x(1:2,:))); x(3:4,:)];
+        ub   = max(-p.tauMax, min(p.tauMax, -c.K*e));
+        u    = max(-p.tauMax, min(p.tauMax, ub + V(b,:)));
+        base(b,:) = base(b,:) + ub/per;
+        r(row+(1:4),:) = repmat(wq, 1, m).*e;
+        r(row+5,:)     = wr*u;
+        row = row + 5;
+        k1 = f(x, u, p);
+        k2 = f(x + h/2*k1, u, p);
+        k3 = f(x + h/2*k2, u, p);
+        k4 = f(x + h*k3, u, p);
+        x  = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
+    end
+end
+e = [atan2(sin(x(1:2,:)), cos(x(1:2,:))); x(3:4,:)];
+r(row+(1:4),:) = c.cholP*e;
+end
+
+function xd = f(x, u, p)
+s2 = sin(x(2,:));  c2 = cos(x(2,:));  s12 = sin(x(1,:) + x(2,:));
+M11 = p.a + p.d + 2*p.h*c2;  M12 = p.d + p.h*c2;
+w1 = u + p.h*s2.*(2*x(3,:).*x(4,:) + x(4,:).^2) + p.p*sin(x(1,:)) + p.s*s12 - p.b1*x(3,:);
+w2 = -p.h*s2.*x(3,:).^2 + p.s*s12 - p.b2*x(4,:);
+D  = M11*p.d - M12.^2;
+xd = [x(3,:); x(4,:); (p.d*w1 - M12.*w2)./D; (M11.*w2 - M12.*w1)./D];
+end
+```
+
 ### `matlab/can_balance.m`
 ```matlab
 function ok = can_balance(z, p, c)
@@ -812,7 +897,8 @@ h  = 0.002;                                   % prediction step [s]
 V0 = z.'*c.P*z;
 x  = z;
 ok = true;
-mem = 0;                                      % PID memory during the prediction
+mem = zeros(c.nMem, 1);                       % controller memory during the prediction
+if strcmp(c.kind, 'nmpc'), c.kind = 'lqr'; end   % NMPC would be too slow here, and LQR is its fallback
 for k = 1:round(c.Tpredict/h)
     e = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
     if e.'*c.P*e > c.Vlose
@@ -842,16 +928,16 @@ function [tau, mode, mem] = hybrid_controller(x, mode, p, c, mem)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % Call once per control step. Pass the returned mode and mem back in on the next step.
-% mem is the PID integral. c.kind picks the balance controller.
+% mem is controller memory (see balance_torque). c.kind picks the balance controller.
 
-if nargin < 5, mem = 0; end
+if nargin < 5 || numel(mem) ~= c.nMem, mem = zeros(c.nMem, 1); end
 
 wrap = @(a) atan2(sin(a), cos(a));
 z = [wrap(x(1)); wrap(x(2)); x(3); x(4)];   % error from the nearest upright
 V = z.'*c.P*z;                              % LQR cost-to-go, small near upright
 
 if mode == 0 && V < c.Vcatch && can_balance(z, p, c)   % close, and it would hold
-    mode = 1;  mem = 0;
+    mode = 1;  mem = zeros(c.nMem, 1);
 elseif mode == 1 && V > c.Vlose
     mode = 0;
 end
@@ -869,7 +955,7 @@ end
 ```matlab
 function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %RUN_CASE  One closed-loop run in plain MATLAB.
-%   kind: 'lqr', 'pid' or 'fuzzy'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
+%   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'.  d2: joint 2 pulse [N*m], on from 1.0 to 1.1 s.
 %   p: parameters the controller believes.  pt: the true plant (use p if the same).
 %   useSwing: true allows swing-up, false forces balance mode for the whole run.
 %
@@ -878,7 +964,7 @@ function r = run_case(kind, x0, T, d2, p, pt, c, useSwing)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 
 c.kind = kind;
-mode = 0;  mem = 0;
+mode = 0;  mem = zeros(c.nMem, 1);
 if ~useSwing, mode = 1;  c.Vlose = Inf; end
 h = p.Ts;  N = round(T/h);
 r.t = (0:N)*h;  r.x = zeros(4, N+1);  r.x(:,1) = x0;
@@ -1168,6 +1254,79 @@ for j = 1:3
 end
 ```
 
+### `matlab/check_nmpc.m`
+```matlab
+%CHECK_NMPC  Section 5.3: NMPC against LQR.
+% Run from the matlab folder. Saves one PNG in ../results.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Start angles, pulse size, run lengths and the 2 deg band are test choices.
+
+p = params();  c = controller_params(p);
+outdir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
+fprintf('Mass data: %s\nThis takes a few minutes.\n\n', p.massSource);
+
+% --- 1. The fast prediction model matches pendubot_dynamics ---
+z = [0.3; -0.4; 1; -2];  v = 0.2*ones(c.nmpc.blocks, 1);
+r = nmpc_predict(z, v, p, c);
+x = z;  h = c.nmpc.h;
+for k = 1:round(c.nmpc.horizon/h)
+    e = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
+    u = max(-p.tauMax, min(p.tauMax, max(-p.tauMax, min(p.tauMax, -c.K*e)) + 0.2));
+    k1 = pendubot_dynamics(x, u, p);           k2 = pendubot_dynamics(x + h/2*k1, u, p);
+    k3 = pendubot_dynamics(x + h/2*k2, u, p);  k4 = pendubot_dynamics(x + h*k3, u, p);
+    x  = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
+end
+e = [atan2(sin(x(1:2)), cos(x(1:2))); x(3:4)];
+d = max(abs(c.cholP\r(end-3:end) - e));
+if d < 1e-6, s = 'PASS'; else, s = 'FAIL'; end
+fprintf('%s  Prediction model vs pendubot_dynamics = %.3g (limit 1e-06)\n\n', s, d);
+
+% --- 2. Same three tests as the other controllers ---
+tests = {'5 deg start', 'Pulse', 'Swing-up'};
+x0s = {p.x0_balance, p.x0_upright, p.x0_hang};  T = [3 3 6];  d2s = [0 0.05 0];
+cpu = [];
+for j = 1:3
+    r = run_case('nmpc', x0s{j}, T(j), d2s(j), p, p, c, j == 3);
+    m = run_metrics(r, 1.1*(d2s(j) ~= 0));
+    if isnan(m.recovery), s = 'FAIL'; else, s = 'PASS'; end
+    fprintf('%s  %-11s settles in %.2f s, peak %.2f / %.2f deg, torque peak %.2f, RMS %.3f N*m\n', ...
+        s, tests{j}, m.recovery, m.peak1, m.peak2, m.tauPeak, m.tauRms);
+    if j < 3, cpu = [cpu, r.cpu(1:round(c.nmpc.Ts/p.Ts):end)]; end %#ok<AGROW>
+end
+
+% --- 3. Larger starts, where the torque limit matters ---
+angles = [20 25 28 32 36];
+fprintf('\n%-16s %10s %10s\n', 'Start on link 1', 'LQR', 'NMPC');
+for a = angles
+    kinds = {'lqr', 'nmpc'};  t = [0 0];
+    for i = 1:2
+        r = run_case(kinds{i}, [a*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
+        m = run_metrics(r, 0);  t(i) = m.settle;
+        if a == 32, R{i} = r; end %#ok<SAGROW>
+    end
+    fprintf('%6d deg       %8.2f s %8.2f s\n', a, t);
+end
+fprintf('NaN means it did not settle in 2.5 s.\n');
+
+% --- 4. Time per solve on this computer ---
+fprintf('\nSolve time: median %.1f ms, worst %.1f ms. A new plan is due every %.0f ms.\n', ...
+    1e3*median(cpu), 1e3*max(cpu), 1e3*c.nmpc.Ts);
+
+fig = figure('Color', 'w');
+for i = 1:2
+    ang = atan2(sin(R{i}.x(1:2,:)), cos(R{i}.x(1:2,:)))*180/pi;
+    subplot(2,2,i); plot(R{i}.t, ang(1,:), '.', R{i}.t, ang(2,:), '.', 'MarkerSize', 4); grid on;
+    legend('q1', 'q2'); ylabel('Angle [deg]'); title([upper(kinds{i}) ' from 32 deg']);
+    subplot(2,2,i+2); plot(R{i}.t(1:end-1), R{i}.tau, 'LineWidth', 1.2); grid on;
+    ylabel('Torque [N m]'); xlabel('Time [s]');
+end
+print(fig, fullfile(outdir, 'nmpc_vs_lqr.png'), '-dpng', '-r150');
+```
+
 ### `matlab/animate_pendubot.m`
 ```matlab
 function animate_pendubot(t, X, tau, p, name)
@@ -1290,10 +1449,10 @@ end
 
 function memory(block)
 block.NumDworks = 2;
-names = {'state', 'next'};                             % [mode; PID integral], now and next step
+names = {'state', 'next'};                             % [mode; controller memory], now and next step
 for i = 1:2
     block.Dwork(i).Name            = names{i};
-    block.Dwork(i).Dimensions      = 2;
+    block.Dwork(i).Dimensions      = 1 + block.DialogPrm(2).Data.nMem;
     block.Dwork(i).DatatypeID      = 0;
     block.Dwork(i).Complexity      = 'Real';
     block.Dwork(i).UsedAsDiscState = (i == 1);
@@ -1301,14 +1460,15 @@ end
 end
 
 function start(block)
-block.Dwork(1).Data = [0; 0];                          % start in swing-up
-block.Dwork(2).Data = [0; 0];
+n = 1 + block.DialogPrm(2).Data.nMem;
+block.Dwork(1).Data = zeros(n, 1);                     % start in swing-up
+block.Dwork(2).Data = zeros(n, 1);
 end
 
 function outputs(block)
 s = block.Dwork(1).Data;
 [tau, mode, mem] = hybrid_controller(block.InputPort(1).Data, s(1), ...
-    block.DialogPrm(1).Data, block.DialogPrm(2).Data, s(2));
+    block.DialogPrm(1).Data, block.DialogPrm(2).Data, s(2:end));
 block.Dwork(2).Data = [mode; mem];
 block.OutputPort(1).Data = [tau; mode];
 end
@@ -1504,6 +1664,45 @@ pulses = [0 0.05 0];                                      % joint 2 pulse [N*m]
 T      = [5 5 10];
 for j = 1:3
     for i = 1:3
+        c.kind = kinds{i};  x0 = starts{j};  d2 = pulses(j);
+        out = sim(mdl, 'StopTime', num2str(T(j)));
+        xs  = squeeze(out.x_log.Data);
+        if size(xs,2) ~= 4, xs = xs.'; end
+        ref = run_case(kinds{i}, x0, T(j), d2, p, p, c, true);
+        n   = size(xs,1);
+        if j == 3, n = round(1/p.Ts); end                 % swing-up: compare the first 1 s only
+        dmax = max(max(abs(xs(1:n,1:2) - ref.x(1:2,1:n).')))*180/pi;
+        s = struct('t', ref.t, 'x', xs.', 'tau', out.tau_log.Data(:).', 'cpu', 0);
+        m = run_metrics(s, 1.1*(d2 ~= 0));
+        if dmax < 0.05 && ~isnan(m.settle), r = 'PASS'; else, r = 'FAIL'; end
+        fprintf('%s  %-11s %-5s settles in %5.2f s, differs from MATLAB by %.3g deg (limit 0.05)\n', ...
+            r, tests{j}, kinds{i}, m.recovery, dmax);
+    end
+end
+c.kind = 'lqr';  x0 = p.x0_balance;  d2 = 0;              % back to the defaults
+```
+
+### `simulink/test_nmpc_simulink.m`
+```matlab
+%TEST_NMPC_SIMULINK  Section 5.3: NMPC in the Simulink model. Takes a few minutes.
+% Needs pendubot_closed_loop.slx. Each run is compared with plain MATLAB.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+run(fullfile(fileparts(mfilename('fullpath')), 'init_pendubot.m'));
+mdl = 'pendubot_closed_loop';
+load_system(fullfile(simdir, [mdl '.slx']));
+fprintf('Mass data: %s\n\n', p.massSource);
+
+kinds  = {'nmpc'};
+tests  = {'5 deg start', 'Pulse', 'Swing-up'};
+starts = {p.x0_balance, p.x0_upright, p.x0_hang};
+pulses = [0 0.05 0];                                      % joint 2 pulse [N*m]
+T      = [3 3 4];
+for j = 1:3
+    for i = 1
         c.kind = kinds{i};  x0 = starts{j};  d2 = pulses(j);
         out = sim(mdl, 'StopTime', num2str(T(j)));
         xs  = squeeze(out.x_log.Data);

@@ -33,10 +33,10 @@ end
 
 function memory(block)
 block.NumDworks = 2;
-names = {'state', 'next'};                             % [mode; PID integral], now and next step
+names = {'state', 'next'};                             % [mode; controller memory], now and next step
 for i = 1:2
     block.Dwork(i).Name            = names{i};
-    block.Dwork(i).Dimensions      = 2;
+    block.Dwork(i).Dimensions      = 1 + block.DialogPrm(2).Data.nMem;
     block.Dwork(i).DatatypeID      = 0;
     block.Dwork(i).Complexity      = 'Real';
     block.Dwork(i).UsedAsDiscState = (i == 1);
@@ -44,14 +44,15 @@ end
 end
 
 function start(block)
-block.Dwork(1).Data = [0; 0];                          % start in swing-up
-block.Dwork(2).Data = [0; 0];
+n = 1 + block.DialogPrm(2).Data.nMem;
+block.Dwork(1).Data = zeros(n, 1);                     % start in swing-up
+block.Dwork(2).Data = zeros(n, 1);
 end
 
 function outputs(block)
 s = block.Dwork(1).Data;
 [tau, mode, mem] = hybrid_controller(block.InputPort(1).Data, s(1), ...
-    block.DialogPrm(1).Data, block.DialogPrm(2).Data, s(2));
+    block.DialogPrm(1).Data, block.DialogPrm(2).Data, s(2:end));
 block.Dwork(2).Data = [mode; mem];
 block.OutputPort(1).Data = [tau; mode];
 end

@@ -6,11 +6,11 @@ function c = controller_params(p)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
-% demo, except Tpredict.
+% demo, except Tpredict and the NMPC settings.
 % K and P are recomputed from p, so new CAD values update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
-c.kind = 'lqr';               % balance controller: 'lqr', 'pid' or 'fuzzy'
+c.kind = 'lqr';               % balance controller: 'lqr', 'pid', 'fuzzy' or 'nmpc'
 
 % --- Balance: LQR, tau = -K*z ---
 c.Q = diag([10 40 1 1]);      % weights on q1, q2, q1dot, q2dot
@@ -26,6 +26,15 @@ c.pid.kp2 = 25.21231; c.pid.kd2 = 3.42211;
 
 % --- Balance: fuzzy ---
 c.fuzzyScale = 30;            % input and output scale [N*m]
+
+% --- Balance: NMPC, same Q, R and P as LQR ---
+c.nmpc.Ts      = 0.01;        % time between solves [s]
+c.nmpc.horizon = 0.4;         % prediction length [s]
+c.nmpc.blocks  = 8;           % torque changes in the plan
+c.nmpc.h       = 0.005;       % prediction step [s]
+c.nmpc.iters   = 3;           % most optimizer steps per solve
+c.cholP = chol(c.P);          % so that z'*P*z = sum((cholP*z).^2)
+c.nMem  = c.nmpc.blocks + 2;  % controller memory: PID integral, NMPC plan, NMPC countdown
 
 % --- Energy swing-up ---
 c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
