@@ -69,7 +69,7 @@ Sections 8 to 13 are all required and all done on a computer.
 - 11.1 3D model in Simscape Multibody from the CAD
 - 11.2 Stress check of the links
 
-**12. Tools** (Joyce)
+**12. Tools** (Wesley)
 - 12.1 Automatic tests on GitHub
 - 12.2 MATLAB app with sliders
 
