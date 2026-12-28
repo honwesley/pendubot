@@ -1,0 +1,72 @@
+
+<mujoco model="pendubot">
+
+  <!-- Convention: q1 from straight up, q2 relative to link 1,
+       positive toward +x.
+
+       ASSUMPTION: solid-bar masses, shoulder friction,
+       and 3 N*m torque limit, same as params.m. -->
+
+  <option timestep="0.001"
+          integrator="RK4"
+          gravity="0 0 -9.81"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <default>
+    <geom type="box" contype="0" conaffinity="0"/>
+  </default>
+
+  <worldbody>
+
+    <light pos="0 -2 2" dir="0 1 -1"/>
+
+    <camera name="front"
+            pos="0 -1.7 0"
+            xyaxes="1 0 0 0 0 1"/>
+
+    <body name="link1">
+
+      <joint name="q1"
+             type="hinge"
+             axis="0 1 0"
+             damping="0.002"/>
+
+      <inertial pos="0 0 0.1397"
+                mass="0.2433479004"
+                diaginertia="0.00158306651 0.00158306651 0.0001"/>
+
+      <geom pos="0 0 0.1397"
+            size="0.0254 0.003175 0.1397"
+            rgba="0 .45 .74 1"/>
+
+      <body name="link2" pos="0 0 0.2794">
+
+        <joint name="q2"
+               type="hinge"
+               axis="0 1 0"/>
+
+        <inertial pos="0 0 0.1397"
+                  mass="0.2433479004"
+                  diaginertia="0.00158306651 0.00158306651 0.0001"/>
+
+        <geom pos="0 -0.0064 0.1397"
+              size="0.0254 0.003175 0.1397"
+              rgba=".85 .33 .1 1"/>
+
+      </body>
+
+    </body>
+
+  </worldbody>
+
+  <actuator>
+    <motor joint="q1"
+           gear="1"
+           ctrllimited="true"
+           ctrlrange="-3 3"/>
+  </actuator>
+
+</mujoco>
