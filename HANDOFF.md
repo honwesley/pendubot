@@ -122,7 +122,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | **Joyce's next work.** Not finished |
 | 9 Embedded code | Joyce's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
-| 10 Electronics | Wesley's part. Parts and schematic done. PCB layout and board checks not started |
+| 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
 | 12 Tools | Joyce's work. Not started |
 | 13 Launch video | Planned only. Always the last step |
@@ -625,6 +625,9 @@ Some parts have early drafts or first numbers, noted under each part. Treat them
 | PA11, PA12, PD0 | USB, USB present |
 | PA13, PA14, PB3 | Debug port, debug trace (SWO) |
 | PB2 | BOOT1, held low |
+| PA4, PA5, PB0 | Optional: temperatures of half bridges A, B, C (ADC1 inputs 4, 5, 8) |
+| PB8, PB9, PD1 | Optional: INA238 supply monitor on I2C1, address 0x40, and its alert (low is alert) |
+| PD2, PD3 | Optional, read only: hot-swap power good, brake resistor on |
 | PC10, PC11, PC12 | Start button (low is pressed), two LEDs |
 
 The schematic is finished, and `pcb/PIN_MAP.md` has the full pin table with timer names and conversions. If anything here differs from it, go by `pcb/PIN_MAP.md`.
@@ -750,22 +753,18 @@ Emulators are usually not cycle-accurate, so do not claim real timing from this.
 **Wesley's part. Do not work on it.** It is here only so the other parts fit with it. The board is designed in KiCad 10 and never ordered. The files are in `pcb/`. Read `pcb/README.md` for what is assumed or not checked. Call it "designed and rule-checked, not built or tested".
 
 ### 10.1 Parts and requirements
-**Done.** See `pcb/parts_list.csv` and `pcb/PIN_MAP.md`. The main choices are also in the shared choices before section 8.
+**Done.** See `pcb/parts_list.csv`, `pcb/PIN_MAP.md` and `pcb/POWER_DESIGN.md`. The main choices are also in the shared choices before section 8.
+
+The board connects to the arm with three D-sub connectors: 5W5 for the motor and brake resistor, 26-pin for the encoders, and 9-pin for the Hall sensors and emergency stop. Pinouts are in `pcb/PIN_MAP.md`.
 
 ### 10.2 Schematic
-**Done.** Open `pcb/pendubot_controller.kicad_pro`, or read `pcb/pendubot_controller_schematic.pdf`. The electrical rules check (ERC) shows 0 errors. KiCad 10.0.0 also shows 6 harmless library warnings, for Q1 to Q6.
+**Done.** Open `pcb/pendubot_controller.kicad_pro`, or read `pcb/pendubot_controller_schematic.pdf`. The electrical rules check (ERC) shows 0 errors. KiCad 10.0.0 also shows 9 harmless library warnings, for Q1 to Q9.
 
 ### 10.3 PCB layout
-**Not started.** There is no board file yet. Lay out the board from the schematic and run the design rules check (DRC). The target is 80 x 80 mm with 4 layers, which fits the space in the draft CAD. `pcb/README.md` says how to continue.
+**Done.** Open `pcb/pendubot_controller.kicad_pcb`. The board is 100 x 100 mm with 4 copper layers and M3 holes on a 90 mm square. The draft CAD only leaves 80 x 80 mm for it, so the CAD needs a change before the board fits.
 
 ### 10.4 Checks and exports
-**Not started.** Rerun both checks, then export pictures, a parts list and a STEP file for the CAD.
-
-```bash
-kicad-cli pcb drc --exit-code-violations pendubot_controller.kicad_pcb
-kicad-cli pcb export step pendubot_controller.kicad_pcb
-kicad-cli pcb render -o board.png pendubot_controller.kicad_pcb
-```
+**Done.** In KiCad 10.0.0 the design rules check (DRC) shows 0 errors and 0 unconnected items, and the board matches the schematic. The layout PDF, pictures, STEP file and fabrication files are in `pcb/exports/`. Heating, switching noise and USB signal quality were not simulated.
 
 **Done when:** ERC and DRC show no errors, or each remaining one is explained. Passing them does not prove the circuit works, so say it was rule-checked, not tested.
 

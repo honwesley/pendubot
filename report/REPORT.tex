@@ -41,7 +41,7 @@
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\arraystretch}{1.15}
-\graphicspath{{../results/}{../cad/images/}{figures/}}
+\graphicspath{{../results/}{../cad/images/}{../pcb/exports/}{figures/}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\repofile}[1]{\texttt{\detokenize{#1}}}
 \newtcolorbox{keybox}[1]{colback=soft,colframe=accent,boxrule=0.6pt,arc=2pt,fonttitle=\bfseries,title={#1},left=8pt,right=8pt,top=5pt,bottom=5pt}
@@ -64,7 +64,7 @@
 \end{center}
 \vfill
 \begin{keybox}{Scope}
-This project is simulation and modeling only. The masses, centers of mass and inertias are solid-bar estimates, and the \SI{3}{\Nm} torque limit and friction are assumptions. The results describe this assumed arm. Different values would change the numbers.
+This project is done entirely on a computer. Nothing was built. The masses, centers of mass and inertias are solid-bar estimates, and the \SI{3}{\Nm} torque limit and friction are assumptions. The results describe this assumed arm. Different values would change the numbers.
 \end{keybox}
 \end{titlepage}
 
@@ -100,6 +100,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\
 \item \textbf{NMPC's lead depends on a correct model.} With \SI{0.1}{\kg} or more of unknown mass on link 2, PID balances from as many starts as NMPC or more. Every controller balances from fewer starts as the unknown mass grows.
 \item \textbf{NMPC usually finishes on time, but not always.} Its median solve took \SI{1.3}{\ms} against a \SI{10}{\ms} deadline, but the slowest took \SI{46.6}{\ms}.
 \item \textbf{The CAD draft is heavier than the simulated arm.} It estimates \SI{0.58}{\kg} and \SI{0.34}{\kg} for the two links, against \SI{0.24}{\kg} each in the simulation.
+\item \textbf{A controller board has been designed, but not built or tested.} It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. \Cref{sec:pcb} lists what those checks do not show.
 \item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
 \end{itemize}
 
@@ -1154,9 +1155,201 @@ CAD, link 2 with attached parts & \SI{0.3449}{\kg} & \SI{0.1051}{\m} & \SI{0.003
 
 Using these masses in the simulation would mean rerunning every controller test. Details are in \repofile{cad/CAD_NOTES.md}.
 
+\section{Controller board}
+\label{sec:pcb}
+
+This board would run the controller on a real arm. It drives the shoulder motor and reads both joint encoders. \textbf{It was designed and rule-checked on a computer. It was never ordered, built or tested}, and no circuit simulation was run.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{board_3d.png}
+\caption{The controller board in KiCad. The motor connector is a stand-in shape.}
+\label{fig:pcb3d}
+\end{figure}
+
+
+\subsection{What it has to do}
+
+\begin{table}[H]
+\centering
+\caption{Requirements. The load comes from the simulated swing-up with the assumed masses.}
+\label{tab:pcbreq}
+\small
+\begin{tabular}{lll}
+\toprule
+Need & Value & Where it comes from\\
+\midrule
+Supply & 24 V & Design choice\\
+Motor torque & 3~\ensuremath{\mathrm{N{\cdot}m}} & The limit assumed in the simulation\\
+Motor current at 3~\ensuremath{\mathrm{N{\cdot}m}} & 9.4 A & Example motor, 0.320~\ensuremath{\mathrm{N{\cdot}m}}/A\\
+Peak power from the supply & 74 W, or 3.1 A & Simulated swing-up\\
+Encoders & Two, 8000 counts per turn each & Omron E6B2-CWZ1X\\
+Emergency stop & Works without firmware & Design choice\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The example motor is an Anaheim BLY343D-48V-1000. It is rated for 2.40~\ensuremath{\mathrm{N{\cdot}m}} continuously, so 3~\ensuremath{\mathrm{N{\cdot}m}} is only for short bursts.
+
+\subsection{How the power gets to the motor}
+
+Power passes through these stages in order:
+
+\begin{itemize}
+\item \textbf{Fuse:} 5 A, slow.
+\item \textbf{Ideal diode (LM74700-Q1):} blocks a reversed supply and stops current from flowing back into it.
+\item \textbf{Surge clamp (SMCJ33A):} limits voltage spikes.
+\item \textbf{Hot-swap switch (LM5069-2):} limits the inrush at power-up and disconnects on a fault.
+\item \textbf{Supply monitor (INA238):} measures current, voltage and power.
+\item \textbf{Motor driver (DRV8323RS) and six 60 V transistors:} switch the three motor phases at 20 kHz. A 5 milliohm shunt in each phase measures its current.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Power stage settings, calculated from the datasheet formulas.}
+\label{tab:pcbpower}
+\small
+\begin{tabular}{ll}
+\toprule
+Setting & Result\\
+\midrule
+Supply current limit & 5.5 A, or 4.85 to 6.15 A with tolerance\\
+Power limit in the hot-swap switch at start & 25 W\\
+Time to charge the main capacitors & 9.4~ms\\
+Fault timer & 22~ms, 15~ms at worst\\
+Turns on above, off below & 19.1 V, 17.1 V\\
+Overvoltage cut-off, and back on & 32.2 V, 30.1 V\\
+Brake resistor on, and off & 28.0 V, 26.5 V\\
+Phase current measured up to about & 14 A\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The brake resistor is there because the falling arm returns energy.} Falling from upright to hanging releases up to 2.67~J with the assumed masses. The ideal diode keeps that energy out of the supply, so it would charge the board's capacitors. With no losses they would reach about 89 V, well above the transistors' 60 V rating. Instead, a 10 ohm resistor outside the board switches on at 28.0 V and burns 78 W, so it would absorb all of the energy in about 35~ms. This works without firmware.
+
+\textbf{Two separate 5 V converters} feed the encoders and the logic. A shorted encoder cable therefore should not reset the main chip.
+
+\subsection{Main chip and pins}
+
+The main chip is an STM32F407VGT6 with an 8 MHz crystal. It can run at up to 168 MHz. Every pin is listed in \repofile{pcb/PIN_MAP.md}.
+
+\begin{table}[H]
+\centering
+\caption{Main pin groups.}
+\label{tab:pcbpins}
+\small
+\begin{tabular}{lll}
+\toprule
+Job & Pins & Chip function\\
+\midrule
+Motor PWM, high sides & PA8, PA9, PA10 & TIM1 channels 1 to 3\\
+Motor PWM, low sides & PB13, PB14, PB15 & TIM1 complementary outputs\\
+Emergency stop & PB12 & TIM1 break input\\
+Encoder 1, shoulder & PA6, PA7, index PC4 & TIM3\\
+Encoder 2, elbow & PB6, PB7, index PB5 & TIM4\\
+Phase currents & PA0, PC0, PC1 & ADC1\\
+Supply voltage & PA1 & ADC1\\
+Temperatures & PC5, PA4, PA5, PB0 & ADC1\\
+Driver settings & PB10, PC2, PC3, PB11 & SPI2 and a select line\\
+Driver enable and fault & PC8, PC9 & GPIO\\
+Motor Hall sensors & PD13, PD14, PD15 & GPIO\\
+Supply monitor & PB8, PB9, alert PD1 & I2C1\\
+USB & PA11, PA12 & USB full speed\\
+Serial & PA2, PA3 & USART2\\
+Debug & PA13, PA14, PB3 & SWD\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The emergency stop acts in two ways.} Opening the switch, or breaking its wire, turns the driver off through a logic gate. It also reaches the timer's break input, which stops the PWM.
+
+\subsection{Connectors to the arm}
+
+Three D-sub connectors link the board to the arm. They are sized by the current they carry.
+
+\begin{table}[H]
+\centering
+\caption{The three D-sub connectors.}
+\label{tab:pcbdsub}
+\small
+\begin{tabular}{lll}
+\toprule
+Connector & Type & Carries\\
+\midrule
+J2 & 5W5, five 40 A contacts & Three motor phases and the brake resistor\\
+J3 & 26-pin, high density & Both encoders: signals, 5 V and ground\\
+J4 & 9-pin & Motor Hall sensors and the emergency stop switch\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One contact of J2 always carries the 24 V supply while the board is on. J4 looks like a serial port but is not one. The board also has a 24 V screw terminal, USB-C, a debug header and a serial header.
+
+\subsection{Layout}
+
+The board is 100 \ensuremath{\times} 100~mm with four copper layers and 196 parts. Four 3~mm mounting holes sit on a 90~mm square.
+
+\begin{itemize}
+\item \textbf{Top:} all parts, plus signals.
+\item \textbf{Inner layer 1:} ground.
+\item \textbf{Inner layer 2:} 3.3 V and motor supply.
+\item \textbf{Bottom:} signals.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{board_top.png}
+\caption{Top}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{board_bottom.png}
+\caption{Bottom}
+\end{subfigure}
+\caption{Both sides of the board. Power comes in at the top edge, next to the motor connector. The encoder and Hall connectors are at the bottom edge.}
+\label{fig:pcbsides}
+\end{figure}
+
+
+
+\subsection{What the checks show}
+
+\begin{table}[H]
+\centering
+\caption{KiCad rule checks.}
+\label{tab:pcbchecks}
+\small
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+Check & Errors & Other results\\
+\midrule
+Electrical rules, on the schematic & 0 & 9 harmless warnings in KiCad 10.0.0, none in 10.0.9\\
+Design rules, on the layout & 0 & 0 unconnected items, 0 differences from the schematic, 1 harmless warning in KiCad 10.0.0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The warnings only say that some parts differ from that KiCad version's own library copy. One design rule was relaxed: ground pads may connect to the copper around them with one spoke instead of two, because two pins of J3 only have room for one.
+
+\textbf{Passing means} that every connection in the schematic is routed, that nothing is shorted or too close, and that the pin types fit together. \textbf{It does not mean} that the circuit works. Heating, switching noise, USB signal quality and the real behavior of the power stage were not checked.
+
+\subsection{Open items}
+
+\begin{itemize}
+\item \textbf{Driver chip pad size.} KiCad's footprint for the DRV8323RS has a 5.15~mm thermal pad. TI also draws this package with a 5.6~mm pad, and the size for this part is not confirmed. The drawing at the end of TI's datasheet would settle it.
+\item \textbf{Motor datasheet mismatch.} The example motor's back-EMF works out to 0.210 V·s/rad, but its torque constant is 0.320~\ensuremath{\mathrm{N{\cdot}m}}/A. The two do not match, and the reason is unknown. The 9.4 A figure depends on the torque constant.
+\item \textbf{Hot-swap transistor limits.} Its safe operating area graph was not checked.
+\item \textbf{Motor connector footprint.} It was made from the text of the maker's drawing. Its contact positions agree with another published footprint to about 0.2~mm.
+\item \textbf{Other D-sub footprints.} The distance from the pins to the board edge differs between makers.
+\item \textbf{Values usually tuned on a real board.} The snubbers, which damp ringing on the motor phases, only have starting values.
+\item \textbf{Datasheets not opened:} the surge clamp, the two small Schottky diode types, the USB protection chip, the thermistors, the ferrite bead and the buttons. They use KiCad's standard footprints.
+\end{itemize}
+
+The schematic is in \cref{sec:sch}, and the files are listed in \cref{sec:files}.
+
 \section{What is still open}
 
-\textbf{Sections 8 to 13 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} This report has no results for them yet. All of it stays on the computer.
+\textbf{Sections 8, 9 and 11 to 13 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} This report has no results for them yet. All of it stays on the computer.
 
 \begin{table}[H]
 \centering
@@ -1169,7 +1362,6 @@ Section & Work & Who\\
 2.3 & Optional: rerun with the CAD draft masses, to see how much they matter & Not assigned\\
 8 & Sensor noise with a state estimator, motor and encoder models, friction and delay & Joyce\\
 9 & The controller in C, tested against MATLAB and on a simulated microcontroller & Joyce\\
-10 & Electronics: parts, schematic, PCB layout and checks & Wesley\\
 11 & 3D model in Simscape Multibody and a stress check of the links & Joyce\\
 12 & Automatic tests on GitHub and a MATLAB app with sliders & Joyce\\
 13 & Launch video, always last & Not assigned\\
@@ -1240,6 +1432,28 @@ File & Contents\\
 \end{tabular}
 \end{table}
 
+\subsection{Controller board files}
+
+\begin{table}[H]
+\centering
+\caption{Controller board files.}
+\label{tab:pcbfiles}
+\small
+\begin{tabular}{ll}
+\toprule
+File & Contents\\
+\midrule
+\texttt{\detokenize{pcb/README.md}} & Status, checks and open items\\
+\texttt{\detokenize{pcb/POWER_DESIGN.md}} & Power stage calculations and sources\\
+\texttt{\detokenize{pcb/PIN_MAP.md}} & Every pin and connector contact\\
+\texttt{\detokenize{pcb/parts_list.csv}} & All 196 parts\\
+\texttt{\detokenize{pcb/pendubot_controller.kicad_pro}} & The KiCad 10 project\\
+\texttt{\detokenize{pcb/pendubot_controller_schematic.pdf}} & Schematic, six pages\\
+\texttt{\detokenize{pcb/exports/}} & Layout PDF, pictures, 3D model, board files\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Videos}
 
 \begin{table}[H]
@@ -1267,5 +1481,40 @@ File & Shows\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Controller board schematic}
+\label{sec:sch}
+
+These are the five circuit pages of \repofile{pcb/pendubot_controller_schematic.pdf}. They are vector drawings, so zoom in to read the small text.
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=8.1in,page=2]{../pcb/pendubot_controller_schematic.pdf}
+\caption{Power input, protection and brake resistor switch.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=8.1in,page=3]{../pcb/pendubot_controller_schematic.pdf}
+\caption{5 V and 3.3 V supplies.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=8.1in,page=4]{../pcb/pendubot_controller_schematic.pdf}
+\caption{Motor driver, transistors and current sensing.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=8.1in,page=5]{../pcb/pendubot_controller_schematic.pdf}
+\caption{Main chip.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[angle=90,height=8.1in,page=6]{../pcb/pendubot_controller_schematic.pdf}
+\caption{Encoders, Hall sensors, emergency stop and USB.}
+\end{figure}
 
 \end{document}
