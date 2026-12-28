@@ -45,7 +45,7 @@ Simulation and modeling only. Nothing gets built or bought.
 
 Sections 8 to 13 are all required and all done on a computer.
 
-**8. Realistic simulation** (Joyce)
+**8. Realistic simulation** (Wesley)
 - 8.1 Sensor noise and a state estimator
 - 8.2 Motor and encoder models
 - 8.3 Friction and time delay tests
