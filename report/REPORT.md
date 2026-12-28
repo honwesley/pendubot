@@ -981,17 +981,22 @@ The full schematic is in [this PDF](../pcb/pendubot_controller_schematic.pdf), a
 
 ## 12. What is still open
 
-**Sections 8, 9 and 11 to 14 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
+**Sections 8, 9 and 11 to 19 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. Code for 8.1 and 8.2 exists but is still being checked. All of it stays on the computer.
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
-| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay | Joyce |
+| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay, all of these at once, wrong parameters, and a map of recoverable starting angles | Wesley |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
 | 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
 | 12 | Automatic tests on GitHub and a MATLAB app with sliders | Joyce |
 | 13 | The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed | Joyce |
-| 14 | Launch video, always last | Not assigned |
+| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four. Needs section 13 | Joyce |
+| 15 | Web demo on the portfolio site, matched to the final controllers | Wesley |
+| 16 | One-page poster and slides | Wesley |
+| 17 | This report: add the new results, update the summary and limits, final read-through | Wesley |
+| 18 | Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub | Wesley |
+| 19 | Launch video, always last | Wesley |
 
 ## A. Files and how to run them
 
@@ -1088,3 +1093,4 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 27, 2026 | The finished controller board in the CAD model, with motor wires, a clear box and new pictures |
 | December 27, 2026 | MuJoCo simulation added to the remaining work, and the launch video moved to section 14 |
 | December 27, 2026 | Taller stand and larger base in the CAD model, with a battery, emergency stop and accessory plate |
+| December 27, 2026 | Remaining work matched to the new outline, sections 8 to 19 |

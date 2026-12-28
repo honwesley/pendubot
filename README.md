@@ -29,6 +29,9 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Added-mass test | Done |
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
 | Sensors, motor, C code, 3D model, MuJoCo and more | Next, see sections 8 to 13 of `OUTLINE.md` |
+| Reinforcement learning controller, web demo, poster and slides | Planned, see sections 14 to 16 of `OUTLINE.md` |
+| [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
+| Final check and version 1.0 | Planned |
 | Launch video | Last step |
 
 ## Assumptions

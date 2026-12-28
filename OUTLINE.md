@@ -1,12 +1,14 @@
 # Pendubot outline
 
-**Joyce, how to use this:** give `HANDOFF.md` and the repo to your LLM, then say "start at 1.1". Work down this list. ✅ means Wesley already finished it. You run the MATLAB code and paste the results back.
+**Joyce, how to use this:** give `HANDOFF.md` and the repo to your LLM, then say which part to start, such as "start at 13.1". ✅ means it's done. You run the MATLAB code and paste the results back.
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 7 and 10. **Left:** sections 8, 9 and 11 to 14.
+**Done:** sections 2 to 7 and 10. **Left:** sections 8, 9 and 11 to 19.
 
-**Start here:** do section 1 on your computer, then go to 8.1. Skip section 10, because Wesley is doing it.
+**Who does what now**
+- **Joyce:** section 13 first, then 9, 11, 12 and 14. If you haven't done section 1 on your computer yet, do that first.
+- **Wesley:** section 8, then 15 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -49,6 +51,9 @@ Sections 8 to 13 are all required and all done on a computer.
 - 8.1 Sensor noise and a state estimator
 - 8.2 Motor and encoder models
 - 8.3 Friction and time delay tests
+- 8.4 Everything at once
+- 8.5 Wrong parameters: vary masses, lengths and friction
+- 8.6 Recovery map: which starting angles each controller can save
 
 **9. Embedded code** (Joyce)
 - 9.1 Controller in C, tested against MATLAB
@@ -74,8 +79,31 @@ Sections 8 to 13 are all required and all done on a computer.
 - 13.3 Run the controllers in it
 - 13.4 Record a video
 
-**14. Launch video** (always last)
-- 14.1 Script and shot list
-- 14.2 Make the video
+**14. Reinforcement learning controller** (Joyce, needs 13)
+- 14.1 Training setup in the MuJoCo model
+- 14.2 Train it to balance, then to swing up
+- 14.3 Compare it with the other four
+
+**15. Web demo** (Wesley, on the portfolio site)
+- 15.1 Match it to the final controllers
+- 15.2 Test it and publish
+
+**16. Poster and slides** (Wesley, started with placeholders)
+- 16.1 One-page poster (`poster/`)
+- 16.2 Slides (`slides/`)
+
+**17. Report** (Wesley, `report/` already covers sections 2 to 7 and 10)
+- 17.1 Add the results from sections 8, 9 and 11 to 14
+- 17.2 Update the summary, limits and open items
+- 17.3 Final read-through and PDF
+
+**18. Final check and release** (Wesley)
+- 18.1 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
+- 18.2 Run everything from a fresh download
+- 18.3 Tag version 1.0 on GitHub
+
+**19. Launch video** (Wesley, always last)
+- 19.1 Script and shot list
+- 19.2 Make the video
 
 **Get from Wesley:** repo access.

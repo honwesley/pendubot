@@ -1,6 +1,6 @@
 # Pendubot handoff for an LLM
 
-You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 3.2".
+You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 13.1".
 
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
@@ -120,13 +120,18 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 6.3 Added-mass sweep | Done in Wesley's MATLAB |
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
-| 8 Realistic simulation | **Joyce's next work.** Not finished |
-| 9 Embedded code | Joyce's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
+| 8 Realistic simulation | Wesley's part. Code for 8.1 and 8.2 is in `matlab/` and is being checked. Not finished |
+| 9 Embedded code | Joyce's work, after section 13. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
 | 12 Tools | Joyce's work. Not started |
-| 13 MuJoCo simulation | Joyce's work. Not started |
-| 14 Launch video | Planned only. Always the last step |
+| 13 MuJoCo simulation | **Joyce's work now.** Start at 13.1 |
+| 14 Reinforcement learning controller | Joyce's work. Not started. Needs 13 first |
+| 15 Web demo | Wesley's part. Not started. An older version is already on Wesley's site |
+| 16 Poster and slides | Wesley's part. Started, with placeholders |
+| 17 Report | Wesley's part. In `report/`, covers sections 2 to 7 and 10. The remaining results still have to be added |
+| 18 Final check and release | Wesley's part. Not started |
+| 19 Launch video | Wesley's part. Planned only. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -593,9 +598,9 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does sections 8, 9, 11, 12 and 13. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
+**Who does what.** Joyce (the user) does section 13 first, then 9, 11, 12 and 14. Wesley does section 8, and has finished section 10, the PCB and schematics. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Do section 8 first, then 9. Sections 11, 12 and 13 can be done in any order, but 13.3 works best after 9.1.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. None of Joyce's sections has to wait for section 8. Section 14 needs 13 first. Wesley also does 15 to 19. The launch video, 19, is always last.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
@@ -648,6 +653,10 @@ Two things the chip's code must do:
 
 ## 8. Realistic simulation
 
+**8.3 is not in the code yet.** `run_case_real.m` accepts `opt.delaySteps` and `opt.coulombFriction`, but nothing uses them. Setting them changes nothing, so a test would pass without testing anything. Add both effects first, then check that a large delay or friction really changes a run.
+
+**Wesley's part, in progress.** Joyce already wrote code for 8.1 and 8.2, which is in `matlab/`: `run_case_real.m`, the two `ekf_*.m` files, the two `motor_*.m` files and their `check_*.m` scripts. It is being checked. Continue from those files instead of starting over. The steps below are the original plan.
+
 Start with one new function, `matlab/run_case_real.m`. Copy `run_case.m` and add an `opt` input with noise, encoder steps, delay, friction and estimator settings. With everything in `opt` off, it must match `run_case.m` exactly. Make that the first test.
 
 ### 8.1 Sensor noise and a state estimator
@@ -694,6 +703,40 @@ A simple motor model treats the motor as one winding: `L*di/dt = V - R*i - ke*q1
 - Elbow friction matters most, because no motor acts there. The example encoder alone can add up to 0.98 mN·m.
 
 **Done when:** one plot per effect shows the share of starts that worked for all four controllers, using the start formula from 6.1.
+
+### 8.4 Everything at once
+Needs 8.1 to 8.3. Rerun the comparison from 6.1 with all the effects on together, to see which controller holds up best in more realistic conditions.
+1. Choose one set of values and write it down before running: angle noise, 8000 encoder counts, the motor model with 24 V, friction and delay. Take each from 8.1 to 8.3 or a datasheet, and label it.
+2. Write `matlab/compare_controllers_real.m`. Use the same starts, run lengths and 2 deg rule as `compare_controllers.m`, with `run_case_real` and the Kalman filter.
+3. Use a fixed random seed for each start, so every controller gets the same noise.
+4. If many runs fail, turn the effects off one at a time to find which one matters most.
+
+Judge a run by the true angles in `r.x`, not the estimated ones. With noise, a run can balance and still leave the 2 deg band for a moment. If that happens, report it. Do not widen the band for one controller.
+
+**Done when:** a table shows ideal and realistic results side by side for all four controllers, saved in `results/`.
+
+### 8.5 Wrong parameters
+Every mass, length and friction value here is assumed. This test shows how much the results depend on them.
+1. Write `matlab/vary_params.m`. It returns a true plant `pt` with `l1`, `l2`, `m1`, `m2`, `r1`, `r2`, `I1`, `I2` and `b1` each changed by a random amount.
+2. **Recalculate the combined values** `a`, `d`, `h`, `p`, `s` and `Etop` with the formulas in `params.m`. The dynamics use those, so changing only `m1` does nothing.
+3. The controller keeps the original `p`. Pass the changed one as `pt`, as `check_added_mass.m` does.
+4. Try ranges of ±5, ±10, ±20 and ±30%, with 100 random sets per range. Use the same sets for every controller and a fixed seed.
+5. For each set, run the 5 deg balance test and the swing-up.
+6. Skip sets that are not physical, such as a center of mass beyond the end of the link.
+
+NMPC is the slow one. Start with 20 sets to see how long a full run takes.
+
+**Done when:** a plot shows the share of sets that worked against the range, for each controller, and the text says which parameter hurts most.
+
+### 8.6 Recovery map
+A color plot of which starting angles each controller can save. `results/comparison_region.png` already shows this for 100 scattered starts. This is the full picture.
+1. Write `matlab/recovery_map.m`. Start at rest on a grid of `q1` and `q2`, for example ±40 deg on `q1` and ±60 deg on `q2`, balance only, 5 s, no push.
+2. Begin with 21 x 21 points. That is 441 runs per controller, about four times the many-starts test in 6.1, so save after each controller.
+3. Color each point by the time it took to settle, and leave failures gray. Use the same axes and colors for all four.
+4. Use `run_case.m` with the 90 deg cutoff, and say so on the figure.
+5. Expect some rough edges for NMPC. It recovers 30 and 32 deg leans but not 29 or 31.
+
+**Done when:** `results/recovery_map.png` shows all four maps, with the share of points saved by each.
 
 ---
 
@@ -920,7 +963,7 @@ for k in range(10000):                               # 10 s
     data.ctrl[0] = lib.pendubot_step(x, mem)
     mujoco.mj_step(model, data)
 ```
-   The C code is a draft until 9.1 is finished, so do 9.1 first or say that the draft was used. Add the library file to `.gitignore`, because it only works on the computer that built it.
+   The C code is a draft until 9.1 is finished. It's fine to use it now, but say that the draft was used, and run this step again after 9.1. Add the library file to `.gitignore`, because it only works on the computer that built it.
 
 3. **Push test:** set `data.qfrc_applied[1] = 0.05` for 0.1 s, then back to 0. That is the same joint 2 torque as in `run_case.m`.
 4. Compare the settling times with the README, using the same rule: both angles within 2 deg until the end.
@@ -946,17 +989,161 @@ These times match because MuJoCo was given the same masses, friction and step as
 
 ---
 
-## 14. Launch video
+## 14. Reinforcement learning controller
 
-A short product-launch style video of the project. **This is always the last step**, after sections 7 to 13. Do not start it early, because it uses the final numbers and footage.
+**Joyce's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2 first. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
 
-### 14.1 Script and shot list
+Put it in `rl/`. A common choice is `pip install gymnasium stable-baselines3`. Check their current docs for supported Python versions.
+
+### 14.1 Training setup
+1. Write a Gymnasium environment around `mujoco/pendubot.xml`.
+2. **What it sees:** `sin` and `cos` of both angles and both speeds, scaled to about ±1. Using `sin` and `cos` avoids the jump at ±180 deg.
+3. **What it does:** one number from -1 to 1, multiplied by 3 N·m, so the limit is the same as for the others.
+4. **Control step:** start with 10 ms, the same as an NMPC solve, and run 10 MuJoCo steps of 1 ms per action. State this in the results, because the other three update every 1 ms.
+5. **Reward:** high when both links are upright and slow, with a small penalty on torque. Write the formula down.
+6. Run the environment checker, `gymnasium.utils.env_checker.check_env`, before training.
+
+### 14.2 Train it
+1. **Balance first:** start within 10 deg of upright, then widen the range. Use the existing swing-up to get there.
+2. **Then swing-up and balance with one network,** starting from hanging. If this doesn't work after a fair try, keep the balance version and say so.
+3. SAC is a reasonable first method, because the torque is continuous. Train at least 3 random seeds, because results differ between them.
+4. Save the settings, seeds, training curve and final network. Keep the network file small enough for GitHub.
+
+### 14.3 Compare it with the other four
+1. Run the standard tests and the 150 starts from 6.1. `results/comparison_starts.csv` has the summary for the other four.
+2. **Do not train on the test starts.** Training on random starts from the same range is fine.
+3. Check it on the MATLAB plant too, for example by exporting the network's weights and writing the few matrix lines in MATLAB. That shows it didn't only learn MuJoCo.
+4. Report every seed, not only the best one, and say how long training took.
+
+**Done when:** the comparison table has a fifth column, with the training setup described next to it.
+
+---
+
+## 15. Web demo
+
+Wesley's portfolio site already has a live Pendubot demo in `_build/pendubot.js`, in the `honwesley-portfolio` repo. It already lets people switch between the four controllers and pull on link 1 with the mouse. It uses the same masses, friction and torque limit as this project, but its controllers are an older version. This is Wesley's personal site, so make changes there only when Wesley asks.
+
+### 15.1 Match it to the final controllers
+Differences found when this was written. Check them again first:
+
+| Part | Demo now | This project |
+|---|---|---|
+| Switch to balance | When the LQR cost falls below 40 | Looks ahead to check that the catch will work, see 3.3 |
+| Fuzzy | Works out the same as LQR near upright | Its own rules, see 5.2 |
+| NMPC | 0.2 s horizon, solved every 20 ms | 0.4 s horizon, solved every 10 ms |
+| Pushing | Link 1 only | The push test is on joint 2 |
+
+1. Port `can_balance.m`, `fuzzy_torque.m` and `nmpc_solve.m`, and take the gains from `controller_params.m`.
+2. NMPC may be too slow in a browser. Measure it, and keep the lighter version if needed, with a note saying so.
+3. Add a button for the joint 2 push.
+4. Optional: show the noise, friction and delay from section 8 as switches, and add the learned controller if 14 worked.
+5. Compare each controller with the README settling times. They should match within 0.05 s.
+
+### 15.2 Test it and publish
+1. Try it on a phone and a laptop, in light and dark mode. The animation should stay smooth.
+2. Say on the page that it is a simulation with assumed masses and friction, and link this repo.
+3. Wesley publishes it.
+
+**Done when:** the live demo matches the README and Wesley approves it.
+
+---
+
+## 16. Poster and slides
+
+**Wesley's part, started.** Drafts with placeholders are being made in `poster/` and `slides/`. If those folders exist in the repo, continue from the files there.
+
+For both:
+- Use only final numbers from the README and the report files. Every placeholder must be replaced or removed before they are shown to anyone.
+- Use one figure per point, mostly from `results/`, with little text.
+- Keep the wording: simulation only, with assumed masses, friction and torque limit. The board is "designed and rule-checked, not built or tested".
+- Save the source file and a PDF.
+
+### 16.1 One-page poster
+Show the problem, the model, the four controllers, the comparison and the main conclusion on one page. Put it in `poster/`. Print a small test page to check that the text is readable.
+
+### 16.2 Slides
+A simple order: the problem, the model, the controllers, the comparison, what happens in realistic conditions, the board, and what comes next. Put them in `slides/`. Test the videos on the computer that will be used to present.
+
+**Done when:** no placeholders are left, every number matches the README, and Wesley approves both.
+
+---
+
+## 17. Report
+
+The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 7 and 10, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
+
+### 17.1 Add the remaining results
+Add each part when it is finished and checked, not before:
+
+| From | What to add |
+|---|---|
+| 8 | How much sensor noise, encoder rounding, motor lag, friction and delay each controller can take, the test with everything on, the wrong-parameter test and the recovery map |
+| 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
+| 11 | How the Simscape model compares with the equations, and the stress check |
+| 12 | What the automatic tests cover, and a picture of the app |
+| 13 | How MuJoCo compares with MATLAB, and the four controllers in it |
+| 14 | How the learned controller was trained, and how it compares with the other four |
+
+- Use only numbers from finished runs. Do not copy the ones marked **reference** or draft in this file.
+- Say where each number came from: MATLAB, Python, the C code or the emulated chip.
+
+### 17.2 Update the summary, limits and open items
+1. Rewrite the summary so it includes the new results.
+2. Update "Limits of this comparison" and "What is still open".
+3. Add the new scripts, figures and videos to the file guide, and a line to the update log.
+4. Keep the wording: simulation only, with assumed masses, friction and torque limit. The board is "designed and rule-checked, not built or tested".
+
+### 17.3 Final read-through and PDF
+1. Check every number against the README and the result files.
+2. Rebuild the PDF, then look at every page for cut-off tables, missing figures and broken references.
+3. Have Wesley and Joyce both read it.
+
+**Done when:** the PDF matches the README, nothing finished is missing, and Wesley and Joyce approve it.
+
+---
+
+## 18. Final check and release
+
+It comes after everything except the launch video.
+
+### 18.1 Same test in every version
+1. Run the hanging swing-up with LQR for 10 s in MATLAB, Simulink, Simscape, MuJoCo and the C code. Use the same start, masses and 1 ms step.
+2. Add the other controllers wherever that version has them.
+3. Make one table of settling times, and one plot of `q1` with all versions on top of each other.
+4. Settling times should agree within 0.05 s. Explain any larger difference instead of hiding it. Small differences grow during swing-up, so compare settling times and early motion, not every point.
+
+### 18.2 Run everything from a fresh download
+1. Clone the repo into a new folder, on a computer that hasn't been used for it if possible.
+2. Follow the README exactly as written. Run `quick_check`, then every main script, and note anything that is missing or unclear.
+3. Check that every link in the README works on GitHub, and that no temporary files such as `slprj/`, `*.slxc` or `*.log` are in the repo.
+4. Ask Wesley whether to add a license file. Without one, others can read the code but have no clear permission to reuse it.
+
+### 18.3 Tag version 1.0
+Only after 18.1 and 18.2 pass and everything is pushed to `main`. The user runs:
+
+```bash
+git checkout main
+git pull
+git tag -a v1.0 -m "Pendubot simulation 1.0"
+git push origin v1.0
+```
+Then make a release from the tag on GitHub, with a short summary, the report PDF and `results/final_compare.mp4`.
+
+**Done when:** v1.0 is on GitHub and a fresh download of it passes `quick_check`.
+
+---
+
+## 19. Launch video
+
+A short product-launch style video of the project. **This is always the last step.** Do not start it early, because it uses the final numbers and footage.
+
+### 19.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
 2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 32 deg lean where LQR falls, results, then the repo link.
-3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 13.
+3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 16.
 4. Get the user's approval of the script before making anything.
 
-### 14.2 Make the video
+### 19.2 Make the video
 - Use only numbers from the README. Say clearly that this is a simulation, and do not suggest that hardware exists or is for sale.
 - Only use music the user has the rights to use.
 - Watch the whole video before handing it over.
