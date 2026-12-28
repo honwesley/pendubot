@@ -4,7 +4,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
-- **Goal:** swing up from hanging, balance upright, and compare PID, LQR, NMPC and fuzzy control on the same plant. It ends with a recorded simulation video for a portfolio.
+- **Goal:** swing up from hanging, balance upright, and compare PID, LQR, NMPC, fuzzy control and a learned controller on the same plant. It ends with a recorded simulation video for a portfolio.
 - **Scope:** simulation and modeling only. Nothing will be built, bought or measured, so do not suggest hardware steps.
 - **Modeled arm:** two 6061-T6 links, each 11 x 2 x 1/4 in, direct drive. A draft CAD model is in `cad/`.
 - **Repo:** https://github.com/honwesley/pendubot
@@ -68,6 +68,10 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `mujoco/check_plant.py`, `mujoco/check_lqr.py` | Sections 13.2 and 13.3: the arm against MATLAB, and LQR balance in Python |
 | `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the draft C code |
 | `mujoco/record_video.py` | Section 13.4: records `results/mujoco_swingup.mp4` |
+| `rl/README.md` | Section 14: training setup, reward and commands |
+| `rl/plant.py`, `rl/pendubot_env.py`, `rl/train.py` | Section 14: the arm for training, the learning environment and the training script |
+| `rl/networks/`, `rl/runs/` | Section 14: the trained networks as CSV files, and the settings and training curves |
+| `rl/compare_rl.m`, `rl/run_case_rl.m`, `rl/rl_torque.m`, `rl/load_network.m` | Section 14.3: the networks on the 6.1 tests, in MATLAB |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
 | `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
@@ -149,12 +153,13 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
 | 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeat 13.3 and 13.4 after 9.1 |
-| 14 Reinforcement learning controller | Wesley's part. Not started. 13.1 and 13.2, which it needs, are done |
+| 14 Reinforcement learning controller | Wesley's part. 14.1 to 14.3 done, compared in Wesley's MATLAB. **Next: 14.4** |
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
-| 16 Poster and slides | Wesley's part. Drafts have the results so far. 9, 11, 13 and 14 are placeholders |
-| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8, 10, 12 and 13. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. Not started |
-| 19 Launch video | Wesley's part. Planned only. Always the last step |
+| 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
+| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
+| 18 Final check and release | Wesley's part. Not started. No gains changed yet |
+| 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
+| 20 Publish | Wesley's part. Not started. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -218,6 +223,11 @@ To check the rest too, these are the other scripts and how many PASS lines each 
 | `simulink/test_lqr_simulink.m` | 2 |
 | `simulink/test_controllers_simulink.m` | 9 |
 | `simulink/test_nmpc_simulink.m` | 3 |
+| `matlab/check_delay.m` | 2, then tables |
+| `matlab/check_friction.m` | 2, then tables |
+| `matlab/check_wrong_params.m` | 2, then tables |
+| `simulink/test_simscape.m` | 7, needs Simscape Multibody. Run `build_simscape_model` first |
+| `rl/compare_rl.m` | None, it prints tables |
 
 ---
 
@@ -621,9 +631,9 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does sections 14 and 16 to 19, and has finished 8, 10, 11, 12, 13.4 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does 14.4 and sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14.1 to 14.3 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. The launch video, 19, is always last.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
@@ -969,6 +979,16 @@ Files in `results/`: `simscape_check.csv`, `simscape_fall.png`, `simscape_swingu
 ### 11.2 Stress check of the links
 **Done for link 1.** `link_loads` ran in Wesley's MATLAB. It gets the joint forces from the simulated motion and does the hand calculation. `cad/link_fea.py` is the finite element run, done in Python in the cloud. It reads `results/link_loads.csv`.
 
+```matlab
+cd matlab
+link_loads                      % loads, hand calculation, figure and 2 CSV files
+```
+```bash
+# from the repo folder
+pip install cadquery gmsh scikit-fem meshio scipy matplotlib
+python cad/link_fea.py          # finite elements, link_fea.csv and link_fea.png
+```
+
 **Loads.** The worst case is a fall from 5 deg with the motor off, not the swing-up. The elbow force is 67.5 N in the fall and at most 17.4 N in a swing-up.
 
 | Largest load on link 1 | Solid-bar masses | CAD masses |
@@ -1032,7 +1052,18 @@ The same arm in MuJoCo, a free physics engine, with the project's controllers ru
 
 **Joyce wrote 13.1 to 13.3, and they are done.** All the checks passed on a fresh copy in the cloud with MuJoCo 4.2.0. The numbers below come from that cloud run, not from Wesley's or Joyce's computer. The video, 13.4, is done too.
 
-`mujoco/README.md` has the setup, build and run steps. They were tried on Linux, not yet on a Mac. MATLAB is only needed to export new comparison data.
+`mujoco/README.md` has the setup, build and run steps. They were tried on Linux, not yet on a Mac. MATLAB is only needed to export new comparison data. In short, from the repo folder:
+
+```bash
+pip install mujoco numpy pillow imageio imageio-ffmpeg
+gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
+python mujoco/check_plant.py          # 13.2
+python mujoco/check_lqr.py            # 13.3
+python mujoco/run_controllers.py      # 13.3, swing-up
+python mujoco/check_disturbance.py    # 13.3, push
+python mujoco/record_video.py         # 13.4
+```
+Build the C library again after every change in `firmware/src/`.
 
 **Three small fixes after the review, all added:**
 1. `run_controllers.py` and `check_disturbance.py` exit with an error if any controller fails. Tested in the cloud with a good model and a deliberately broken one.
@@ -1098,31 +1129,94 @@ PID takes 2.10 s instead of the 2.04 s in 13.3, because here the push comes at t
 
 ## 14. Reinforcement learning controller
 
-**Wesley's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2, which are done. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
-
-Put it in `rl/`. A common choice is `pip install gymnasium stable-baselines3`. Check their current docs for supported Python versions.
+**Wesley's part. 14.1 to 14.3 are done, in ideal conditions. Next: 14.4.** A fifth controller that learned by trial and error in the MuJoCo model. One small network swings the arm up and balances it. It uses no equations, no LQR and no switching rule. `rl/README.md` has the full settings, the reward and the commands.
 
 ### 14.1 Training setup
-1. Write a Gymnasium environment around `mujoco/pendubot.xml`.
-2. **What it sees:** `sin` and `cos` of both angles and both speeds, scaled to about ±1. Using `sin` and `cos` avoids the jump at ±180 deg.
-3. **What it does:** one number from -1 to 1, multiplied by 3 N·m, so the limit is the same as for the others.
-4. **Control step:** start with 10 ms, the same as an NMPC solve, and run 10 MuJoCo steps of 1 ms per action. State this in the results, because the other three update every 1 ms.
-5. **Reward:** high when both links are upright and slow, with a small penalty on torque. Write the formula down.
-6. Run the environment checker, `gymnasium.utils.env_checker.check_env`, before training.
+**Done.** `rl/pendubot_env.py` is a Gymnasium environment around `mujoco/pendubot.xml`.
+
+- **What it sees:** `sin` and `cos` of both angles, `q1dot/10` and `q2dot/20`.
+- **What it does:** one number from -1 to 1, times 3 N·m.
+- **Control step:** a new torque every 10 ms. LQR, PID and fuzzy update every 1 ms, and NMPC solves every 10 ms.
+- **Length of one training run:** 5 s. It ends early above 40 rad/s on `q1dot` or 80 rad/s on `q2dot`.
+- **Reward for each step:** high when both links are upright and slow, with a small penalty on torque:
+
+```
+d      = |[q1, q2, 0.1*q1dot, 0.1*q2dot]|          distance from resting upright
+height = (cos(q1) + cos(q1 + q2))/2                -1 hanging, 1 upright
+reward = 0.3*(1 + height)/2 + 0.3*exp(-(d/0.5)^2) + 0.4*exp(-d/0.05) - 0.01*action^2
+```
 
 ### 14.2 Train it
-1. **Balance first:** start within 10 deg of upright, then widen the range. Use the existing swing-up to get there.
-2. **Then swing-up and balance with one network,** starting from hanging. If this doesn't work after a fair try, keep the balance version and say so.
-3. SAC is a reasonable first method, because the torque is continuous. Train at least 3 random seeds, because results differ between them.
-4. Save the settings, seeds, training curve and final network. Keep the network file small enough for GitHub.
+**Done.** The method is SAC from `stable-baselines3`. Each network has two hidden layers of 64.
+
+- **Networks:** three for swing-up and balance, seeds 1, 2 and 3, with 400,000 steps each. That took about 36 minutes per network on a cloud computer.
+- **Balance only:** also trained, with 250,000 steps, as a first step. The comparison below does not use them.
+- **Main settings:** learning rate from 7e-4 down to 5e-5, discount 0.99, batch size 256, 4 arms at once. `rl/runs/<task>_seed<n>/settings.json` has all of them, and `log.csv` next to it has the training curve.
+
+| Training starts | Share | Range |
+|---|---|---|
+| Near hanging | 50% | 0.4 rad and 1.2 rad/s |
+| Near upright | 30% | 30 deg and 1 rad/s |
+| Anywhere | 20% | Any angle, up to 5 rad/s on link 1 and 8 rad/s on link 2 |
+
+Every 10,000 steps the network ran from 60 fixed validation starts, and the best one was kept: most starts balanced first, then the lowest time and steady error. The 150 test starts were never used for training or picking.
+
+To train again, from the repo folder:
+
+```bash
+pip install mujoco gymnasium stable-baselines3 matplotlib
+python rl/train.py swingup 1      # task (swingup or balance), then seed. Replaces that seed's files
+python rl/export_networks.py      # writes rl/networks/*.csv for MATLAB
+python rl/plot_training.py        # training curves
+python rl/compare_rl.py           # tests the networks in MuJoCo and on the MATLAB equations
+```
+Training again can give slightly different networks.
 
 ### 14.3 Compare it with the other four
-1. Run the standard tests and the 150 starts from 6.1. `results/comparison_starts.csv` has the summary for the other four.
-2. **Do not train on the test starts.** Training on random starts from the same range is fine.
-3. Check it on the MATLAB plant too, for example by exporting the network's weights and writing the few matrix lines in MATLAB. That shows it didn't only learn MuJoCo.
-4. Report every seed, not only the best one, and say how long training took.
+**Done in Wesley's MATLAB.** `compare_rl`, run from `rl/`, uses the same tests, starts, 90 deg cutoff and success rule as 6.1. It needs no toolbox, but the figure needs `results/comparison.mat` from `compare_controllers`.
 
-**Done when:** the comparison table has a fifth column, with the training setup described next to it.
+```matlab
+cd rl
+compare_rl      % a few minutes
+```
+In MATLAB, `load_network('swingup_seed1')` reads a network and `rl_torque(x, net)` gives the torque. `run_case_rl.m` is `run_case.m` with the network inside, and holds each torque for 10 ms.
+
+| | LQR | PID | Fuzzy | NMPC | RL, seeds 1 / 2 / 3 |
+|---|---|---|---|---|---|
+| Starts near upright, of 100 | 72 | 75 | 72 | 80 | 100 / 100 / 100 |
+| Median time | 1.06 s | 3.30 s | 1.08 s | 1.05 s | 0.82 / 0.83 / 0.82 s |
+| Swing-ups, of 50 | 50 | 50 | 50 | 49 | 50 / 50 / 50 |
+| Median time | 2.32 s | 5.06 s | 2.70 s | 2.53 s | 0.93 / 0.94 / 0.99 s |
+| 5 deg start | 0.87 s | 2.53 s | 0.91 s | 0.87 s | 0.51 / 0.57 / 0.40 s |
+| Push, after it ends | 0.75 s | 2.04 s | 0.77 s | 0.75 s | 0.40 / 0.41 / 0.28 s |
+| One hanging swing-up | 2.28 s | 5.39 s | 1.32 s | 2.01 s | 0.98 / 1.05 / 1.00 s |
+
+The slowest of the 150 swing-ups took 1.11 s. The Python run in MuJoCo and on the MATLAB equations gave the same numbers, so the network did not only learn MuJoCo.
+
+**State these limits next to the table:**
+- Ideal conditions only. The realistic tests are 14.4.
+- It trained on random starts from the same or slightly wider ranges than this test, though never on the test starts. The other four were not tuned for these starts.
+- In the starts near upright, the other four may only use their balance controller. The network has one rule for everything, so it can also make swing-up moves, within the same 90 deg cutoff.
+- Its steady error is 0.019 to 0.050 deg. LQR reaches about 4e-6 deg.
+- Masses, friction and the 3 N·m limit are assumed.
+
+Files in `results/`: `rl_standard.csv`, `rl_starts.csv` and `rl_comparison.png`.
+
+### 14.4 Run it through the section 8 tests
+**Started, no results yet.** Test all three trained networks, without training again, with the same settings and starts as the other four:
+1. Sensor noise, encoders and the motor model, as in 8.1 and 8.2.
+2. Torque delay and dry friction, as in 8.3.
+3. Everything at once, as in 8.4, and wrong parameters, as in 8.5.
+
+How to connect it:
+- `run_case_real.m` only knows the four controllers, so the network needs its own version or a new option there. Leave the results of the other four unchanged.
+- Give the network the **estimated** state, not the true one, and hold each torque for 10 ms.
+- With every effect off, it must give the same run as `run_case_rl.m`. Test that first.
+- Use the same noise seeds as in section 8, and judge by the true angles.
+
+Report every seed, and also where the network does worse than the other four.
+
+**Done when:** the section 8 tables have a column for the learned controller, from Wesley's MATLAB.
 
 ---
 
@@ -1150,7 +1244,7 @@ If the demo changes, `web/PROMPT.md` has the installation steps for an LLM worki
 
 ## 16. Poster and slides
 
-**Wesley's part, started.** Drafts are in `poster/` and `slides/`, with the results up to sections 8, 10 and 12. Sections 9, 11, 13 and 14 are still placeholders. Continue from these files.
+**Wesley's part, started.** Drafts are in `poster/` and `slides/`, with the results so far. Sections 9 and 14 are still missing. Continue from these files.
 
 For both:
 - Use only final numbers from the README and the report files. Every placeholder must be replaced or removed before they are shown to anyone.
@@ -1170,7 +1264,7 @@ A simple order: the problem, the model, the controllers, the comparison, what ha
 
 ## 17. Report
 
-The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8, 10, 12 and 13, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
+The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8 and 10 to 14.3, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
 
 ### 17.1 Add the remaining results
 Add each part when it is finished and checked, not before:
@@ -1178,8 +1272,8 @@ Add each part when it is finished and checked, not before:
 | From | What to add |
 |---|---|
 | 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
-| 11 | How the Simscape model compares with the equations, and the stress check |
-| 14 | How the learned controller was trained, and how it compares with the other four |
+| 14.4 | How the learned controller does in the section 8 tests |
+| 18.1 | How the controllers were tuned, with the original and tuned results next to each other |
 
 - Use only numbers from finished runs. Do not copy the ones marked **reference** or draft in this file.
 - Say where each number came from: MATLAB, Python, the C code or the emulated chip.
@@ -1201,22 +1295,51 @@ Add each part when it is finished and checked, not before:
 
 ## 18. Final check and release
 
-It comes after everything except the launch video.
+Do 18.1 before finishing the poster, slides and report, because they need its results. 18.2 to 18.4 come after everything except sections 19 and 20.
 
-### 18.1 Same test in every version
+### 18.1 Tune the controllers and rerun the comparison
+**No gains have been changed yet.** Every gain so far comes from the portfolio demo or was a first choice. So the comparison in 6.1 shows these settings, not the best each controller can do. The gains are in `controller_params.m`.
+
+**Choose what to improve**
+1. Decide what "better" means and write it down before tuning. For example: more starts saved, faster settling, or less torque. A faster controller usually needs more torque.
+2. Pick tuning starts that are **separate from the test starts** in 6.1, for example random starts with a fixed seed from the same ranges. Tuning on the test starts would make the comparison unfair.
+3. Give each controller a similar tuning effort, such as the same number of tries, and record it.
+
+**Tune each controller**
+
+| Part | What to change |
+|---|---|
+| LQR | `Q` and `R` |
+| PID | The five numbers in `c.pid`. They do not follow `Q` and `R` |
+| Fuzzy | `fuzzyScale` and the rule table in `fuzzy_torque.m`. Its inputs use the LQR gain |
+| NMPC | Horizon, blocks, prediction step and optimizer steps. More of each costs more time per solve |
+| Swing-up | `kp`, `kd`, `ke`, `kx` and `kick`, then `Vcatch`, `Vlose` and `Tpredict` |
+
+- Change copies of the settings first, not `controller_params.m`. Every result in the README depends on the current gains.
+- `Q` and `R` also change fuzzy, NMPC and the switching, because they all use `K` or `P`. Tune LQR first.
+- The torque limit stays at 3 N·m.
+
+**Rerun the comparison**
+1. Run the tests from 6.1 with the tuned gains, once, on the untouched test starts. Then run the main section 8 tests.
+2. Save to new file names, so the original results stay. Show original and tuned results next to each other, also where tuning made something worse.
+3. Ask Wesley whether the tuned gains should become the default. If so, these need updating too: the gains in the C code (`export_gains`), `mujoco/reference/lqr_gain.csv`, `web/pendubot.js`, the expected times in the tests, and the videos.
+
+**Done when:** one table shows the original and tuned results for all four controllers, with the tuning goal, the starts and the effort described next to it.
+
+### 18.2 Same test in every version
 1. Run the hanging swing-up with LQR for 10 s in MATLAB, Simulink, Simscape, MuJoCo and the C code. Use the same start, masses and 1 ms step.
-2. Add the other controllers wherever that version has them.
+2. Add the other controllers wherever that version has them. The learned controller runs in MuJoCo and MATLAB.
 3. Make one table of settling times, and one plot of `q1` with all versions on top of each other.
 4. Settling times should agree within 0.05 s. Explain any larger difference instead of hiding it. Small differences grow during swing-up, so compare settling times and early motion, not every point.
 
-### 18.2 Run everything from a fresh download
+### 18.3 Run everything from a fresh download
 1. Clone the repo into a new folder, on a computer that hasn't been used for it if possible.
 2. Follow the README exactly as written. Run `quick_check`, then every main script, and note anything that is missing or unclear.
 3. Check that every link in the README works on GitHub, and that no temporary files such as `slprj/`, `*.slxc` or `*.log` are in the repo.
 4. Ask Wesley whether to add a license file. Without one, others can read the code but have no clear permission to reuse it.
 
-### 18.3 Tag version 1.0
-Only after 18.1 and 18.2 pass and everything is pushed to `main`. The user runs:
+### 18.4 Tag version 1.0
+Only after 18.1 to 18.3 are done and everything is pushed to `main`. The user runs:
 
 ```bash
 git checkout main
@@ -1232,7 +1355,7 @@ Then make a release from the tag on GitHub, with a short summary, the report PDF
 
 ## 19. Launch video
 
-A short product-launch style video of the project. **This is always the last step.** Do not start it early, because it uses the final numbers and footage.
+A short product-launch style video of the project. Make it after section 18, because it uses the final numbers and footage. A script draft is in `video/SCRIPT.md`.
 
 ### 19.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
@@ -1246,6 +1369,25 @@ A short product-launch style video of the project. **This is always the last ste
 - Watch the whole video before handing it over.
 
 **Done when:** the user approves the video and it is linked in the README.
+
+---
+
+## 20. Publish
+
+**Wesley's part. Always the last section.** Wesley posts everything. Prepare the text and files, but do not post or change the portfolio unless Wesley asks.
+
+### 20.1 Portfolio
+1. Add the launch video to the [project page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The site is in a different repo, `honwesley-portfolio`.
+2. Finish the write-up on that page. Every number must match the README.
+3. Say that it is a simulation with assumed masses, friction and torque limit, and that nothing was built. Credit Joyce, and link this repo.
+4. Check the page on a phone and a laptop.
+
+### 20.2 LinkedIn post
+1. Write a short post with one or two main results from the README, the launch video, and links to the portfolio page and this repo.
+2. Say that it is a simulation. Ask Wesley whether to tag Joyce.
+3. Wesley approves the text and posts it.
+
+**Done when:** the video and final write-up are live on the portfolio, and the LinkedIn post is up.
 
 ---
 
@@ -1264,7 +1406,7 @@ A short product-launch style video of the project. **This is always the last ste
 
 ## Appendix: current source files
 
-Copies of the main `matlab/` files, for an LLM that can't open the repo. **If the repo differs, the repo is right.**
+Copies of the main `matlab/` files from sections 1 to 7, for an LLM that can't open the repo. Files from sections 8 to 15 are not copied here. Read them in the repo, or ask the user to paste them. **If the repo differs, the repo is right.**
 
 ### `matlab/params.m`
 ```matlab

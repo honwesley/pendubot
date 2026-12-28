@@ -41,10 +41,10 @@ All videos are simulations with assumed masses, friction and torque limit.
 | C code | Next, see section 9 of `OUTLINE.md` |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
-| Reinforcement learning controller | Planned, see section 14 of `OUTLINE.md` |
+| Reinforcement learning controller | Done in ideal conditions, realistic tests next |
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
-| Final check and version 1.0 | Planned |
-| Launch video | Last step |
+| Controller tuning, final check and version 1.0 | Planned |
+| Launch video, then publishing it | Last steps |
 
 ## Assumptions
 
@@ -96,6 +96,9 @@ open_system('pendubot_closed_loop')
 build_simscape_model        % 3D model, needs Simscape Multibody
 test_simscape               % 3D model against the equations
 simscape_video              % 3D swing-up video
+
+cd ../rl
+compare_rl                  % learned controller on the same tests, takes a few minutes
 ```
 
 Run `init_pendubot` before opening a model by hand.
@@ -233,6 +236,28 @@ Balancing from 5 deg is much easier and works for at least 98 of 100 arms even a
 
 ![Recovery map](results/recovery_map.png)
 
+**A fifth controller that learned by trial and error.** One small neural network swings the arm up and balances it, with no equations and no switching rule. It trained in MuJoCo, then ran in MATLAB on the same tests as the other four. Training was repeated with three random seeds, and all three are shown:
+
+| | Seed 1 | Seed 2 | Seed 3 | Best of the other four |
+|---|---|---|---|---|
+| Balanced, starts near upright | 100 of 100 | 100 of 100 | 100 of 100 | 80 of 100, NMPC |
+| Median time | 0.82 s | 0.83 s | 0.82 s | 1.05 s, NMPC |
+| Swing-ups that worked | 50 of 50 | 50 of 50 | 50 of 50 | 50 of 50, LQR, PID and fuzzy |
+| Median time | 0.93 s | 0.94 s | 0.99 s | 2.32 s, LQR |
+| 5 deg start on link 1 | 0.51 s | 0.57 s | 0.40 s | 0.87 s, LQR and NMPC |
+| Push on link 2, after it ends | 0.40 s | 0.41 s | 0.28 s | 0.75 s, LQR and NMPC |
+
+![Learned controller against the other four](results/rl_comparison.png)
+
+Keep these limits in mind:
+
+- **Ideal conditions only.** The noise, delay and friction tests come next.
+- **It has a head start on this test.** It trained on random starts from the same or slightly wider ranges, though never on the test starts. The other four were not tuned for these starts.
+- **It is less precise.** It settles 0.02 to 0.05 deg from upright. LQR gets within 0.00001 deg.
+- It updates the torque every 10 ms. LQR, PID and fuzzy update every 1 ms.
+
+See [`rl/README.md`](rl/README.md) for the training setup.
+
 **The same arm in MuJoCo.** MuJoCo is a separate physics engine that works out the motion from the bodies and joints. Its accelerations match the MATLAB equations in all 1000 random test cases. The four controllers then ran in it, using the draft C code. Time to get back within 2 deg:
 
 | Test | | LQR | PID | Fuzzy | NMPC |
@@ -287,6 +312,7 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `pcb/` | Controller schematic and board in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
 | `web/` | Browser version of the simulation, checked against the MATLAB numbers |
 | `firmware/` | Unfinished [draft of the controllers in C](firmware/README.md) |
+| `rl/` | Learned controller: training, networks and [setup](rl/README.md) |
 | `mujoco/` | The arm in MuJoCo, with its checks and [setup steps](mujoco/README.md) |
 | `drafts/` | Old drafts, out of date |
 | `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |

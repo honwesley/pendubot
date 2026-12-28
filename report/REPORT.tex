@@ -95,7 +95,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\
 \item \textbf{The simulated arm swings up from hanging and balances} with all four controllers, in both MATLAB and Simulink.
 \item \textbf{It also works from other starts.} With LQR, all 20 random starts near hanging balanced, with a median of \SI{2.35}{\s} and a slowest run of \SI{4.69}{\s}.
 \item \textbf{Checking ahead before balancing fixed the switching.} From hanging, the controller went from 13 mode switches and \SI{3.82}{\s} to 1 switch and \SI{2.28}{\s}.
-\item \textbf{NMPC balances from the most starts.} It balanced 80 of 100 starts near upright, against 75 for PID and 72 each for LQR and fuzzy. It also recovers from a \SI{32}{\degree} lean, where LQR falls.
+\item \textbf{Of the four designed controllers, NMPC balances from the most starts.} It balanced 80 of 100 starts near upright, against 75 for PID and 72 each for LQR and fuzzy. It also recovers from a \SI{32}{\degree} lean, where LQR falls.
 \item \textbf{Swing-up is reliable with all four.} From 50 starts near hanging, only NMPC missed one. PID took about twice as long as the others.
 \item \textbf{NMPC's lead depends on a correct model.} With \SI{0.1}{\kg} or more of unknown mass on link 2, PID balances from as many starts as NMPC or more. Every controller balances from fewer starts as the unknown mass grows.
 \item \textbf{NMPC usually finishes on time, but not always.} Its median solve took \SI{1.3}{\ms} against a \SI{10}{\ms} deadline, but the slowest took \SI{46.6}{\ms}.
@@ -108,6 +108,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\
 \item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
 \item \textbf{Two more simulators agree with MATLAB.} In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with a draft C version of the controllers (\cref{sec:mujoco}). Simscape Multibody, in Wesley's MATLAB, gives the same fall and the same LQR swing-up time (\cref{sec:s11}).
 \item \textbf{The links look strong enough.} The highest stress estimated in link 1 is \SI{11.3}{\mega\pascal}, about 21 times below the yield strength of the aluminum. The worst loads come from a fall with the motor off, not from a controller. Impacts, screw contact and fatigue are not included (\cref{sec:s11}).
+\item \textbf{A learned controller did best in the ideal tests.} A small network trained by reinforcement learning balanced from all 150 starts in each of three trainings, with a median swing-up of 0.93 to 0.99~s. It trained on starts from the same ranges as this test, and it has not been tested with noise, delay or wrong parameters yet (\cref{sec:rl}).
 \end{itemize}
 
 Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27 and 28, 2026.
@@ -2103,9 +2104,110 @@ Yield divided by highest & None & 21 & None & 36\\
 \item Only one fall was simulated for each set of masses. Another start could load the link more.
 \end{itemize}
 
+\section{Reinforcement learning controller}
+\label{sec:rl}
+
+\textbf{A fifth controller learned by trial and error, and it balanced from every test start under ideal conditions.} This is reinforcement learning (RL): a program tries torques in the simulation, gets a score for each step, and slowly learns what scores well. It was trained in the MuJoCo model on a cloud computer. The results below are from Wesley's MATLAB.
+
+\subsection{How it works}
+
+\textbf{One small neural network does both the swing-up and the balancing.} It reads the angles and speeds and gives a torque. It uses no equations of motion, no LQR gain and no switching rule.
+
+\begin{table}[H]
+\centering
+\caption{Training setup.}
+\label{tab:rlsetup}
+\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+Setting & Value\\
+\midrule
+Method & Soft actor-critic (SAC), from the Stable-Baselines3 library\\
+Input & Sine and cosine of both angles, and both speeds\\
+Output & One torque, limited to 3~\ensuremath{\mathrm{N{\cdot}m}}\\
+Control step & A new torque every 10~ms\\
+Network & Two hidden layers of 64, with 4,673 numbers in total\\
+Training starts & 50 percent near hanging, 30 percent near upright, 20 percent anywhere\\
+Training length & 400,000 steps, about 36 minutes\\
+Seeds & Three separate trainings, numbered 1 to 3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+LQR, PID and fuzzy give a new torque every 1~ms, and NMPC solves every 10~ms. The score for each step is
+
+\begin{gather*}
+r=0.3\,\frac{1+c}{2}+0.3\,e^{-(d/0.5)^2}+0.4\,e^{-d/0.05}-0.01\,a^2
+\end{gather*}
+
+Here $c=\tfrac12\left(\cos q_1+\cos(q_1+q_2)\right)$ is the height of the arm, from $-1$ hanging to $1$ upright. The distance from resting upright is $d=\sqrt{q_1^2+q_2^2+(0.1\,\dot q_1)^2+(0.1\,\dot q_2)^2}$, and $a$ is the torque divided by 3~\ensuremath{\mathrm{N{\cdot}m}}. The first two terms reward getting up, the third rewards being very close to upright, and the last one discourages large torques.
+
+Every 10,000 steps the network was tested from 60 separate starts, and the best version was kept. A short trial training came first. After it, the rule for picking the best version was changed to include the steady error, and all networks were trained again from scratch.
+
+\subsection{Results}
+
+\textbf{All three trainings balanced from all 150 starts.} These are the same starts, run lengths and rules as in the comparison of the other four controllers.
+
+\begin{table}[H]
+\centering
+\caption{The same 150 starts for all controllers. Times are until both links stay within 2~deg, over the starts each one balanced.}
+\label{tab:rlstarts}
+\small
+\begin{tabularx}{\textwidth}{llllllY}
+\toprule
+Controller & Near upright, balanced & Median & Slowest & Near hanging, balanced & Median & Slowest\\
+\midrule
+RL, seed 1 & 100 of 100 & 0.82~s & 1.19~s & 50 of 50 & 0.93~s & 1.11~s\\
+RL, seed 2 & 100 of 100 & 0.83~s & 1.19~s & 50 of 50 & 0.94~s & 1.10~s\\
+RL, seed 3 & 100 of 100 & 0.82~s & 1.39~s & 50 of 50 & 0.99~s & 1.05~s\\
+LQR & 72 of 100 & 1.06~s & 1.35~s & 50 of 50 & 2.32~s & 5.55~s\\
+PID & 75 of 100 & 3.30~s & 4.42~s & 50 of 50 & 5.06~s & 8.23~s\\
+Fuzzy & 72 of 100 & 1.08~s & 1.27~s & 50 of 50 & 2.70~s & 6.35~s\\
+NMPC & 80 of 100 & 1.05~s & 1.48~s & 49 of 50 & 2.53~s & 5.19~s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{rl_comparison.png}
+\caption{Share of starts balanced over time. The three black lines are the three RL trainings.}
+\label{fig:rlcomp}
+\end{figure}
+
+
+\textbf{It is also faster in the three standard tests, but it does not come to rest as exactly.} It stops 0.02 to 0.05~deg from upright, while LQR reaches about \num{4e-6} deg from the 5~deg start. PID was still 0.48~deg off on average at the end of that test.
+
+\begin{table}[H]
+\centering
+\caption{The three standard tests. Times are until both links stay within 2~deg.}
+\label{tab:rlstd}
+\small
+\begin{tabular}{llllllll}
+\toprule
+Test & RL, seed 1 & RL, seed 2 & RL, seed 3 & LQR & PID & Fuzzy & NMPC\\
+\midrule
+5~deg start & 0.51~s & 0.57~s & 0.40~s & 0.87~s & 2.53~s & 0.91~s & 0.87~s\\
+Push on joint 2 & 0.40~s & 0.41~s & 0.28~s & 0.75~s & 2.04~s & 0.77~s & 0.75~s\\
+Swing-up from hanging & 0.98~s & 1.05~s & 1.00~s & 2.28~s & 5.39~s & 1.32~s & 2.01~s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The networks were trained in MuJoCo but work the same on the MATLAB equations. A Python run of the same tests on both gave the same numbers.
+
+\subsection{Limits of this comparison}
+
+\begin{itemize}
+\item \textbf{The test suits the network.} It trained on random starts from ranges that include this test's starts, though never on the test starts themselves. The other four controllers were not tuned for these starts.
+\item \textbf{Training and testing used the same ideal arm.} There was no noise, delay, dry friction, motor model or wrong mass. Those tests are being run next.
+\item \textbf{Nothing proves that it always works.} The network gives no guarantee for starts that were not tested. The LQR design at least has a stability check near upright.
+\item \textbf{The arm is still assumed}, with the same masses, friction and 3~\ensuremath{\mathrm{N{\cdot}m}} limit as everywhere else in this report.
+\end{itemize}
+
 \section{What is still open}
 
-\textbf{Sections 9, 14 and 16 to 19 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} All of it stays on the computer. The web demo, outline section 15, is finished and \href{https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html}{live on the portfolio site}.
+\textbf{Sections 9, 14.4 and 16 to 20 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} All of it stays on the computer. The web demo, outline section 15, is finished and \href{https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html}{live on the portfolio site}.
 
 \begin{table}[H]
 \centering
@@ -2117,11 +2219,12 @@ Section & Work & Who\\
 \midrule
 2.3 & Optional: rerun with the CAD draft masses, to see how much they matter & Not assigned\\
 9 & The controller in C, tested against MATLAB and on a simulated microcontroller & Joyce\\
-14 & Reinforcement learning controller, trained in the MuJoCo model and compared with the other four & Wesley\\
+14.4 & Run the reinforcement learning controller through the tests with noise, delay, friction and wrong parameters & Wesley\\
 16 & One-page poster and slides & Wesley\\
 17 & This report: add the new results, update the summary and limits, final read-through & Wesley\\
-18 & Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub & Wesley\\
-19 & Launch video, always last & Wesley\\
+18 & Final check: tune the controllers and rerun the comparison, run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub & Wesley\\
+19 & Launch video & Wesley\\
+20 & Publish: the portfolio page with the video and final write-up, and a LinkedIn post & Wesley\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2133,7 +2236,7 @@ Section & Work & Who\\
 
 \subsection{Scripts}
 
-Run the first group from \repofile{matlab/} and the second from \repofile{simulink/}. They need MATLAB with Simulink and Control System Toolbox, and \texttt{\detokenize{test_simscape}} also needs Simscape Multibody. Every PASS line passed on Wesley's computer.
+Run the first group from \repofile{matlab/}, the second from \repofile{simulink/}, and \texttt{\detokenize{compare_rl}} from \repofile{rl/}. They need MATLAB with Simulink and Control System Toolbox, and \texttt{\detokenize{test_simscape}} also needs Simscape Multibody. Every PASS line passed on Wesley's computer.
 
 \begin{table}[H]
 \centering
@@ -2163,6 +2266,7 @@ Script & What it checks & PASS lines\\
 \texttt{\detokenize{check_wrong_params}} & All four with wrong arm parameters & 2\\
 \texttt{\detokenize{recovery_map}} & Starting angles each controller saves & None\\
 \texttt{\detokenize{link_loads}} & Largest loads on link 1 & None\\
+\texttt{\detokenize{rl/compare_rl.m}} & The RL networks on the tests of the other four & None\\
 \texttt{\detokenize{run_all_checks}} & The three main checks at once & 21\\
 \texttt{\detokenize{check_app}} & The app against the scripts & 8\\
 \texttt{\detokenize{test_simulink_plant}} & Simulink plant against \texttt{ode45} & 3\\
@@ -2204,6 +2308,8 @@ File & Contents\\
 \texttt{\detokenize{matlab/params_cad.m}} & Parameters with the CAD masses\\
 \texttt{\detokenize{matlab/joint_forces.m}} & Forces in the joints\\
 \texttt{\detokenize{cad/link_fea.py}} & Finite element stress check, in Python\\
+\texttt{\detokenize{rl/train.py}} & Training of the RL controller, in Python\\
+\texttt{\detokenize{rl/README.md}} & RL method and settings\\
 \texttt{\detokenize{docs/derivation.md}} & Equations of motion\\
 \texttt{\detokenize{cad/CAD_NOTES.md}} & CAD dimensions and Onshape steps\\
 \bottomrule
