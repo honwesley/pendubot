@@ -64,18 +64,7 @@ for i = 1:4
 end
 save(fullfile(outdir, 'noise_seeds.mat'), 'noise', 'nSeeds', 'names', 'ests', 'tests', 'time', 'count');
 
-fig = figure('Color', 'w', 'Position', [100 100 1100 650]);
-for e = 1:2
-    for s = 1:3
-        subplot(2, 3, 3*(e-1) + s);
-        semilogx(noise, 100*squeeze(count(:,e,:,s)).'/nSeeds, '-o', 'LineWidth', 1.6); grid on;
-        axis([min(noise) max(noise) 0 105]); set(gca, 'XTick', noise, 'XTickLabel', cellstr(num2str(noise(:))));
-        xlabel('Angle noise [deg]'); ylabel('Runs that worked [%]');
-        title(sprintf('%s: %s', estNames{e}, tests{s}));
-        if e == 1 && s == 1, legend(names, 'Location', 'southwest'); end
-    end
-end
-print(fig, fullfile(outdir, 'noise_seeds.png'), '-dpng', '-r150');
+plot_noise_encoder('noise');
 
 fig = figure('Color', 'w', 'Position', [100 100 1100 650]);  % true against estimated speed
 for e = 1:2

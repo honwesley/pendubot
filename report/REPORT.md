@@ -2,7 +2,7 @@
 
 **Wesley Hon and Joyce Xu**
 
-This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, the first CAD draft and the controller board design. Nothing was built.
+This project is simulation and modeling only. Last updated: December 28, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, the first CAD draft, the controller board design, the realistic simulation, and the automatic tests and app. Nothing was built.
 
 ## 1. Summary
 
@@ -17,11 +17,15 @@ This project is simulation and modeling only. Last updated: December 27, 2026. C
 - **NMPC usually finishes on time, but not always.** Its median solve took 1.3 ms against a 10 ms deadline. The slowest was 46.6 ms in one run, 10.5 ms in another and 6.2 ms in a third.
 - **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **A controller board has been designed, but not built or tested.** It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. Section 11 lists what those checks do not show.
+- **The main checks now run automatically.** All 21 passed in Wesley's MATLAB and on GitHub. A MATLAB app with sliders gives exactly the same results as the scripts (section 13).
+- **All four controllers still work in a more realistic simulation.** With noise, encoder steps, a motor model, delay and friction all on, NMPC balances from 79 of 100 starts, PID 73, fuzzy 70 and LQR 68. All 200 swing-ups work (section 12).
+- **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 93 of 100 swing-ups work. At 30 percent it is 65 to 83, while balancing hardly changes (section 12).
+- **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
 
 **These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
 
-Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27, 2026.
+Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27 and 28, 2026.
 
 ## 2. System and assumptions
 
@@ -54,7 +58,7 @@ The masses, lengths and inertias combine into five constants that the equations 
 | $`s`$ | $`m_2r_2g`$ | 0.3335 N·m |
 | $`E_\mathrm{top}`$ | $`p+s`$, the energy at rest upright | 1.3340 J |
 
-The model assumes rigid links, motion in one plane, ideal joints and a motor that delivers the commanded torque up to its limit. It leaves out backlash, link bending, dry friction, motor electronics, sensor noise and time delay.
+The model assumes rigid links, motion in one plane, ideal joints and a motor that delivers the commanded torque up to its limit. It leaves out backlash, link bending, dry friction, motor electronics, sensor noise and time delay. Section 12 adds the last four of these.
 
 The 2 deg band, start angles, push size and pass limits in this report are test choices.
 
@@ -979,19 +983,338 @@ The warnings only say that some parts differ from that KiCad version's own libra
 
 The full schematic is in [this PDF](../pcb/pendubot_controller_schematic.pdf), and the layout is in [this one](../pcb/exports/pendubot_controller_layout.pdf).
 
-## 12. What is still open
+## 12. Realistic simulation
 
-**Sections 8, 9 and 11 to 19 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. Code for 8.1 and 8.2 exists but is still being checked. All of it stays on the computer.
+The runs so far use perfect sensors and a motor that gives exactly the torque it is asked for. This section adds the effects a real arm would have, one at a time and then together. **All four controllers still work with every effect on.** NMPC still balances from the most starts. All results are from Wesley's MATLAB on December 28, 2026.
+
+### What is added to the model
+
+The arm, the four controllers and the swing-up are the same as before. `run_case_real.m` puts the new effects between them, and each can be switched off.
+
+**Effects added to the simulation:**
+
+| Effect | Model | Where the values come from |
+|---|---|---|
+| Angle noise | A random error on each angle reading, new every 1 ms | Assumed test levels |
+| Encoder steps | Each angle is rounded to the nearest encoder count | 8000 counts per turn, from the example encoder's datasheet |
+| Speeds | Estimated from the measured angles, not read directly | Filter settings are assumed |
+| Motor | Winding resistance, inductance, back-EMF and a 24 V limit | Example motor's datasheet |
+| Rotor inertia | 1.6e-4 kg·m² added at joint 1, and the controllers know about it | Example motor's datasheet |
+| Late torque | The torque arrives a fixed number of 1 ms steps late | Assumed test levels |
+| Dry friction | A constant friction torque against the motion at each joint | Assumed test levels |
+
+### Sensors
+
+Each joint reading is the true angle plus noise, rounded to the encoder step $`\Delta`$:
+
+```math
+y_i=\Delta\,\mathrm{round}\!\left(\frac{q_i+n_i}{\Delta}\right),\qquad n_i\sim\mathcal{N}(0,\sigma^2),\qquad \Delta=\frac{2\pi}{\text{counts per turn}}
+```
+
+With 8000 counts, one step is 0.045 deg.
+
+### Two ways to estimate the speeds
+
+The encoders only give angles, but every controller also needs both speeds. Two estimators are compared.
+
+**The simple filter** divides the change in angle by the 1 ms step $`h`$, then smooths it with a 30 Hz low-pass filter:
+
+```math
+\hat{\dot q}_k=\alpha\,\hat{\dot q}_{k-1}+(1-\alpha)\,\frac{y_k-y_{k-1}}{h},\qquad \alpha=e^{-2\pi(30)h}
+```
+
+**The Kalman filter** also uses the equations of motion. It predicts the next state from the torque, then corrects the prediction with the measured angles. Because the arm is nonlinear, it is an extended Kalman filter, which linearizes the model again at every step:
+
+```math
+\hat x^-_{k+1}=\mathrm{RK4}(\hat x_k,\tau_k),\qquad P^-_{k+1}=A_kP_kA_k^T+Q
+```
+
+```math
+K_k=P^-_kH^T(HP^-_kH^T+R)^{-1},\qquad \hat x_k=\hat x^-_k+K_k(y_k-H\hat x^-_k)
+```
+
+Here $`H`$ picks out the two angles, $`A_k=I+h\,\partial f/\partial x`$, and $`P`$ is the uncertainty of the estimate, not the LQR matrix. The noise terms are
+
+```math
+R=\left(\sigma_m^2+\frac{\Delta^2}{12}\right)I,\qquad Q=h^2\,\mathrm{diag}(0,\,0,\,q_a^2,\,q_a^2),\qquad q_a=10\ \mathrm{rad/s^2}
+```
+
+where $`\sigma_m`$ is the noise level, but at least 0.0001 rad. The value of $`q_a`$ is assumed.
+
+**The Kalman filter gets some help it would not have on a real arm.** It knows the torque that was really applied, and it also knows the exact masses, lengths and viscous friction. Its results will be somewhat optimistic.
+
+### Motor
+
+The controller's torque request becomes a current request, and then a voltage limited to 24 V:
+
+```math
+i_\mathrm{ref}=\frac{\tau_\mathrm{cmd}}{k_t},\qquad V=\mathrm{limit}(Ri_\mathrm{ref}+k_e\dot q_1,\ \pm 24\ \mathrm{V}),\qquad L\frac{di}{dt}=V-Ri-k_e\dot q_1,\qquad \tau=k_ti
+```
+
+**Example motor values used in the simulation:**
+
+| Symbol | Meaning | Value |
+|---|---|---|
+| $`R`$ | Winding resistance | 0.42 ohm |
+| $`L`$ | Winding inductance | 1.03 mH |
+| $`k_t`$ | Torque constant | 0.320 N·m/A |
+| $`k_e`$ | Back-EMF constant | 0.210 V·s/rad, and 0.320 as a second case |
+
+The two constants should be equal in these units, but the datasheet's values do not agree. Both are tested as the back-EMF constant. The current is not limited in these tests.
+
+### Late torque and dry friction
+
+A delay of $`n`$ steps applies the torque that was requested $`n`$ steps earlier. Dry friction acts at both joints as
+
+```math
+\tau_{f,i}=-F_{c,i}\tanh\!\left(\frac{\dot q_i}{0.01}\right)
+```
+
+The $`\tanh`$ keeps it smooth at zero speed, so this friction slows the arm but cannot hold it perfectly still. The controllers are not told about the delay or the dry friction.
+
+### Tests
+
+**All of these tests have run in Wesley's MATLAB.** A run works if both true angles stay within 2 deg for at least the last 0.5 s.
+
+**Tests of the realistic simulation, with their outline numbers:**
+
+| Test | What is tried | Main result |
+|---|---|---|
+| 8.1 Noise | 0.05 to 1 deg of noise, both estimators, 10 noise patterns per case | Every run works up to 0.2 deg with the Kalman filter, and up to 0.1 deg with the simple filter |
+| 8.2 Encoder | 64 to 8000 counts per turn, both estimators, 10 starts per case | With the Kalman filter, 79 of 80 runs work at 1024 counts and all 80 at 8000 |
+| 8.2 Motor | Ideal motor and both back-EMF values, 20 noise patterns per case | Every run works, using at most 9 V of the 24 V |
+| 8.3 Delay | 0 to 25 ms, with 50 balance starts and 20 swing-ups each | 5 ms is fine. At 10 ms no run settles |
+| 8.3 Friction | 0 to 20 mN·m per joint, with the same starts | At 3 mN·m no run settles, but most stay up |
+| 8.4 All at once | The comparison from section 9 with every effect on | Slightly fewer balance starts, and all 200 swing-ups work |
+| 8.5 Wrong parameters | The arm's masses, lengths, centers of mass, inertias and viscous friction all wrong at once | At least 98 of 100 arms balance even at 30 percent error, but swing-up drops to between 65 and 83 |
+| 8.6 Recovery map | 441 starting angles per controller, from rest. Ideal sensors and motor | NMPC saves the most, 223 of 441 |
+
+### Noise
+
+**The Kalman filter copes with about twice as much noise as the simple filter.** Each count below is out of 30: a 5 deg start, a push and a swing-up, with 10 noise patterns each.
+
+**Runs that worked, out of 30, with angle noise:**
+
+| Speeds from | Noise | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| Simple filter | 0.05 and 0.1 deg | 30 | 30 | 30 | 30 |
+| Simple filter | 0.2 deg | 0 | 0 | 0 | 2 |
+| Simple filter | 0.5 and 1 deg | 0 | 0 | 0 | 0 |
+| Kalman filter | 0.05 to 0.2 deg | 30 | 30 | 30 | 30 |
+| Kalman filter | 0.5 deg | 27 | 24 | 27 | 27 |
+| Kalman filter | 1 deg | 9 | 13 | 8 | 9 |
+
+![Runs that worked at each noise level, by test](../results/noise_seeds.png)
+
+*Runs that worked at each noise level, by test. Each point is 10 noise patterns, and many curves overlap.*
+
+![True and estimated speeds in one LQR swing-up with 0.1 deg of noise](../results/speed_estimates.png)
+
+*True and estimated speeds in one LQR swing-up with 0.1 deg of noise. With the simple filter the arm itself shakes more, because the noisy speeds feed back into the torque.*
+
+With the Kalman filter and 0.1 deg of noise, the median times stay close to the ideal ones. LQR settles from 5 deg in 0.88 s, against 0.87 s without noise.
+
+### Encoder and motor
+
+**The example encoder is fine enough.** At 8000 counts per turn, every run works with the Kalman filter. Each count below is out of 20: 10 balance starts within 5 deg and 10 swing-ups.
+
+Runs that worked, out of 20, with a coarser encoder and no other noise.
+
+| Speeds from | Counts per turn | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| Simple filter | 64 to 512 | 0 | 0 | 0 | 0 |
+| Simple filter | 1024 | 19 | 20 | 18 | 20 |
+| Simple filter | 8000 | 18 | 19 | 20 | 20 |
+| Kalman filter | 64 and 128 | 0 | 0 | 0 | 0 or 1 |
+| Kalman filter | 256 | 0 | 0 | 1 | 0 |
+| Kalman filter | 512 | 18 | 13 | 12 | 17 |
+| Kalman filter | 1024 | 19 | 20 | 20 | 20 |
+| Kalman filter | 8000 | 20 | 20 | 20 | 20 |
+
+![Starts that worked with each encoder](../results/encoder_limit.png)
+
+*Starts that worked with each encoder. Each point is 10 starts, and many curves overlap.*
+
+With only 10 starts per test, a difference of one or two runs may be chance.
+
+**The motor model does not stop any controller.** All 480 runs worked with the Kalman filter, 0.1 deg of noise and 8000 counts. The highest voltage was 8.96 V and the highest current was 9.38 A. The two back-EMF values gave almost the same times.
+
+![Settling times with an ideal motor and with the motor model](../results/motor_seeds.png)
+
+*Settling times with an ideal motor and with the motor model. Each dot is one noise pattern. No run failed.*
+
+**Swing-up times vary much more with the motor model.** LQR took 2.23 to 2.31 s with an ideal motor, but 1.54 to 6.22 s with the motor model. Its median rose from 2.29 s to 2.59 s. Balance from 5 deg barely changed.
+
+### Delay and friction
+
+**The torque can arrive about 8 ms late.** From a 5 deg start, LQR and NMPC still settle within 2 deg at 9 ms, and PID and fuzzy at 8 ms. With more delay the arm wobbles, and later it falls.
+
+**Longest delay that works from a 5 deg start, tested in 1 ms steps:**
+
+| Result | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Settles within 2 deg | 9 ms | 8 ms | 8 ms | 9 ms |
+| Stays within 20 deg | 23 ms | 24 ms | 23 ms | 22 ms |
+
+![Starts that settled within 2 deg, and starts that were still up at the end, for each delay](../results/delay.png)
+
+*Starts that settled within 2 deg, and starts that were still up at the end, for each delay. The 20 deg limit for still being up is a test choice.*
+
+**Dry friction makes the arm wobble before it makes it fall.** With 3 mN·m at both joints, no start settles within 2 deg. Up to 10 mN·m, most of the starts that work without friction still stay up.
+
+Balance starts out of 50, settled within 2 deg / still up within 20 deg.
+
+| Friction per joint | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 0 mN·m | 35 / 35 | 36 / 36 | 35 / 35 | 39 / 39 |
+| 1 mN·m | 35 / 35 | 18 / 36 | 35 / 35 | 39 / 39 |
+| 2 mN·m | 35 / 35 | 6 / 36 | 35 / 35 | 39 / 39 |
+| 3 mN·m | 0 / 34 | 0 / 36 | 0 / 35 | 0 / 38 |
+| 10 mN·m | 0 / 34 | 0 / 35 | 0 / 34 | 0 / 40 |
+| 20 mN·m | 0 / 18 | 0 / 1 | 0 / 9 | 0 / 10 |
+
+- **PID is the most sensitive.** It drops from 36 to 18 starts at only 1 mN·m.
+- **The elbow causes the wobble.** With 10 mN·m at the elbow alone, LQR's average angle error in the last second of a 5 deg start is 6.5 deg. With the same friction at the shoulder alone, it stays near zero. The motor can push against shoulder friction directly, but not against friction at the elbow.
+
+![Starts that settled within 2 deg, and starts that were still up at the end, for each friction level](../results/friction.png)
+
+*Starts that settled within 2 deg, and starts that were still up at the end, for each friction level.*
+
+The delay and friction tests use ideal sensors and an ideal motor.
+
+### Every effect at once
+
+**All four controllers still work with every effect on.** This repeats the 150 starts from section 9 with these settings, chosen before running the test:
+
+**Settings for the test with every effect on:**
+
+| Setting | Value | Source |
+|---|---|---|
+| Angle noise | 0.1 deg | Assumed |
+| Encoder | 8000 counts per turn | Example encoder |
+| Speeds | Kalman filter | Choice |
+| Motor | 24 V limit, back-EMF 0.210 V·s/rad | Example motor |
+| Rotor inertia | 1.6e-4 kg·m² | Example motor |
+| Torque delay | 2 ms | Assumed |
+| Dry friction | 1 mN·m per joint | Assumed at the shoulder, example encoder's limit at the elbow |
+
+Starts that worked and median times, in the ideal model and with every effect on.
+
+| Test | Model | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| Balance, 100 starts | Ideal | 72 | 75 | 72 | 80 |
+| Balance, 100 starts | All effects | 68 | 73 | 70 | 79 |
+| Swing-up, 50 starts | Ideal | 50 | 50 | 50 | 49 |
+| Swing-up, 50 starts | All effects | 50 | 50 | 50 | 50 |
+| Swing-up, median time | Ideal | 2.32 s | 5.06 s | 2.70 s | 2.53 s |
+| Swing-up, median time | All effects | 2.87 s | 5.59 s | 2.89 s | 2.24 s |
+
+- **NMPC still balances from the most starts**, 79 of 100. The order of the controllers barely changes.
+- **The motor works harder.** From a 5 deg start, LQR's RMS torque over 5 s rises from 0.088 to 0.233 N·m, because it keeps reacting to noise.
+- **The arm never comes fully to rest.** In those runs the average angle error in the last second is 0.13 to 0.15 deg for LQR, fuzzy and NMPC, and 0.40 deg for PID.
+
+### Recovery map
+
+**NMPC saves the most starting angles, 223 of 441.** PID saves 203, LQR 193 and fuzzy 191. The starts are at rest on an even grid, up to 40 deg for link 1 and 60 deg for link 2.
+
+![Starting angles each controller can save, and how long it takes](../results/recovery_map.png)
+
+*Starting angles each controller can save, and how long it takes. Gray means not saved.*
+
+- **The shape is a diagonal band.** The arm is easiest to save when link 2 leans back over link 1, so the two angles have opposite signs.
+- **With the arm straight, NMPC reaches further.** It saves leans up to 32 deg, and the others up to 24 deg. The grid steps by 4 deg.
+- **NMPC alone saves 22 starts.** Only 2 starts are saved by another controller but not by NMPC.
+
+This test uses the ideal model, and the motor cuts out if link 1 passes 90 deg. The percentages depend on the angle ranges chosen.
+
+### Wrong parameters
+
+**Balancing hardly suffers when the arm differs from the model, but swing-up does.** From a 5 deg start, every controller balances at least 98 of 100 arms, even with every parameter wrong by up to 30 percent. Swing-up is much more sensitive.
+
+**Swing-ups that worked, out of 100 different arms:**
+
+| Largest error in each parameter | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| 5 percent | 99 | 96 | 99 | 99 |
+| 10 percent | 97 | 93 | 98 | 97 |
+| 20 percent | 93 | 91 | 85 | 90 |
+| 30 percent | 83 | 81 | 65 | 72 |
+
+The controllers keep the original values. Only the true arm changes: both lengths, masses, centers of mass and inertias, and the viscous friction at the shoulder. Each changes independently within the range, and all four controllers face the same 100 arms. The ranges are test choices, and the sensors and motor are ideal.
+
+**With large errors, LQR and PID swing up more reliably than NMPC and fuzzy.** The test does not show why.
+
+![Left and middle: all parameters wrong at once](../results/wrong_params.png)
+
+*Left and middle: all parameters wrong at once. Right: swing-ups that worked with one wrong parameter. In its labels, len is a link's length, m its mass, r its center of mass and J its inertia, and b1 is the shoulder friction.*
+
+One parameter was also changed at a time, with 40 values from 30 percent too low to 30 percent too high:
+
+**Swing-ups that worked, out of 40, with one wrong parameter:**
+
+| Wrong parameter | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Link 1 length | 37 | 39 | 33 | 33 |
+| Link 1 mass | 40 | 36 | 40 | 40 |
+| Link 2 mass | 39 | 39 | 36 | 38 |
+| Link 2 center of mass | 40 | 40 | 27 | 40 |
+| Link 2 inertia | 39 | 37 | 40 | 40 |
+| Link 2 length, link 1 center of mass, link 1 inertia, friction | 40 | 40 | 40 | 40 |
+
+**Link 1's length matters most overall.** The largest single drop is fuzzy with a wrong center of mass on link 2, at 27 of 40.
+
+## 13. Automatic tests and the app
+
+### Automatic tests
+
+**One command now runs the main checks and stops with an error if any of them fails.** `run_all_checks` passed 3 of 3 in Wesley's MATLAB, with 21 PASS lines in total.
+
+**Results of the automatic tests in Wesley's MATLAB:**
+
+| Check | What it covers | Passed |
+|---|---|---|
+| `quick_check` | All four controllers, the energy check and Simulink | 10 of 10 |
+| `validate_plant` | Equations, energy and stability of the plant | 6 of 6 |
+| `check_lqr` | Linear model, balance and push | 5 of 5 |
+
+It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The results are the same as the earlier ones in this report.
+
+**The same checks also pass on GitHub.** They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, [on December 28](https://github.com/honwesley/pendubot/actions/runs/52252998122), passed all 21 checks in about 3 minutes, with MATLAB R2026b.
+
+**The tests also catch a mistake.** On a separate test branch, the LQR gain was cut to 30 percent on purpose, and [the GitHub run failed as it should](https://github.com/honwesley/pendubot/actions/runs/52253657785). Three of the 21 checks failed, all of them LQR settling times. The arm settled sooner than expected in those runs, but the tests compare with the known results, so any change counts as a failure. Two starts are not enough to call the weaker gain better.
+
+The longer tests, such as the 150-start comparison and the app check, only run in MATLAB on Wesley's computer.
+
+### MATLAB app
+
+**The app runs any of the four controllers with sliders.** You can set the starting angle, a push on joint 2, an unknown tip mass, the torque limit and the run length, then watch the arm move. Start it with `pendubot_app`. It uses the ideal model, without the effects from section 12.
+
+![The app after a 7 s LQR swing-up](../results/app.png)
+
+*The app after a 7 s LQR swing-up. The run length slider still shows 8 because the test script changed only the number box.*
+
+**The app gives exactly the same results as the scripts.** `check_app` pressed the app's Run button and compared every angle, speed and torque with a direct run. All 8 comparisons matched.
+
+**Time to stay within 2 deg, the same in the app and the scripts:**
+
+| Test | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Swing-up from hanging | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Balance with changed settings | 1.63 s | 3.83 s | 1.66 s | 1.62 s |
+
+The second test starts at a 10 deg lean and pushes joint 2 with 0.05 N·m at 1 s. It also adds 0.1 kg to the tip without telling the controller, and lowers the torque limit to 2 N·m.
+
+## 14. What is still open
+
+**Sections 9, 11 and 13 to 19 of [the outline](../OUTLINE.md) are the remaining work.** They have no results in this report yet. All of it stays on the computer.
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
-| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay, all of these at once, wrong parameters, and a map of recoverable starting angles | Wesley |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
 | 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
-| 12 | Automatic tests on GitHub and a MATLAB app with sliders | Wesley |
 | 13 | The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed | Joyce |
-| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four. Needs section 13 | Joyce |
+| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four. Needs outline section 13 | Joyce |
 | 15 | Web demo on the portfolio site, matched to the final controllers | Wesley |
 | 16 | One-page poster and slides | Wesley |
 | 17 | This report: add the new results, update the summary and limits, final read-through | Wesley |
@@ -1018,6 +1341,16 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `compare_controllers` | All four over 150 starts | None |
 | `check_added_mass` | All four with an unknown mass on link 2 | 1 |
 | `make_videos` | Final runs, and saves the six final videos | 4 |
+| `check_noise_seeds` | Angle noise, repeated | None |
+| `check_encoder_limit` | Coarser encoders | None |
+| `check_motor_seeds` | Motor model, repeated | None |
+| `check_delay` | Late torque | 2 |
+| `check_friction` | Dry friction | 2 |
+| `compare_controllers_real` | All four with every effect on | None |
+| `check_wrong_params` | All four with wrong arm parameters | 2 |
+| `recovery_map` | Starting angles each controller saves | None |
+| `run_all_checks` | The three main checks at once | 21 |
+| `check_app` | The app against the scripts | 8 |
 | `test_simulink_plant` | Simulink plant against `ode45` | 3 |
 | `test_closed_loop` | Swing-up and balance in Simulink | 4 |
 | `test_lqr_simulink` | LQR tests in Simulink | 2 |
@@ -1038,6 +1371,10 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `matlab/hybrid_controller.m` | Switching between swing-up and balance |
 | `matlab/can_balance.m` | Look-ahead check before balancing |
 | `matlab/balance_torque.m` | LQR, PID, fuzzy and NMPC torque |
+| `matlab/run_case_real.m` | One run with the realistic effects |
+| `matlab/ekf_predict.m` | Kalman filter prediction |
+| `matlab/motor_step.m` | Motor model |
+| `matlab/pendubot_app.m` | The app with sliders |
 | `simulink/pendubot_plant.slx` | Simulink plant |
 | `simulink/pendubot_closed_loop.slx` | Simulink plant with the controller |
 | `docs/derivation.md` | Equations of motion |
@@ -1094,3 +1431,8 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 27, 2026 | MuJoCo simulation added to the remaining work, and the launch video moved to section 14 |
 | December 27, 2026 | Taller stand and larger base in the CAD model, with a battery, emergency stop and accessory plate |
 | December 27, 2026 | Remaining work matched to the new outline, sections 8 to 19 |
+| December 28, 2026 | Automatic tests, the MATLAB app, and the method for the realistic simulation, with its results marked as pending |
+| December 28, 2026 | A broken gain makes the GitHub tests fail, as it should |
+| December 28, 2026 | Results of the realistic simulation: noise, encoder, motor, delay, friction, every effect at once and the recovery map |
+| December 28, 2026 | Results with wrong arm parameters, which completes the realistic simulation |
+| December 28, 2026 | Clearer figures for noise, encoder and wrong parameters, with the same numbers |

@@ -75,18 +75,5 @@ for i = 1:4
 end
 save(fullfile(outdir, 'wrong_params.mat'), 'ranges', 'names', 'labels', 'good', 'used', 'single', 'nOne', 'oneRange', 'S');
 
-fig = figure('Color', 'w', 'Position', [100 100 1300 420]);
-test = {'5 deg balance, all parameters wrong', 'Swing-up, all parameters wrong'};
-style = {'-o', '--s', '-.^', ':d'};
-for s = 1:2
-    subplot(1,3,s); hold on; grid on;
-    for i = 1:4, plot(ranges, 100*good(i,:,s)./used, style{i}, 'LineWidth', 1.6); end
-    axis([0 max(ranges)+2 0 105]); xlabel('Largest change in each parameter [%]'); ylabel('Arms that worked [%]');
-    title(test{s}); legend(names, 'Location', 'southwest');
-end
-subplot(1,3,3); bar(100*single/nOne); grid on;
-set(gca, 'XTick', 1:9, 'XTickLabel', labels); ylim([0 105]);
-xlabel('The one wrong parameter'); ylabel('Swing-ups that worked [%]');
-title(sprintf('Swing-up, one parameter within %d%%', oneRange)); legend(names, 'Location', 'southoutside', 'Orientation', 'horizontal');
-print(fig, fullfile(outdir, 'wrong_params.png'), '-dpng', '-r150');
+plot_wrong_params();
 fprintf('\nSaved wrong_params.png, two CSV tables and wrong_params.mat in results.\n');

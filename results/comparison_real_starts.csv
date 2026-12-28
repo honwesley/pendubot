@@ -1,0 +1,9 @@
+set,controller,ideal_worked,real_worked,real_still_up,starts,ideal_median_s,real_median_s
+Balance only,LQR,72,68,68,100,1.061,0.9495
+Balance only,PID,75,73,74,100,3.299,2.983
+Balance only,Fuzzy,72,70,70,100,1.079,0.9545
+Balance only,NMPC,80,79,79,100,1.054,0.96
+Swing-up,LQR,50,50,50,50,2.316,2.868
+Swing-up,PID,50,50,50,50,5.056,5.587
+Swing-up,Fuzzy,50,50,50,50,2.696,2.889
+Swing-up,NMPC,49,50,50,50,2.533,2.243

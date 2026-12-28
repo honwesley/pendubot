@@ -12,7 +12,7 @@
 % no motor model. 8000 counts is the example encoder, Omron E6B2-CWZ1X (2000 P/R, times 4).
 % The Kalman filter is given the exact torque and the exact plant parameters.
 
-clear time count n word t
+clear time count n word t X
 counts = [2.^(6:10) 8000];                                  % counts per turn
 nStart = 10;
 p = params();  c = controller_params(p);
@@ -71,16 +71,5 @@ for s = 1:2
 end
 save(fullfile(outdir, 'encoder_limit.mat'), 'counts', 'nStart', 'names', 'ests', 'tests', 'time', 'count');
 
-fig = figure('Color', 'w', 'Position', [100 100 1000 650]);
-for e = 1:2
-    for s = 1:2
-        subplot(2, 2, 2*(e-1) + s);
-        semilogx(counts, 100*squeeze(count(:,e,:,s)).'/nStart, '-o', 'LineWidth', 1.6); grid on;
-        axis([min(counts) max(counts) 0 105]); set(gca, 'XTick', counts, 'XTickLabel', cellstr(num2str(counts(:))));
-        xlabel('Encoder counts per turn'); ylabel('Starts that worked [%]');
-        title(sprintf('%s: %s', estNames{e}, tests{s}));
-        if e == 1 && s == 1, legend(names, 'Location', 'southeast'); end
-    end
-end
-print(fig, fullfile(outdir, 'encoder_limit.png'), '-dpng', '-r150');
+plot_noise_encoder('encoder');
 fprintf('\nSaved encoder_limit.csv, encoder_limit.mat and encoder_limit.png in results.\n');

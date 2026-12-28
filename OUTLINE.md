@@ -4,11 +4,11 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 7, 10 and 12.2. **Left:** the rest of sections 8 to 19.
+**Done:** sections 2 to 8, 10, 12 and 15.1. **Left:** the rest of sections 9 to 19.
 
 **Who does what now**
 - **Joyce:** section 13 first, then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** sections 8 and 12, then 15 to 19
+- **Wesley:** section 8, then 15 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -48,12 +48,12 @@ Simulation and modeling only. Nothing gets built or bought.
 Sections 8 to 13 are all required and all done on a computer.
 
 **8. Realistic simulation** (Wesley)
-- 8.1 Sensor noise and a state estimator
-- 8.2 Motor and encoder models
-- 8.3 Friction and time delay tests
-- 8.4 Everything at once
-- 8.5 Wrong parameters: vary masses, lengths and friction
-- 8.6 Recovery map: which starting angles each controller can save
+- ✅ 8.1 Sensor noise and a state estimator
+- ✅ 8.2 Motor and encoder models
+- ✅ 8.3 Friction and time delay tests
+- ✅ 8.4 Everything at once
+- ✅ 8.5 Wrong parameters: vary masses, lengths and friction
+- ✅ 8.6 Recovery map: which starting angles each controller can save
 
 **9. Embedded code** (Joyce)
 - 9.1 Controller in C, tested against MATLAB
@@ -70,7 +70,7 @@ Sections 8 to 13 are all required and all done on a computer.
 - 11.2 Stress check of the links
 
 **12. Tools** (Wesley)
-- 12.1 Automatic tests on GitHub
+- ✅ 12.1 Automatic tests on GitHub
 - ✅ 12.2 MATLAB app with sliders (`pendubot_app`)
 
 **13. MuJoCo simulation** (Joyce)
@@ -85,7 +85,7 @@ Sections 8 to 13 are all required and all done on a computer.
 - 14.3 Compare it with the other four
 
 **15. Web demo** (Wesley, on the portfolio site)
-- 15.1 Match it to the final controllers
+- ✅ 15.1 Match it to the final controllers (`web/`)
 - 15.2 Test it and publish
 
 **16. Poster and slides** (Wesley, started with placeholders)

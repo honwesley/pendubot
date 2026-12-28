@@ -28,9 +28,12 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Comparison over many starts | Done |
 | Added-mass test | Done |
 | MATLAB app | Done, gives the same results as the scripts |
+| Automatic tests | Done. The quick checks run [on GitHub](https://github.com/honwesley/pendubot/actions/workflows/tests.yml) when the code changes |
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
-| Sensors, motor, C code, 3D model, MuJoCo, automatic tests and more | Next, see sections 8 to 13 of `OUTLINE.md` |
-| Reinforcement learning controller, web demo, poster and slides | Planned, see sections 14 to 16 of `OUTLINE.md` |
+| Realistic simulation: sensor noise, encoders, motor, delay, dry friction, all at once, wrong parameters, recovery map | Done |
+| C code, 3D model, MuJoCo and more | Next, see sections 9 to 13 of `OUTLINE.md` |
+| Web demo | Ready in `web/`, not on the portfolio site yet |
+| Reinforcement learning controller, poster and slides | Planned, see sections 14 and 16 of `OUTLINE.md` |
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
 | Final check and version 1.0 | Planned |
 | Launch video | Last step |
@@ -68,6 +71,11 @@ check_controllers       % LQR, PID and fuzzy side by side
 check_nmpc              % NMPC against LQR, takes a few minutes
 compare_controllers     % all four on the same tests, takes several minutes
 check_added_mass        % unknown mass on the arm, takes 5 to 10 minutes
+
+check_noise_seeds       % sensor noise, 10 minutes or more
+check_encoder_limit     % coarser and coarser encoders
+check_motor_seeds       % motor model, 10 minutes or more
+run_section8            % delay, friction, all effects at once, recovery map, wrong parameters: 1 to 2 hours
 
 cd ../simulink
 test_simulink_plant     % Simulink plant against ode45
@@ -146,6 +154,59 @@ NMPC loses its lead as the mass grows, because it plans with the wrong model. PI
 
 ![Added-mass results](results/added_mass.png)
 
+**More realistic conditions.** The same 150 starts, now with sensor noise (0.1 deg), 8000-count encoders, speeds estimated by a Kalman filter, a motor model on 24 V, torque arriving 2 ms late and 1 mN·m of dry friction at each joint. These values are assumed or come from example datasheets.
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Balanced, ideal | 72 of 100 | 75 of 100 | 72 of 100 | 80 of 100 |
+| Balanced, realistic | 68 of 100 | 73 of 100 | 70 of 100 | 79 of 100 |
+| Swing-ups, ideal | 50 of 50 | 50 of 50 | 50 of 50 | 49 of 50 |
+| Swing-ups, realistic | 50 of 50 | 50 of 50 | 50 of 50 | 50 of 50 |
+
+All four hold up well, but the motor works harder. In the 5 deg test, RMS torque rises from about 0.09 N·m to between 0.22 and 0.33 N·m.
+
+![Ideal and realistic results side by side](results/comparison_real.png)
+
+**Sensors and motor**, tested separately:
+
+- **Angle noise:** with speeds from a simple filter, all four controllers pass every run with up to 0.1 deg of noise. A Kalman filter raises that to 0.2 deg.
+- **Encoders:** with the Kalman filter, all four pass every run at 8000 counts per turn. At 1024 counts only one run fails, an LQR balance start.
+- **Motor:** all 320 runs with the example motor work, and the voltage stays under 9 V of the 24 V available.
+
+The Kalman filter knows the exact arm and torque here, so these are best-case numbers.
+
+![Noise test](results/noise_seeds.png)
+
+**Late torque and dry friction**, each tested alone with perfect sensors:
+
+- **Late torque:** from a 5 deg start, LQR and NMPC settle within 2 deg with up to 9 ms of delay, PID and fuzzy with up to 8 ms. Past that the arm wobbles, and it falls by 25 ms.
+- **Dry friction:** with 3 mN·m at both joints, no controller settles within 2 deg, though most runs stay up and wobble. The elbow causes this, because no motor acts there.
+
+![Torque delay](results/delay.png)
+
+![Dry friction](results/friction.png)
+
+**Wrong parameters.** The controllers keep the assumed values while the real arm's masses, lengths, inertias and friction all differ, for 100 different arms per row. Swing-ups that worked:
+
+| Largest change | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| ±5% | 99 of 100 | 96 of 100 | 99 of 100 | 99 of 100 |
+| ±10% | 97 of 100 | 93 of 100 | 98 of 100 | 97 of 100 |
+| ±20% | 93 of 100 | 91 of 100 | 85 of 100 | 90 of 100 |
+| ±30% | 83 of 100 | 81 of 100 | 65 of 100 | 72 of 100 |
+
+Balancing from 5 deg is much easier and works for at least 98 of 100 arms even at ±30%. Changed one at a time, the length of link 1 matters most overall.
+
+![Wrong parameters](results/wrong_params.png)
+
+**Recovery map.** Which starting angles each controller can save, from rest, out of 441 on a grid of ±40 deg on link 1 and ±60 deg on link 2:
+
+| LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|
+| 43.8% | 46.0% | 43.3% | 50.6% |
+
+![Recovery map](results/recovery_map.png)
+
 **NMPC against LQR from larger leans.** For small leans they behave almost the same. NMPC recovers from larger ones, because it plans around the torque limit:
 
 | Lean on link 1 | LQR | NMPC |
@@ -179,6 +240,7 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `results/` | Figures and videos |
 | `cad/` | Draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
 | `pcb/` | Controller schematic and board in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
+| `web/` | Browser version of the simulation, checked against the MATLAB numbers |
 | `firmware/` | Unfinished [draft of the controllers in C](firmware/README.md) |
 | `drafts/` | Unfinished [stress check and 3D model notes](drafts/simscape_and_stress/README.md) |
 | `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |
