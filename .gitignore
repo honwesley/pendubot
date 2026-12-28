@@ -5,3 +5,9 @@ slprj/
 *.slx.original
 *.asv
 .DS_Store
+
+# MuJoCo local build and Python environment
+.venv/
+__pycache__/
+*.pyc
+mujoco/libpendubot.so
