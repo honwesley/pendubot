@@ -22,7 +22,8 @@ This project is simulation and modeling only. Last updated: December 28, 2026. C
 - **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 93 of 100 swing-ups work. At 30 percent it is 65 to 83, while balancing hardly changes (section 12).
 - **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
-- **A second simulator agrees with MATLAB.** In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with a draft C version of the controllers (section 14).
+- **Two more simulators agree with MATLAB.** In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with a draft C version of the controllers (section 14). Simscape Multibody, in Wesley's MATLAB, gives the same fall and the same LQR swing-up time (section 15).
+- **The links look strong enough.** The highest stress estimated in link 1 is 11.3 MPa, about 21 times below the yield strength of the aluminum. The worst loads come from a fall with the motor off, not from a controller. Impacts, screw contact and fatigue are not included (section 15).
 
 **These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
 
@@ -1383,15 +1384,97 @@ The swing-up times are the same as in the table. After the push, LQR, fuzzy and 
 
 **The controller runs should be repeated** when the C code is finished and checked against MATLAB (outline section 9.1).
 
-## 15. What is still open
+## 15. 3D model and stress check
 
-**Sections 9, 11, 14 and 16 to 19 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
+**A 3D model built from the CAD moves the same way as the equations, and link 1 is far stronger than the simulated loads need.** The first part ran in Wesley's MATLAB. The stress calculation uses loads from Wesley's MATLAB, but was run in Python.
+
+### 3D model in Simscape Multibody
+
+Simscape Multibody is MATLAB's own tool for simulating connected parts. The model combines the CAD shapes, two joints and the same controller block as the Simulink model. **The CAD shapes are only for looks.** The masses still come from `matlab/params.m`, so they are assumptions here too.
+
+![The arm in Simscape Multibody during the swing-up, 1.33 s after the start](figures/simscape_arm.png)
+
+*The arm in Simscape Multibody during the swing-up, 1.33 s after the start.*
+
+**All 7 checks passed.** Two of them repeat a 2 s fall with the motor off, from 0.3 rad and 0.2 rad. The other five are from a 10 s LQR swing-up from hanging.
+
+**Simscape against the project's equations in MATLAB:**
+
+| Check | Result | Limit |
+|---|---|---|
+| Fall with solid-bar masses, largest angle difference | 5.0e-7 rad | 1e-4 rad |
+| Fall with CAD masses, largest angle difference | 2.8e-6 rad | 1e-4 rad |
+| Swing-up, largest angle difference in the first second | 2.1e-7 rad | 1e-3 rad |
+| Swing-up, difference in time to stay within 2 deg | 0 s | 0.02 s |
+| Swing-up, final angle error | 1.2e-11 deg | 0.1 deg |
+| Swing-up, torque over the 3 N·m limit | 0 N·m | 1e-9 N·m |
+| Swing-up, ends in balance mode | Yes | Yes |
+
+Both versions stay within 2 deg from 2.284 s. The [video](../results/simscape_swingup.mp4) shows the first 6 s with the CAD arm.
+
+![The 2 s fall in Simscape and from the equations, with both sets of masses](../results/simscape_fall.png)
+
+*The 2 s fall in Simscape and from the equations, with both sets of masses. The curves lie on top of each other.*
+
+![LQR swing-up in Simscape and in plain MATLAB](../results/simscape_swingup.png)
+
+*LQR swing-up in Simscape and in plain MATLAB. The torque is from Simscape.*
+
+### Loads on link 1
+
+`matlab/link_loads.m` works out the forces in the arm from the simulated motion, over 8 s runs. It covers a swing-up with each controller, and a fall from 5 deg with the motor off.
+
+Largest loads on link 1 with the solid-bar masses. Forces are in N, and bending and twist in N·m.
+
+| Run | Elbow force | Pull | Bending in plane | Bending out of plane | Twist |
+|---|---|---|---|---|---|
+| LQR | 17.4 | 18.2 | 3.01 | 0.245 | 0.155 |
+| PID | 17.4 | 18.2 | 3.01 | 0.245 | 0.155 |
+| Fuzzy | 15.4 | 18.2 | 3.01 | 0.199 | 0.134 |
+| NMPC | 17.3 | 18.2 | 3.01 | 0.245 | 0.155 |
+| Fall, motor off | 67.5 | 83.1 | 0.51 | 0.968 | 0.132 |
+
+**Falling loads the arm much more than any controller does.** The elbow force reaches 67.5 N in the fall, against at most 17.4 N in the swing-ups. That force also bends link 1 out of its plane, because link 2 sits 14.35 mm in front of it. In the swing-ups, the motor torque causes most of the bending.
+
+![Elbow force in each run](../results/link_loads.png)
+
+*Elbow force in each run. With the CAD masses only LQR and the fall were run, because PID was not tuned for them.*
+
+### Stress in link 1
+
+The largest value of each load was used, as if they all happened at the same moment. That overestimates the stress in these runs. A hand calculation for a plain bar was compared with a finite element model of the CAD link, which splits the part into small pieces and includes its holes. The columns are for the two sets of masses, and the plain bar has no holes, so it has no value there.
+
+**Stress in link 1 in MPa, by hand and with finite elements (FE):**
+
+| Stress | Solid bar, hand | Solid bar, FE | CAD, hand | CAD, FE |
+|---|---|---|---|---|
+| Pull, mid-link | 0.26 | 0.26 | 0.14 | 0.14 |
+| Bending in plane, mid-link | 1.10 | 1.10 | 1.08 | 1.08 |
+| Bending out of plane, mid-link | 2.84 | 2.84 | 1.60 | 1.60 |
+| Highest, at a screw hole | None | 11.3 | None | 6.6 |
+| Yield divided by highest | None | 21 | None | 36 |
+
+**The highest stress is 11.3 MPa, about 21 times below the yield strength.** Yield is where aluminum starts to bend permanently. The 240 MPa used here is a published minimum for 6061-T6. Four meshes gave 10.5, 11.0, 11.2 and 11.3 MPa as the pieces at the holes got smaller, and the last step changed the peak by only 1 percent.
+
+![Stress in link 1](../results/link_fea.png)
+
+*Stress in link 1. The highest values are at the screw holes. The two color scales are different.*
+
+**This is an estimate for link 1 only.** It has these limits:
+
+- Link 2, the shafts, the screws and the stand were not checked.
+- Screw contact and tightening, impacts and fatigue were left out.
+- The masses and the 8 mm gap between the links are assumed.
+- Only one fall was simulated for each set of masses. Another start could load the link more.
+
+## 16. What is still open
+
+**Sections 9, 14 and 16 to 19 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
-| 11 | 3D model in Simscape Multibody and a stress check of the links | Wesley |
 | 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four | Wesley |
 | 16 | One-page poster and slides | Wesley |
 | 17 | This report: add the new results, update the summary and limits, final read-through | Wesley |
@@ -1402,7 +1485,7 @@ The swing-up times are the same as in the table. After the push, LQR, fuzzy and 
 
 ### Scripts
 
-Run the first group from `matlab/` and the second from `simulink/`. They need MATLAB with Simulink and Control System Toolbox. Every PASS line passed on Wesley's computer.
+Run the first group from `matlab/` and the second from `simulink/`. They need MATLAB with Simulink and Control System Toolbox, and `test_simscape` also needs Simscape Multibody. Every PASS line passed on Wesley's computer.
 
 **Test scripts and what they check:**
 
@@ -1426,6 +1509,7 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `compare_controllers_real` | All four with every effect on | None |
 | `check_wrong_params` | All four with wrong arm parameters | 2 |
 | `recovery_map` | Starting angles each controller saves | None |
+| `link_loads` | Largest loads on link 1 | None |
 | `run_all_checks` | The three main checks at once | 21 |
 | `check_app` | The app against the scripts | 8 |
 | `test_simulink_plant` | Simulink plant against `ode45` | 3 |
@@ -1433,6 +1517,7 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `test_lqr_simulink` | LQR tests in Simulink | 2 |
 | `test_controllers_simulink` | LQR, PID and fuzzy in Simulink | 9 |
 | `test_nmpc_simulink` | NMPC in Simulink | 3 |
+| `test_simscape` | Simscape arm against the equations | 7 |
 
 ### Main model files
 
@@ -1454,6 +1539,10 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `matlab/pendubot_app.m` | The app with sliders |
 | `simulink/pendubot_plant.slx` | Simulink plant |
 | `simulink/pendubot_closed_loop.slx` | Simulink plant with the controller |
+| `simulink/build_simscape_model.m` | Builds the Simscape arm |
+| `matlab/params_cad.m` | Parameters with the CAD masses |
+| `matlab/joint_forces.m` | Forces in the joints |
+| `cad/link_fea.py` | Finite element stress check, in Python |
 | `docs/derivation.md` | Equations of motion |
 | `cad/CAD_NOTES.md` | CAD dimensions and Onshape steps |
 
@@ -1501,6 +1590,7 @@ Install the Python packages `mujoco` and `numpy` first. The two controller scrip
 | [`results/final_fuzzy.mp4`](../results/final_fuzzy.mp4) | Fuzzy: swing-up, balance and push |
 | [`results/final_nmpc.mp4`](../results/final_nmpc.mp4) | NMPC: swing-up, balance and push |
 | [`results/mujoco_swingup.mp4`](../results/mujoco_swingup.mp4) | All four in MuJoCo: swing-up, balance and push |
+| [`results/simscape_swingup.mp4`](../results/simscape_swingup.mp4) | LQR swing-up with the CAD arm in Simscape |
 | `results/swingup_simulink.mp4` | Swing-up with LQR in Simulink |
 | `results/nmpc_swingup.mp4` | Swing-up with NMPC |
 | `results/lqr_lean.mp4` | LQR from a 20 deg lean, 5 s long |
@@ -1533,3 +1623,4 @@ Install the Python packages `mujoco` and `numpy` first. The two controller scrip
 | December 28, 2026 | Clearer figures for noise, encoder and wrong parameters, with the same numbers |
 | December 28, 2026 | MuJoCo simulation: the model, the check against MATLAB and the controller runs, with the video still pending |
 | December 28, 2026 | Video of the MuJoCo simulation, and owners of the remaining work matched to the outline |
+| December 28, 2026 | 3D model in Simscape Multibody and the stress check of link 1 |

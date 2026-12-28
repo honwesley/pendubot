@@ -13,6 +13,7 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | [All four side by side](results/final_compare.mp4) | The same run for every controller |
 | [32 deg lean](results/final_lean32.mp4) | NMPC recovers, the others fall. Half speed |
 | [LQR](results/final_lqr.mp4), [PID](results/final_pid.mp4), [fuzzy](results/final_fuzzy.mp4), [NMPC](results/final_nmpc.mp4) | One controller each, with angle and torque plots |
+| [3D model](results/simscape_swingup.mp4) | LQR swing-up with the CAD shapes, from the Simscape model |
 | [MuJoCo](results/mujoco_swingup.mp4) | All four in a separate physics engine, using the draft C controllers |
 
 All videos are simulations with assumed masses, friction and torque limit.
@@ -27,7 +28,7 @@ All videos are simulations with assumed masses, friction and torque limit.
 | LQR balance and disturbance tests | Done |
 | PID and fuzzy | Done |
 | NMPC | Done |
-| Draft CAD model | Done, not used in the simulation |
+| Draft CAD model | Done. Its shapes are used in the 3D model, its masses are not used in the main results |
 | Comparison over many starts | Done |
 | Added-mass test | Done |
 | MATLAB app | Done, gives the same results as the scripts |
@@ -35,7 +36,9 @@ All videos are simulations with assumed masses, friction and torque limit.
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
 | Realistic simulation: sensor noise, encoders, motor, delay, dry friction, all at once, wrong parameters, recovery map | Done |
 | MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. To be repeated with the final C code |
-| C code, 3D model and stress check | Next, see sections 9 and 11 of `OUTLINE.md` |
+| 3D model in Simscape Multibody | Done, matches the equations |
+| Stress check of link 1 | Done, about 1/21 of the yield strength |
+| C code | Next, see section 9 of `OUTLINE.md` |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
 | Reinforcement learning controller | Planned, see section 14 of `OUTLINE.md` |
@@ -89,6 +92,10 @@ test_lqr_simulink       % Simulink balance and pulse tests
 test_controllers_simulink   % LQR, PID and fuzzy in Simulink
 test_nmpc_simulink          % NMPC in Simulink
 open_system('pendubot_closed_loop')
+
+build_simscape_model        % 3D model, needs Simscape Multibody
+test_simscape               % 3D model against the equations
+simscape_video              % 3D swing-up video
 ```
 
 Run `init_pendubot` before opening a model by hand.
@@ -109,7 +116,7 @@ python3 mujoco/record_video.py        # the MuJoCo video
 
 ## Results
 
-Simulation only, with the solid-bar masses. Everything is from MATLAB R2026b except the MuJoCo table.
+Simulation only, with the solid-bar masses. Everything is from MATLAB R2026b except the MuJoCo table and the finite element stresses, which come from Python.
 
 | Check | Result |
 |---|---|
@@ -237,6 +244,14 @@ Balancing from 5 deg is much easier and works for at least 98 of 100 arms even a
 
 The MuJoCo times come from a run on a cloud computer with MuJoCo 4.2.0. They match because both use the same assumed masses, friction and torque limit, so this checks the equations and the code, not a real arm.
 
+**3D model in Simscape Multibody.** A second model that works out the motion from the bodies and joints, with the shapes from the CAD draft and the same assumed masses. In a 2 s fall, its angles stay within 5.0e-7 rad of the equations. The LQR swing-up gets within 2 deg at 2.28 s in both.
+
+![Simscape against the equations](results/simscape_swingup.png)
+
+**Stress in link 1.** The largest loads come from a fall with the motor off, not from the swing-up: 67.5 N at the elbow, against 17.4 N at most in a swing-up. With all the peak loads at once, the highest stress is 11.3 MPa, at a screw hole. That is about 1/21 of the 240 MPa yield strength of 6061-T6 aluminum. The loads come from MATLAB and the stress from a finite element run in Python. Impacts, fatigue and screw contact are not included.
+
+![Stress in link 1](results/link_fea.png)
+
 **NMPC against LQR from larger leans.** For small leans they behave almost the same. NMPC recovers from larger ones, because it plans around the torque limit:
 
 | Lean on link 1 | LQR | NMPC |
@@ -272,7 +287,8 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `pcb/` | Controller schematic and board in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
 | `web/` | Browser version of the simulation, checked against the MATLAB numbers |
 | `firmware/` | Unfinished [draft of the controllers in C](firmware/README.md) |
-| `drafts/` | Unfinished [stress check and 3D model notes](drafts/simscape_and_stress/README.md) |
+| `mujoco/` | The arm in MuJoCo, with its checks and [setup steps](mujoco/README.md) |
+| `drafts/` | Old drafts, out of date |
 | `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |
 | `docs/derivation.md` | Equations of motion and linear model |
 | `OUTLINE.md` | Short to-do list |

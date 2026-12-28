@@ -4,11 +4,11 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 8, 10, 12, 13 and 15. **Left:** 9, 11, 14 and 16 to 19.
+**Done:** sections 2 to 8, 10 to 13 and 15. **Left:** 9, 14 and 16 to 19.
 
 **Who does what now**
 - **Joyce:** section 9. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** sections 11 and 14, then 16 to 19
+- **Wesley:** section 14, then 16 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -66,8 +66,8 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 10.4 Board checks and exports
 
 **11. 3D model and stress** (Wesley)
-- 11.1 3D model in Simscape Multibody from the CAD
-- 11.2 Stress check of the links
+- ✅ 11.1 3D model in Simscape Multibody from the CAD
+- ✅ 11.2 Stress check of the links
 
 **12. Tools** (Wesley)
 - ✅ 12.1 Automatic tests on GitHub
@@ -93,8 +93,8 @@ Sections 8 to 13 are all required and all done on a computer.
 - 16.1 One-page poster (`poster/`)
 - 16.2 Slides (`slides/`)
 
-**17. Report** (Wesley, `report/` already covers sections 2 to 8, 10 and 12)
-- 17.1 Add the results from sections 9, 11, 13 and 14
+**17. Report** (Wesley, `report/` already covers sections 2 to 8, 10, 12 and 13)
+- 17.1 Add the results from sections 9, 11 and 14
 - 17.2 Update the summary, limits and open items
 - 17.3 Final read-through and PDF
 

@@ -56,6 +56,12 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/check_wrong_params.m`, `matlab/vary_params.m`, `matlab/plot_wrong_params.m` | Section 8.5: the test, the changed arms, and the figure |
 | `matlab/recovery_map.m` | Section 8.6: which starting angles each controller can save |
 | `matlab/run_section8.m`, `matlab/count_real_starts.m` | Run 8.3 to 8.6 in a row, and count the starts that worked |
+| `matlab/run_section11.m` | Section 11: runs `link_loads`, `build_simscape_model` and `test_simscape` |
+| `simulink/build_simscape_model.m`, `simulink/pendubot_simscape.slx` | Section 11.1: the script and the 3D model it builds |
+| `simulink/test_simscape.m`, `simulink/simscape_video.m` | Section 11.1: 7 checks against the equations, and the video |
+| `cad/export_simscape.py`, `cad/step/simscape/` | Section 11.1: exports the CAD shapes for the 3D model |
+| `matlab/link_loads.m`, `matlab/joint_forces.m`, `matlab/params_cad.m` | Section 11.2: loads on link 1 and the hand calculation |
+| `cad/link_fea.py` | Section 11.2: finite element run in Python |
 | `matlab/export_mujoco_reference.m` | Section 13.2: saves the MATLAB data for the MuJoCo checks in `mujoco/reference/` |
 | `mujoco/README.md` | Section 13: setup, build and run steps |
 | `mujoco/pendubot.xml`, `mujoco/view_model.py` | Section 13.1: the MuJoCo arm and a viewer |
@@ -140,13 +146,13 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 8 Realistic simulation | Done in Wesley's MATLAB |
 | 9 Embedded code | **Joyce's work now.** Start at 9.1. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
-| 11 3D model and stress | Wesley's part. Drafts only |
+| 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
 | 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeat 13.3 and 13.4 after 9.1 |
 | 14 Reinforcement learning controller | Wesley's part. Not started. 13.1 and 13.2, which it needs, are done |
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9, 11, 13 and 14 are placeholders |
-| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8, 10 and 12. The remaining results still have to be added |
+| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8, 10, 12 and 13. The remaining results still have to be added |
 | 18 Final check and release | Wesley's part. Not started |
 | 19 Launch video | Wesley's part. Planned only. Always the last step |
 
@@ -231,7 +237,7 @@ The draft CAD in `cad/` includes guessed hubs, encoders and fasteners, so it is 
 | Link 1 group | 0.5765 kg | 0.1467 m | 0.008302 kg·m² |
 | Link 2 group | 0.3449 kg | 0.1051 m | 0.003331 kg·m² |
 
-These come from `cad/CAD_NOTES.md`, so check there for the latest values. They are estimates too. To switch (a draft `params_cad.m` with these numbers is in `drafts/simscape_and_stress/`):
+These come from `cad/CAD_NOTES.md`, so check there for the latest values. They are estimates too. To switch (`matlab/params_cad.m` already has these numbers, and section 11 uses it):
 1. Set `m1`, `m2`, `r1`, `r2`, `I1` and `I2` in `matlab/params.m`, and say so in `p.massSource`.
 2. Retune PID as in 5.1. LQR, fuzzy and NMPC gains update by themselves.
 3. Rerun every script in 1.3 and sections 3 to 6. The arm needs more torque, so the 3 N·m limit will matter more.
@@ -615,7 +621,7 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does sections 11, 14 and 16 to 19, and has finished 8, 10, 12, 13.4 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does sections 14 and 16 to 19, and has finished 8, 10, 11, 12, 13.4 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. The launch video, 19, is always last.
 
@@ -933,32 +939,64 @@ The board connects to the arm with three D-sub connectors: 5W5 for the motor and
 
 ## 11. 3D model and stress
 
+**Wesley's part. Done.** The final files are listed below. `drafts/simscape_and_stress/` only keeps old drafts, and its numbers are out of date. `run_section11` in `matlab/` reruns the MATLAB part and saves the text in `results/section11_log.txt`.
+
 ### 11.1 3D model in Simscape Multibody
-A second, independent model of the arm, and a better-looking animation. Wesley's MATLAB has Simscape Multibody.
-1. Load the STEP parts from `cad/step/` with File Solid blocks, and join them with two Revolute Joint blocks.
-2. First set each link's mass, center of mass and inertia to the values in `params.m`, not the ones from the CAD shape. Then both models describe the same arm.
-3. Match the convention in 1.2: zero is straight up, positive is clockwise.
-4. Drop the arm from the same start in both models and compare the angles over 2 s.
-5. After that matches, the CAD masses can be tried as in 2.3.
+**Done in Wesley's MATLAB, 7 of 7 checks passed.** A second model of the arm. Simscape works out the motion from the bodies and joints, so it checks the equations independently.
 
-**Draft layout only.** No Simscape model or script exists yet. Read `drafts/simscape_and_stress/README.md` first. It gives a frame layout that matches the angle convention, checked in another simulator (MuJoCo): a 2 s fall agreed with the project equations to about 5e-8. Next step: write the script that builds the model.
+```matlab
+cd simulink
+build_simscape_model    % builds pendubot_simscape.slx, needs Simscape Multibody
+test_simscape           % 7 checks
+simscape_video          % saves results/simscape_swingup.mp4
+```
 
-**Done when:** the two models agree on the 2 s fall, and there is a video of the CAD arm swinging up.
+| Check | Result | Limit |
+|---|---|---|
+| 2 s fall, solid-bar masses, largest angle difference | 5.0e-7 rad | 1e-4 |
+| 2 s fall, CAD masses, largest angle difference | 2.8e-6 rad | 1e-4 |
+| LQR swing-up, first 1 s, largest angle difference | 2.1e-7 rad | 1e-3 |
+| LQR swing-up, time to stay within 2 deg | 2.284 s in both | 0.02 s apart |
+
+The other three checks are the final angle, the torque limit and the final mode. The limits are test choices.
+
+- The CAD shapes are for looks only. Masses, centers of mass and inertias come from `params.m`, so both models describe the same arm.
+- `cad/export_simscape.py` makes the shape files in `cad/step/simscape/`. Rerun it if the CAD changes.
+- The video is drawn in a normal figure, because Mechanics Explorer needs Java, which Wesley's MATLAB does not have.
+
+Files in `results/`: `simscape_check.csv`, `simscape_fall.png`, `simscape_swingup.png` and `simscape_swingup.mp4`.
 
 ### 11.2 Stress check of the links
-1. Work out the largest joint forces and moments from the simulated swing-up.
-2. Do a hand calculation first. For bending in the plane of motion, `stress = M/(t*w^2/6)`. With 1/4 in thickness and 2 in width, 3 N·m gives only about 1.1 MPa, before counting holes. Add the out-of-plane bending too, because link 2 sits 14.35 mm in front of link 1.
-3. Compare with a finite element run on the CAD link, for example in FreeCAD, which is free. Refine the mesh until the answer stops changing.
-4. Look up the 6061-T6 yield strength and give the safety factor.
+**Done for link 1.** `link_loads` ran in Wesley's MATLAB. It gets the joint forces from the simulated motion and does the hand calculation. `cad/link_fea.py` is the finite element run, done in Python in the cloud. It reads `results/link_loads.csv`.
 
-The links are probably much stronger than they need to be. A good follow-up is a lighter link, with its new masses run through the simulation.
+**Loads.** The worst case is a fall from 5 deg with the motor off, not the swing-up. The elbow force is 67.5 N in the fall and at most 17.4 N in a swing-up.
 
-**Draft, nearly done.** The files are in `drafts/simscape_and_stress/`. Read the `README.md` there first, because it says what was and wasn't checked. They have only run in Octave and Python, not MATLAB.
-- `link_loads.m` gets the joint forces from the LQR swing-up and does the hand calculation. `link_fea.py` is the finite element run.
-- Draft numbers, with the solid-bar masses: at the middle of the link, bending is 1.10 MPa in plane and 0.72 MPa out of plane, by hand and by finite elements. The peak is 3.4 MPa at a screw hole, about 1/70 of the 240 MPa minimum yield strength.
-- Next step: run `link_loads` in MATLAB and compare it with the saved CSV file.
+| Largest load on link 1 | Solid-bar masses | CAD masses |
+|---|---|---|
+| Pull along the link | 83.1 N | 45.9 N |
+| Bending in the plane of motion | 3.01 N·m | 2.95 N·m |
+| Bending out of the plane | 0.97 N·m | 0.54 N·m |
+| Twist | 0.16 N·m | 0.15 N·m |
 
-**Done when:** the hand and finite element results are compared in one table, with the loads and assumptions listed.
+**Stress at the middle of link 1.** The hand and finite element results agree to every digit shown:
+
+| | Solid-bar masses | CAD masses |
+|---|---|---|
+| Pull | 0.26 MPa | 0.14 MPa |
+| Bending in the plane | 1.10 MPa | 1.08 MPa |
+| Bending out of the plane | 2.84 MPa | 1.60 MPa |
+| **Peak, at a screw hole, finite elements only** | **11.3 MPa** | **6.6 MPa** |
+| Share of the 240 MPa yield strength | About 1/21 | About 1/36 |
+
+The last mesh refinement changed the solid-bar peak by about 1%.
+
+**Limits, to state with the result:**
+- Only link 1 was checked, with runs of 8 s.
+- The peak loads are applied together, as if they happened at the same moment. That is on the safe side.
+- Impacts, fatigue, screw contact and screw preload are not included.
+- The masses are assumed. The yield strength is a published minimum for 6061-T6.
+
+Files in `results/`: `link_loads.csv`, `link_loads_runs.csv`, `link_loads.png`, `link_fea.csv` and `link_fea.png`.
 
 ---
 
@@ -1132,7 +1170,7 @@ A simple order: the problem, the model, the controllers, the comparison, what ha
 
 ## 17. Report
 
-The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8, 10 and 12, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
+The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8, 10, 12 and 13, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
 
 ### 17.1 Add the remaining results
 Add each part when it is finished and checked, not before:
@@ -1141,7 +1179,6 @@ Add each part when it is finished and checked, not before:
 |---|---|
 | 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
 | 11 | How the Simscape model compares with the equations, and the stress check |
-| 13 | How MuJoCo compares with MATLAB, and the four controllers in it |
 | 14 | How the learned controller was trained, and how it compares with the other four |
 
 - Use only numbers from finished runs. Do not copy the ones marked **reference** or draft in this file.

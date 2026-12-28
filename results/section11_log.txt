@@ -1,3 +1,7 @@
+NOTE, added by hand on 2026-12-28: this log is from the first run. The link loads below are final.
+The Simscape build stopped on a script error, which was then fixed. The second run built the model
+and passed 7 of 7. Its output, copied from MATLAB, is at the end of this file and in simscape_check.csv.
+
 MATLAB 26.2.0.3386108 (R2026b)
 
 ===== link_loads =====
@@ -51,3 +55,15 @@ Error in run_section11 (line 14)
                    ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Section 11 run finished. Log: results/section11_log.txt
+
+===== Second run, after the fix (copied from the MATLAB window) =====
+Built simulink/pendubot_simscape.slx with 38 CAD shapes
+PASS  Fall, solid bar masses: largest angle difference [rad] = 4.97e-07 (limit 0.0001)
+PASS  Fall, CAD estimate masses: largest angle difference [rad] = 2.76e-06 (limit 0.0001)
+PASS  Swing-up: final angle error [deg] = 1.18e-11 (limit 0.1)
+PASS  Swing-up: torque over the limit [N*m] = 0 (limit 1e-09)
+PASS  Swing-up: final mode is balance (0 = yes) = 0 (limit 0.5)
+PASS  Swing-up: Simscape vs MATLAB, first 1 s [rad] = 2.13e-07 (limit 0.001)
+PASS  Swing-up: difference in time to stay within 2 deg [s] = 0 (limit 0.02)
+      Within 2 deg from 2.284 s in Simscape, 2.284 s in plain MATLAB
+      Peak torque 3.000 and 3.000 N*m
