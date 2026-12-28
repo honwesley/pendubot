@@ -122,7 +122,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | **Joyce's next work.** Not finished |
 | 9 Embedded code | Joyce's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
-| 10 Electronics | Wesley's part, in progress |
+| 10 Electronics | Wesley's part. Parts and schematic done. PCB layout and board checks not started |
 | 11 3D model and stress | Joyce's work. Drafts only |
 | 12 Tools | Joyce's work. Not started |
 | 13 Launch video | Planned only. Always the last step |
@@ -623,10 +623,15 @@ Some parts have early drafts or first numbers, noted under each part. Treat them
 | PD13, PD14, PD15 | Hall sensors A, B, C |
 | PA2, PA3 | Serial port to the PC (USART2) |
 | PA11, PA12, PD0 | USB, USB present |
-| PA13, PA14 | Debug port |
+| PA13, PA14, PB3 | Debug port, debug trace (SWO) |
+| PB2 | BOOT1, held low |
 | PC10, PC11, PC12 | Start button (low is pressed), two LEDs |
 
-Wesley's board is still being designed, so ask Wesley whether any of these changed before relying on them. If `pcb/` exists in the repo, go by the files there.
+The schematic is finished, and `pcb/PIN_MAP.md` has the full pin table with timer names and conversions. If anything here differs from it, go by `pcb/PIN_MAP.md`.
+
+Two things the chip's code must do:
+- **After an emergency stop:** write every driver register again before restarting, because the stop also wipes the driver's settings.
+- **At start:** zero the encoders with the arm hanging at rest, because they only count changes in angle.
 
 **Rules for every part**
 - If a step needs a toolbox or program the user does not have, say so before starting.
@@ -732,7 +737,7 @@ Needs 9.1. Run the same C code on an emulated STM32F407 with Renode, which is fr
 2. Call the controller from a 1 kHz timer.
 3. Compare the torques with the MATLAB values.
 
-There is no encoder, speed estimate, motor, emergency stop or serial command code yet. Check the pins with Wesley before writing any.
+There is no encoder, speed estimate, motor, emergency stop or serial command code yet. Use `pcb/PIN_MAP.md` when writing any.
 
 Emulators are usually not cycle-accurate, so do not claim real timing from this.
 
@@ -742,27 +747,24 @@ Emulators are usually not cycle-accurate, so do not claim real timing from this.
 
 ## 10. Electronics
 
-**Wesley's part, in progress. Do not work on it.** The plan is here only so the other parts fit with it. The board is designed in KiCad and never ordered. The files will go in `pcb/`.
+**Wesley's part. Do not work on it.** It is here only so the other parts fit with it. The board is designed in KiCad 10 and never ordered. The files are in `pcb/`. Read `pcb/README.md` for what is assumed or not checked. Call it "designed and rule-checked, not built or tested".
 
 ### 10.1 Parts and requirements
-1. Write a one-page requirements list: supply voltage, two encoder inputs, motor driver, microcontroller, USB or debug port, emergency stop input.
-2. Choose real parts with datasheets. The microcontroller must match 9.2 and the example motor must match 8.2. The motor current decides the driver, trace widths and connectors.
-
-The parts and pins chosen so far are in the shared choices before section 8.
+**Done.** See `pcb/parts_list.csv` and `pcb/PIN_MAP.md`. The main choices are also in the shared choices before section 8.
 
 ### 10.2 Schematic
-Draw the schematic and run the electrical rules check (ERC).
+**Done.** Open `pcb/pendubot_controller.kicad_pro`, or read `pcb/pendubot_controller_schematic.pdf`. The electrical rules check (ERC) shows 0 errors. KiCad 10.0.0 also shows 6 harmless library warnings, for Q1 to Q6.
 
 ### 10.3 PCB layout
-Lay out the board and run the design rules check (DRC). The draft CAD leaves an 80 x 80 mm space for it.
+**Not started.** There is no board file yet. Lay out the board from the schematic and run the design rules check (DRC). The target is 80 x 80 mm with 4 layers, which fits the space in the draft CAD. `pcb/README.md` says how to continue.
 
 ### 10.4 Checks and exports
-Rerun both checks, then export pictures, a parts list and a STEP file for the CAD.
+**Not started.** Rerun both checks, then export pictures, a parts list and a STEP file for the CAD.
 
 ```bash
-kicad-cli pcb drc --exit-code-violations board.kicad_pcb
-kicad-cli pcb export step board.kicad_pcb
-kicad-cli pcb render -o board.png board.kicad_pcb
+kicad-cli pcb drc --exit-code-violations pendubot_controller.kicad_pcb
+kicad-cli pcb export step pendubot_controller.kicad_pcb
+kicad-cli pcb render -o board.png pendubot_controller.kicad_pcb
 ```
 
 **Done when:** ERC and DRC show no errors, or each remaining one is explained. Passing them does not prove the circuit works, so say it was rule-checked, not tested.
