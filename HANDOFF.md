@@ -51,6 +51,8 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
 | `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
 | `matlab/quick_check.m` | Section 1.3: one-minute check on a new computer, 10 PASS lines |
+| `matlab/run_all_checks.m` | Section 12.1: runs the quick checks, stops with an error if one fails |
+| `matlab/pendubot_app.m`, `matlab/check_app.m` | Section 12.2: the app with sliders, and its check, 8 PASS lines |
 | `simulink/init_pendubot.m` | Sets paths, `p`, `c`, `x0`, `tau_test`, `d2` |
 | `simulink/build_plant_model.m` | Builds `pendubot_plant.slx` from code |
 | `simulink/test_simulink_plant.m` | Simulink checks, 3 PASS lines |
@@ -124,7 +126,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 9 Embedded code | Joyce's work, after section 13. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
-| 12 Tools | Wesley's part. In progress |
+| 12 Tools | Wesley's part. 12.2 done. 12.1 passed on Wesley's Mac, but has not run on GitHub yet |
 | 13 MuJoCo simulation | **Joyce's work now.** Start at 13.1 |
 | 14 Reinforcement learning controller | Joyce's work. Not started. Needs 13 first |
 | 15 Web demo | Wesley's part. Not started. An older version is already on Wesley's site |
@@ -653,7 +655,7 @@ Two things the chip's code must do:
 
 ## 8. Realistic simulation
 
-**8.3 is not in the code yet.** `run_case_real.m` accepts `opt.delaySteps` and `opt.coulombFriction`, but nothing uses them. Setting them changes nothing, so a test would pass without testing anything. Add both effects first, then check that a large delay or friction really changes a run.
+**8.3 and later are being worked on now.** `run_case_real.m` now has the torque delay and Coulomb friction, but they are not confirmed in Wesley's MATLAB yet. Do not use numbers from them until this file says so.
 
 **Wesley's part, in progress.** Joyce already wrote code for 8.1 and 8.2, which is in `matlab/`: `run_case_real.m`, the two `ekf_*.m` files, the two `motor_*.m` files and their `check_*.m` scripts. It is being checked. Continue from those files instead of starting over. The steps below are the original plan.
 
@@ -847,14 +849,18 @@ The links are probably much stronger than they need to be. A good follow-up is a
 
 ## 12. Tools
 
-**Wesley's part, in progress.** The steps below are the original plan.
+**Wesley's part.** 12.2 is done and 12.1 is almost done.
 
 ### 12.1 Automatic tests on GitHub
 Run the MATLAB checks on every push. The repo is public, so GitHub's MATLAB actions license MATLAB and Simulink for free. MATLAB Coder and Compiler are not included.
-1. `validate_plant` starts with `clear`, which would wipe the variables of whatever calls it. Run each script inside its own small function.
-2. The check scripts print PASS or FAIL but do not stop on FAIL. Add `matlab/run_all_checks.m`, which runs them, captures the text with `evalc`, and calls `error` if any line starts with FAIL.
-3. Run only the quick ones: `quick_check`, `validate_plant` and `check_lqr`. Leave out `compare_controllers` and `check_added_mass`.
-4. Add `.github/workflows/tests.yml`:
+
+`matlab/run_all_checks.m` runs the three quick scripts and stops with an error if any of them fails. **It passed in Wesley's MATLAB, 3 of 3:** `quick_check` 10 of 10, `validate_plant` 6 of 6 and `check_lqr` 5 of 5.
+- `quick_check` runs in the base workspace, because Simulink reads `p`, `c` and `x0` from there. The others run in their own function, because `validate_plant` starts with `clear`.
+- It also counts the PASS lines, so a script that stops early or skips Simulink fails.
+- To add a check, add one row to the list in `run_all_checks.m`. Leave out the slow ones, `compare_controllers` and `check_added_mass`.
+- Running it redraws some figures in `results/`, so git may list them as changed.
+
+**Still to do:** push the workflow file and see it run on GitHub. It should run when `matlab/`, `simulink/` or the workflow file changes, or by hand from the Actions tab. The original plan for `.github/workflows/tests.yml` is below. If that file is in the repo, go by the file.
 
 ```yaml
 name: tests
@@ -877,9 +883,9 @@ This has not been run yet.
 **Done when:** the check is green on GitHub, and a deliberately broken gain on a test branch turns it red.
 
 ### 12.2 MATLAB app with sliders
-A small `uifigure` app in `matlab/pendubot_app.m`: choose the controller, starting angle, push size, added mass and torque limit, then press Run to see the animation and plots. Reuse `run_case.m`, `add_tip_mass.m` and the drawing code from `animate_pendubot.m`.
+**Done.** Run `pendubot_app` from the `matlab` folder. Choose the controller, starting angle, push size, added mass and torque limit, then press Run to see the animation and plots. It uses `run_case.m`, the same function as the check scripts.
 
-**Done when:** all four controllers run from the app and give the same results as the scripts.
+`check_app` sets the controls, presses Run and compares every state and torque with a direct `run_case` call. **It passed 8 of 8 in Wesley's MATLAB:** a swing-up and a run with all settings changed, for each controller. It saves a picture of the app as `results/app.png`.
 
 ---
 

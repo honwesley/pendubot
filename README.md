@@ -27,8 +27,9 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Draft CAD model | Done, not used in the simulation |
 | Comparison over many starts | Done |
 | Added-mass test | Done |
+| MATLAB app | Done, gives the same results as the scripts |
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
-| Sensors, motor, C code, 3D model, MuJoCo and more | Next, see sections 8 to 13 of `OUTLINE.md` |
+| Sensors, motor, C code, 3D model, MuJoCo, automatic tests and more | Next, see sections 8 to 13 of `OUTLINE.md` |
 | Reinforcement learning controller, web demo, poster and slides | Planned, see sections 14 to 16 of `OUTLINE.md` |
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
 | Final check and version 1.0 | Planned |
@@ -55,6 +56,8 @@ Needs MATLAB, Simulink and Control System Toolbox. Built in R2026b.
 ```matlab
 cd matlab
 quick_check             % start here: does everything work on this computer?
+pendubot_app            % app with sliders: pick a controller and settings, press Run
+run_all_checks          % the quick checks in one go
 make_videos             % all the final videos
 
 validate_plant          % plant checks

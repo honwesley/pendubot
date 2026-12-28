@@ -4,7 +4,7 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 7 and 10. **Left:** sections 8, 9 and 11 to 19.
+**Done:** sections 2 to 7, 10 and 12.2. **Left:** the rest of sections 8 to 19.
 
 **Who does what now**
 - **Joyce:** section 13 first, then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
@@ -71,7 +71,7 @@ Sections 8 to 13 are all required and all done on a computer.
 
 **12. Tools** (Wesley)
 - 12.1 Automatic tests on GitHub
-- 12.2 MATLAB app with sliders
+- ✅ 12.2 MATLAB app with sliders (`pendubot_app`)
 
 **13. MuJoCo simulation** (Joyce)
 - 13.1 Build the arm in MuJoCo

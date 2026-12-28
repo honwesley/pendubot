@@ -9,7 +9,13 @@ function r = run_case_real(kind, x0, T, d2, p, pt, c, useSwing, opt)
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
-
+%
+% Delay and friction (section 8.3). The controller is not told about either one.
+%   opt.delaySteps: the torque reaches the motor this many control steps late (1 step = p.Ts).
+%   opt.coulombFriction: [shoulder; elbow] Coulomb friction Fc [N*m], or one value for both.
+%   It acts as -Fc*tanh(qd/0.01), which is smooth at zero speed, so it slows the arm but
+%   cannot hold it perfectly still.
+%   The EKF predicts with the torque that was really applied, as if read from motor current.
 
 % Realistic simulation options (disabled by default).
 if nargin < 9 || isempty(opt)
@@ -36,6 +42,11 @@ for i = 1:numel(fields)
     end
 end
 
+
+Fc = opt.coulombFriction(:).*[1; 1];
+nDelay = opt.delaySteps;
+assert(nDelay >= 0 && nDelay == round(nDelay), 'opt.delaySteps must be a whole number, 0 or more.');
+assert(all(Fc >= 0), 'opt.coulombFriction must be 0 or more.');
 
 c.kind = kind;
 mode = 0;  mem = zeros(c.nMem, 1);
@@ -69,16 +80,6 @@ measurementVariance = sigma^2 + resolution^2/12;
 
 R = measurementVariance * eye(2);
 
-% Approximate quantization error variance.
-if opt.encoderBits > 0
-    resolution = 2*pi / 2^opt.encoderBits;
-
-    measurementVariance = measurementVariance ...
-        + resolution^2 / 12;
-end
-
-R = measurementVariance * eye(2);
-
 % Initial state uncertainty.
 P = diag([R(1,1), R(2,2), 4, 4]);
 
@@ -99,6 +100,10 @@ motorCurrent = 0;
 r.tau_cmd = zeros(1,N);
 r.current = zeros(1,N);
 r.voltage = zeros(1,N);
+
+% Friction changes quickly near zero speed, so strong friction needs smaller plant steps.
+nSub = max(1, ceil(h*friction_rate(Fc, pt)));
+hs = h/nSub;
 
 for k = 1:N
     x  = r.x(:,k);
@@ -169,6 +174,11 @@ for k = 1:N
     % Record requested controller torque.
     r.tau_cmd(k) = tau;
 
+    % Torque delay: use the request from nDelay steps ago. The cut after a fall is immediate.
+    if nDelay > 0 && isnan(r.tFall)
+        if k > nDelay, tau = r.tau_cmd(k-nDelay); else, tau = 0; end
+    end
+
     % Simulate motor electrical dynamics.
     if opt.motorEnabled
         if isnan(r.tFall)
@@ -190,15 +200,32 @@ for k = 1:N
     r.mode(k) = mode;
     on = r.t(k) > 1.0 - h/2 && r.t(k) < 1.1 - h/2;
     d  = [0; d2*on];
-    k1 = pendubot_dynamics(x, tau, pt, d);
-    k2 = pendubot_dynamics(x + h/2*k1, tau, pt, d);
-    k3 = pendubot_dynamics(x + h/2*k2, tau, pt, d);
-    k4 = pendubot_dynamics(x + h*k3, tau, pt, d);
-    r.x(:,k+1) = x + h/6*(k1 + 2*k2 + 2*k3 + k4);
+    for j = 1:nSub
+        k1 = plant(x, tau, pt, d, Fc);
+        k2 = plant(x + hs/2*k1, tau, pt, d, Fc);
+        k3 = plant(x + hs/2*k2, tau, pt, d, Fc);
+        k4 = plant(x + hs*k3, tau, pt, d, Fc);
+        x  = x + hs/6*(k1 + 2*k2 + 2*k3 + k4);
+    end
+    r.x(:,k+1) = x;
 
     % Predict estimated state for the next time step.
     if strcmp(opt.estimator, 'ekf')
         [xh, P] = ekf_predict(xh, P, tau, p, qa);
     end
+end
+end
+
+function xd = plant(x, tau, pt, d, Fc)
+% True arm: the project equations plus Coulomb friction at both joints.
+xd = pendubot_dynamics(x, tau, pt, d - Fc.*tanh(x(3:4)/0.01));
+end
+
+function rate = friction_rate(Fc, pt)
+% Fastest rate [1/s] at which friction can slow the joints near zero speed, over all elbow angles.
+rate = 0;
+for q2 = linspace(0, pi, 19)
+    M = [pt.a + pt.d + 2*pt.h*cos(q2), pt.d + pt.h*cos(q2); pt.d + pt.h*cos(q2), pt.d];
+    rate = max(rate, max(real(eig(M\diag(Fc/0.01)))));
 end
 end
