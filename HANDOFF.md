@@ -1,6 +1,6 @@
 # Pendubot handoff for an LLM
 
-You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 13.4".
+You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 9.1".
 
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
@@ -61,6 +61,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `mujoco/pendubot.xml`, `mujoco/view_model.py` | Section 13.1: the MuJoCo arm and a viewer |
 | `mujoco/check_plant.py`, `mujoco/check_lqr.py` | Sections 13.2 and 13.3: the arm against MATLAB, and LQR balance in Python |
 | `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the draft C code |
+| `mujoco/record_video.py` | Section 13.4: records `results/mujoco_swingup.mp4` |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
 | `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
@@ -137,11 +138,11 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | Joyce's work, after 13.4. Draft C code in `firmware/`, not checked in MATLAB |
+| 9 Embedded code | **Joyce's work now.** Start at 9.1. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Wesley's part. Drafts only |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
-| 13 MuJoCo simulation | Joyce's work. 13.1 to 13.3 done, checked in the cloud. **Next: the video, 13.4** |
+| 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeat 13.3 and 13.4 after 9.1 |
 | 14 Reinforcement learning controller | Wesley's part. Not started. 13.1 and 13.2, which it needs, are done |
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9, 11, 13 and 14 are placeholders |
@@ -614,9 +615,9 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) records the MuJoCo video, 13.4, then does section 9. Wesley does sections 11, 14 and 16 to 19, and has finished 8, 10, 12 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does sections 11, 14 and 16 to 19, and has finished 8, 10, 12, 13.4 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Neither of Joyce's parts has to wait for Wesley's. The launch video, 19, is always last.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. The launch video, 19, is always last.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
@@ -991,9 +992,9 @@ After every push that changes code, look at the Actions tab. If the run is red, 
 
 The same arm in MuJoCo, a free physics engine, with the project's controllers running in it. MuJoCo works out the motion from the bodies and joints, so it checks the MATLAB equations independently. This is separate from the Simscape model in 11.1, and both are required.
 
-**Joyce wrote 13.1 to 13.3, and they are done.** All the checks passed on a fresh copy in the cloud with MuJoCo 4.2.0. The numbers below come from that cloud run, not from Wesley's or Joyce's computer. Only the video, 13.4, is left.
+**Joyce wrote 13.1 to 13.3, and they are done.** All the checks passed on a fresh copy in the cloud with MuJoCo 4.2.0. The numbers below come from that cloud run, not from Wesley's or Joyce's computer. The video, 13.4, is done too.
 
-`mujoco/README.md` has the setup, build and run steps. They were tried on Linux, not yet on a Mac. MATLAB is only needed to export new comparison data. For the video, also run `pip install imageio imageio-ffmpeg`.
+`mujoco/README.md` has the setup, build and run steps. They were tried on Linux, not yet on a Mac. MATLAB is only needed to export new comparison data.
 
 **Three small fixes after the review, all added:**
 1. `run_controllers.py` and `check_disturbance.py` exit with an error if any controller fails. Tested in the cloud with a good model and a deliberately broken one.
@@ -1042,12 +1043,18 @@ Time to stay within 2 deg. MuJoCo is the cloud run, MATLAB is from the README:
 - The times match because MuJoCo was given the same masses, friction and step as MATLAB. That supports the equations and the code. It does not show how a real arm would behave.
 
 ### 13.4 Record a video
-1. Draw frames with `mujoco.Renderer(model, 720, 1280)` and the `front` camera, and save every 33rd step or so with `imageio` at 30 frames per second. Playback should be real time.
-2. Save it as `results/mujoco_swingup.mp4`.
-3. Say in the video or next to its link that it is a simulation with assumed masses, friction and torque limit.
-4. **Optional, for looks:** use the CAD shapes. MuJoCo loads STL or OBJ files, not STEP, so export them from the CAD first. Turn off their mass by keeping the `inertial` lines, or the motion will change.
+**Done with the draft C code. Record it again after 9.1 is finished.** `python mujoco/record_video.py` saves `results/mujoco_swingup.mp4`. It checks the swing-up times against MATLAB first and saves nothing if they don't match.
 
-**Done when:** the video shows swing-up, balance and a push, matches the numbers from 13.3, and is linked in the README.
+The video is 11.5 s in real time. All four controllers run side by side: swing-up, balance, then a 0.05 N·m push on joint 2 from 8.0 to 8.1 s. The video says that it is a simulation with assumed values and draft C code.
+
+Times in the recorded runs, from the cloud:
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Swing-up, within 2 deg from | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| After the push ends | 0.75 s | 2.10 s | 0.77 s | 0.75 s |
+
+PID takes 2.10 s instead of the 2.04 s in 13.3, because here the push comes at the end of one continuous run, not from a start at rest.
 
 ---
 

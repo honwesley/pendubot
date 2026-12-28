@@ -1307,7 +1307,7 @@ The second test starts at a 10 deg lean and pushes joint 2 with 0.05 N·m at 1 s
 
 ## 14. MuJoCo simulation
 
-**MuJoCo gives the same motion as MATLAB, and all four controllers work in it.** MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks. The video is still to be made.
+**MuJoCo gives the same motion as MATLAB, and all four controllers work in it.** MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks.
 
 **These numbers come from a cloud run of Joyce's code** on December 28, 2026, with MuJoCo 4.2.0, not from Wesley's computer. The MATLAB values next to them are the ones from the earlier sections.
 
@@ -1371,22 +1371,28 @@ A separate LQR test uses the gain from MATLAB instead of the C code. From a 5 de
 
 **Matching times do not show how a real arm would behave.** MuJoCo was given the same assumed masses, friction and time step as MATLAB. The match supports the equations and the code, not the assumed values.
 
-### Still to do
+### Video
 
-- **The video is pending** (outline section 13.4). It should show swing-up, balance and a push.
-- **The controller runs should be repeated** when the C code is finished and checked against MATLAB (outline section 9.1).
+**The video shows all four controllers side by side**, each in one continuous run: swing-up, balance, then a 0.05 N·m push on joint 2 from 8.0 to 8.1 s. [Watch it here](../results/mujoco_swingup.mp4). It was made by `mujoco/record_video.py`. It plays in real time. Like the runs above, it uses the draft C controllers and the assumed masses, friction and torque limit, and it was recorded in the cloud.
+
+![One frame of the video, 0.9 s into the swing-up](figures/mujoco_video.png)
+
+*One frame of the video, 0.9 s into the swing-up.*
+
+The swing-up times are the same as in the table. After the push, LQR, fuzzy and NMPC also take the same times. PID takes 2.10 s instead of 2.04 s, because this run doesn't start at rest: PID is still settling from the swing-up when the push comes.
+
+**The controller runs should be repeated** when the C code is finished and checked against MATLAB (outline section 9.1).
 
 ## 15. What is still open
 
-**Sections 9, 11, 14 and 16 to 19 of [the outline](../OUTLINE.md) and the MuJoCo video are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
+**Sections 9, 11, 14 and 16 to 19 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
-| 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
-| 13.4 | Video of the MuJoCo simulation. The model, the check and the controller runs are done | Joyce |
-| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four | Joyce |
+| 11 | 3D model in Simscape Multibody and a stress check of the links | Wesley |
+| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four | Wesley |
 | 16 | One-page poster and slides | Wesley |
 | 17 | This report: add the new results, update the summary and limits, final read-through | Wesley |
 | 18 | Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub | Wesley |
@@ -1467,7 +1473,7 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 
 ### MuJoCo files
 
-Install the Python packages `mujoco` and `numpy` first. The two controller scripts also need the C code built as a library, with the command in `mujoco/README.md`.
+Install the Python packages `mujoco` and `numpy` first. The two controller scripts and the video script also need the C code built as a library, with the command in `mujoco/README.md`.
 
 **MuJoCo files:**
 
@@ -1478,6 +1484,7 @@ Install the Python packages `mujoco` and `numpy` first. The two controller scrip
 | `mujoco/check_lqr.py` | LQR from a 5 deg lean |
 | `mujoco/run_controllers.py` | Swing-up with all four controllers |
 | `mujoco/check_disturbance.py` | Push test with all four controllers |
+| `mujoco/record_video.py` | Records the video |
 | `mujoco/view_model.py` | Opens the arm in a window |
 | `matlab/export_mujoco_reference.m` | Exports the MATLAB reference values |
 
@@ -1493,6 +1500,7 @@ Install the Python packages `mujoco` and `numpy` first. The two controller scrip
 | [`results/final_pid.mp4`](../results/final_pid.mp4) | PID: swing-up, balance and push |
 | [`results/final_fuzzy.mp4`](../results/final_fuzzy.mp4) | Fuzzy: swing-up, balance and push |
 | [`results/final_nmpc.mp4`](../results/final_nmpc.mp4) | NMPC: swing-up, balance and push |
+| [`results/mujoco_swingup.mp4`](../results/mujoco_swingup.mp4) | All four in MuJoCo: swing-up, balance and push |
 | `results/swingup_simulink.mp4` | Swing-up with LQR in Simulink |
 | `results/nmpc_swingup.mp4` | Swing-up with NMPC |
 | `results/lqr_lean.mp4` | LQR from a 20 deg lean, 5 s long |
@@ -1524,3 +1532,4 @@ Install the Python packages `mujoco` and `numpy` first. The two controller scrip
 | December 28, 2026 | Results with wrong arm parameters, which completes the realistic simulation |
 | December 28, 2026 | Clearer figures for noise, encoder and wrong parameters, with the same numbers |
 | December 28, 2026 | MuJoCo simulation: the model, the check against MATLAB and the controller runs, with the video still pending |
+| December 28, 2026 | Video of the MuJoCo simulation, and owners of the remaining work matched to the outline |

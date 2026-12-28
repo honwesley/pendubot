@@ -13,6 +13,9 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | [All four side by side](results/final_compare.mp4) | The same run for every controller |
 | [32 deg lean](results/final_lean32.mp4) | NMPC recovers, the others fall. Half speed |
 | [LQR](results/final_lqr.mp4), [PID](results/final_pid.mp4), [fuzzy](results/final_fuzzy.mp4), [NMPC](results/final_nmpc.mp4) | One controller each, with angle and torque plots |
+| [MuJoCo](results/mujoco_swingup.mp4) | All four in a separate physics engine, using the draft C controllers |
+
+All videos are simulations with assumed masses, friction and torque limit.
 
 ## Status
 
@@ -31,7 +34,7 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Automatic tests | Done. The quick checks run [on GitHub](https://github.com/honwesley/pendubot/actions/workflows/tests.yml) when the code changes |
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
 | Realistic simulation: sensor noise, encoders, motor, delay, dry friction, all at once, wrong parameters, recovery map | Done |
-| MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. The video is next |
+| MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. To be repeated with the final C code |
 | C code, 3D model and stress check | Next, see sections 9 and 11 of `OUTLINE.md` |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
@@ -99,6 +102,9 @@ python3 mujoco/check_plant.py         # the arm against MATLAB
 python3 mujoco/check_lqr.py           # LQR balance
 python3 mujoco/run_controllers.py     # all four swing-ups
 python3 mujoco/check_disturbance.py   # all four push tests
+
+pip install pillow imageio imageio-ffmpeg
+python3 mujoco/record_video.py        # the MuJoCo video
 ```
 
 ## Results

@@ -1856,7 +1856,7 @@ The second test starts at a 10~deg lean and pushes joint 2 with 0.05~\ensuremath
 \section{MuJoCo simulation}
 \label{sec:mujoco}
 
-\textbf{MuJoCo gives the same motion as MATLAB, and all four controllers work in it.} MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks. The video is still to be made.
+\textbf{MuJoCo gives the same motion as MATLAB, and all four controllers work in it.} MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks.
 
 \textbf{These numbers come from a cloud run of Joyce's code} on December 28, 2026, with MuJoCo 4.2.0, not from Wesley's computer. The MATLAB values next to them are the ones from the earlier sections.
 
@@ -1956,16 +1956,25 @@ A separate LQR test uses the gain from MATLAB instead of the C code. From a 5~de
 
 \textbf{Matching times do not show how a real arm would behave.} MuJoCo was given the same assumed masses, friction and time step as MATLAB. The match supports the equations and the code, not the assumed values.
 
-\subsection{Still to do}
+\subsection{Video}
 
-\begin{itemize}
-\item \textbf{The video is pending} (outline section 13.4). It should show swing-up, balance and a push.
-\item \textbf{The controller runs should be repeated} when the C code is finished and checked against MATLAB (outline section 9.1).
-\end{itemize}
+\textbf{The video shows all four controllers side by side}, each in one continuous run: swing-up, balance, then a 0.05~\ensuremath{\mathrm{N{\cdot}m}} push on joint 2 from 8.0 to 8.1~s. It is \repofile{results/mujoco_swingup.mp4}, made by \repofile{mujoco/record_video.py}. It plays in real time. Like the runs above, it uses the draft C controllers and the assumed masses, friction and torque limit, and it was recorded in the cloud.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{mujoco_video.png}
+\caption{One frame of the video, 0.9~s into the swing-up.}
+\label{fig:mjvideo}
+\end{figure}
+
+
+The swing-up times are the same as in the table. After the push, LQR, fuzzy and NMPC also take the same times. PID takes 2.10~s instead of 2.04~s, because this run doesn't start at rest: PID is still settling from the swing-up when the push comes.
+
+\textbf{The controller runs should be repeated} when the C code is finished and checked against MATLAB (outline section 9.1).
 
 \section{What is still open}
 
-\textbf{Sections 9, 11, 14 and 16 to 19 of} \repofile{OUTLINE.md} \textbf{and the MuJoCo video are the remaining work.} All of it stays on the computer. The web demo, outline section 15, is finished and \href{https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html}{live on the portfolio site}.
+\textbf{Sections 9, 11, 14 and 16 to 19 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} All of it stays on the computer. The web demo, outline section 15, is finished and \href{https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html}{live on the portfolio site}.
 
 \begin{table}[H]
 \centering
@@ -1977,9 +1986,8 @@ Section & Work & Who\\
 \midrule
 2.3 & Optional: rerun with the CAD draft masses, to see how much they matter & Not assigned\\
 9 & The controller in C, tested against MATLAB and on a simulated microcontroller & Joyce\\
-11 & 3D model in Simscape Multibody and a stress check of the links & Joyce\\
-13.4 & Video of the MuJoCo simulation. The model, the check and the controller runs are done & Joyce\\
-14 & Reinforcement learning controller, trained in the MuJoCo model and compared with the other four & Joyce\\
+11 & 3D model in Simscape Multibody and a stress check of the links & Wesley\\
+14 & Reinforcement learning controller, trained in the MuJoCo model and compared with the other four & Wesley\\
 16 & One-page poster and slides & Wesley\\
 17 & This report: add the new results, update the summary and limits, final read-through & Wesley\\
 18 & Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub & Wesley\\
@@ -2090,7 +2098,7 @@ File & Contents\\
 
 \subsection{MuJoCo files}
 
-Install the Python packages \texttt{mujoco} and \texttt{numpy} first. The two controller scripts also need the C code built as a library, with the command in \repofile{mujoco/README.md}.
+Install the Python packages \texttt{mujoco} and \texttt{numpy} first. The two controller scripts and the video script also need the C code built as a library, with the command in \repofile{mujoco/README.md}.
 
 \begin{table}[H]
 \centering
@@ -2106,6 +2114,7 @@ File & Contents\\
 \texttt{\detokenize{mujoco/check_lqr.py}} & LQR from a 5~deg lean\\
 \texttt{\detokenize{mujoco/run_controllers.py}} & Swing-up with all four controllers\\
 \texttt{\detokenize{mujoco/check_disturbance.py}} & Push test with all four controllers\\
+\texttt{\detokenize{mujoco/record_video.py}} & Records the video\\
 \texttt{\detokenize{mujoco/view_model.py}} & Opens the arm in a window\\
 \texttt{\detokenize{matlab/export_mujoco_reference.m}} & Exports the MATLAB reference values\\
 \bottomrule
@@ -2129,6 +2138,7 @@ File & Shows\\
 \texttt{\detokenize{results/final_pid.mp4}} & PID: swing-up, balance and push\\
 \texttt{\detokenize{results/final_fuzzy.mp4}} & Fuzzy: swing-up, balance and push\\
 \texttt{\detokenize{results/final_nmpc.mp4}} & NMPC: swing-up, balance and push\\
+\texttt{\detokenize{results/mujoco_swingup.mp4}} & All four in MuJoCo: swing-up, balance and push\\
 \texttt{\detokenize{results/swingup_simulink.mp4}} & Swing-up with LQR in Simulink\\
 \texttt{\detokenize{results/nmpc_swingup.mp4}} & Swing-up with NMPC\\
 \texttt{\detokenize{results/lqr_lean.mp4}} & LQR from a 20~deg lean, 5~s long\\

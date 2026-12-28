@@ -11,7 +11,7 @@ You need Python 3 and a C compiler. On a Mac, `xcode-select --install` gives you
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install mujoco numpy
+pip install mujoco numpy pillow imageio imageio-ffmpeg
 gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
 ```
 
@@ -29,6 +29,16 @@ python mujoco/check_disturbance.py    # push on link 2 with all four controllers
 Each one prints PASS or FAIL and exits with an error if anything fails. Only the last two need the C library.
 
 To look at the arm, run `python mujoco/view_model.py`. On a Mac, use `mjpython` instead of `python`.
+
+## Record the video
+
+```bash
+python mujoco/record_video.py
+```
+
+This saves [`results/mujoco_swingup.mp4`](../results/mujoco_swingup.mp4): all four controllers swing up, balance and take a push on link 2, in real time. It first checks the swing-up times against MATLAB and saves nothing if they don't match. It needs the C library. On Linux without a screen, put `MUJOCO_GL=egl` in front of the command.
+
+The video is a simulation with assumed masses, friction and torque limit, and the controllers are the draft C code.
 
 ## Update the MATLAB numbers
 
