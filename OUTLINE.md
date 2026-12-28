@@ -105,5 +105,3 @@ Sections 8 to 13 are all required and all done on a computer.
 **19. Launch video** (Wesley, always last)
 - 19.1 Script and shot list
 - 19.2 Make the video
-
-**Get from Wesley:** repo access.
