@@ -124,7 +124,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 9 Embedded code | Joyce's work, after section 13. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
-| 12 Tools | Joyce's work. Not started |
+| 12 Tools | Wesley's part. In progress |
 | 13 MuJoCo simulation | **Joyce's work now.** Start at 13.1 |
 | 14 Reinforcement learning controller | Joyce's work. Not started. Needs 13 first |
 | 15 Web demo | Wesley's part. Not started. An older version is already on Wesley's site |
@@ -598,7 +598,7 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does section 13 first, then 9, 11, 12 and 14. Wesley does section 8, and has finished section 10, the PCB and schematics. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) does section 13 first, then 9, 11 and 14. Wesley does sections 8 and 12, and has finished section 10, the PCB and schematics. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. None of Joyce's sections has to wait for section 8. Section 14 needs 13 first. Wesley also does 15 to 19. The launch video, 19, is always last.
 
@@ -846,6 +846,8 @@ The links are probably much stronger than they need to be. A good follow-up is a
 ---
 
 ## 12. Tools
+
+**Wesley's part, in progress.** The steps below are the original plan.
 
 ### 12.1 Automatic tests on GitHub
 Run the MATLAB checks on every push. The repo is public, so GitHub's MATLAB actions license MATLAB and Simulink for free. MATLAB Coder and Compiler are not included.

@@ -7,8 +7,8 @@ Simulation and modeling only. Nothing gets built or bought.
 **Done:** sections 2 to 7 and 10. **Left:** sections 8, 9 and 11 to 19.
 
 **Who does what now**
-- **Joyce:** section 13 first, then 9, 11, 12 and 14. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** section 8, then 15 to 19
+- **Joyce:** section 13 first, then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
+- **Wesley:** sections 8 and 12, then 15 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
