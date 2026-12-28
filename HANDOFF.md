@@ -1,6 +1,6 @@
 # Pendubot handoff for an LLM
 
-You are helping Wesley's project partner (the user) finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 3.2".
+You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 3.2".
 
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
@@ -120,11 +120,11 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 6.3 Added-mass sweep | Done in Wesley's MATLAB |
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
-| 8 Realistic simulation | **The user's next work.** Not finished |
-| 9 Embedded code | The user's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
+| 8 Realistic simulation | **Joyce's next work.** Not finished |
+| 9 Embedded code | Joyce's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part, in progress |
-| 11 3D model and stress | The user's work. Drafts only |
-| 12 Tools | The user's work. Not started |
+| 11 3D model and stress | Joyce's work. Drafts only |
+| 12 Tools | Joyce's work. Not started |
 | 13 Launch video | Planned only. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
@@ -592,7 +592,7 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 12
 
-**Who does what.** The user, Wesley's partner, does sections 8, 9, 11 and 12. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
+**Who does what.** Joyce (the user) does sections 8, 9, 11 and 12. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Do section 8 first, then 9. Sections 11 and 12 can be done in any order.
 

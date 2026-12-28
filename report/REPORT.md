@@ -1,5 +1,7 @@
 # Pendubot findings report
 
+**Wesley Hon and Joyce Xu**
+
 This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, and the first CAD draft.
 
 ## 1. Summary
@@ -822,15 +824,15 @@ Using these masses in the simulation would mean rerunning every controller test.
 
 **Sections 8 to 13 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
 
-| Outline section | Work |
-|---|---|
-| 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter |
-| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay |
-| 9 | The controller in C, tested against MATLAB and on a simulated microcontroller |
-| 10 | Electronics: parts, schematic, PCB layout and checks |
-| 11 | 3D model in Simscape Multibody and a stress check of the links |
-| 12 | Automatic tests on GitHub and a MATLAB app with sliders |
-| 13 | Launch video, always last |
+| Outline section | Work | Who |
+|---|---|---|
+| 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
+| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay | Joyce |
+| 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
+| 10 | Electronics: parts, schematic, PCB layout and checks | Wesley |
+| 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
+| 12 | Automatic tests on GitHub and a MATLAB app with sliders | Joyce |
+| 13 | Launch video, always last | Not assigned |
 
 ## A. Files and how to run them
 

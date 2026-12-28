@@ -1,6 +1,6 @@
 # Pendubot outline
 
-**How to use this:** give `HANDOFF.md` and the repo to your LLM, then say "start at 1.1". Work down this list. ✅ means Wesley already finished it. You run the MATLAB code and paste the results back.
+**Joyce, how to use this:** give `HANDOFF.md` and the repo to your LLM, then say "start at 1.1". Work down this list. ✅ means Wesley already finished it. You run the MATLAB code and paste the results back.
 
 Simulation and modeling only. Nothing gets built or bought.
 
@@ -45,12 +45,12 @@ Simulation and modeling only. Nothing gets built or bought.
 
 Sections 8 to 12 are all required and all done on a computer.
 
-**8. Realistic simulation** (you)
+**8. Realistic simulation** (Joyce)
 - 8.1 Sensor noise and a state estimator
 - 8.2 Motor and encoder models
 - 8.3 Friction and time delay tests
 
-**9. Embedded code** (you)
+**9. Embedded code** (Joyce)
 - 9.1 Controller in C, tested against MATLAB
 - 9.2 C code on a simulated microcontroller
 
@@ -60,11 +60,11 @@ Sections 8 to 12 are all required and all done on a computer.
 - 10.3 PCB layout
 - 10.4 Checks and exports
 
-**11. 3D model and stress** (you)
+**11. 3D model and stress** (Joyce)
 - 11.1 3D model in Simscape Multibody from the CAD
 - 11.2 Stress check of the links
 
-**12. Tools** (you)
+**12. Tools** (Joyce)
 - 12.1 Automatic tests on GitHub
 - 12.2 MATLAB app with sliders
 
