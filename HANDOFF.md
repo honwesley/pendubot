@@ -125,7 +125,8 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
 | 12 Tools | Joyce's work. Not started |
-| 13 Launch video | Planned only. Always the last step |
+| 13 MuJoCo simulation | Joyce's work. Not started |
+| 14 Launch video | Planned only. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -590,11 +591,11 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ---
 
-## Before sections 8 to 12
+## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does sections 8, 9, 11 and 12. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
+**Who does what.** Joyce (the user) does sections 8, 9, 11, 12 and 13. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Do section 8 first, then 9. Sections 11 and 12 can be done in any order.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Do section 8 first, then 9. Sections 11, 12 and 13 can be done in any order, but 13.3 works best after 9.1.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
@@ -761,7 +762,7 @@ The board connects to the arm with three D-sub connectors: 5W5 for the motor and
 **Done.** Open `pcb/pendubot_controller.kicad_pro`, or read `pcb/pendubot_controller_schematic.pdf`. The electrical rules check (ERC) shows 0 errors. KiCad 10.0.0 also shows 9 harmless library warnings, for Q1 to Q9.
 
 ### 10.3 PCB layout
-**Done.** Open `pcb/pendubot_controller.kicad_pcb`. The board is 100 x 100 mm with 4 copper layers and M3 holes on a 90 mm square. The draft CAD only leaves 80 x 80 mm for it, so the CAD needs a change before the board fits.
+**Done.** Open `pcb/pendubot_controller.kicad_pcb`. The board is 100 x 100 mm with 4 copper layers and M3 holes on a 90 mm square. It is also in the draft CAD, on the base. `cad/CAD_NOTES.md` has the details.
 
 ### 10.4 Checks and exports
 **Done.** In KiCad 10.0.0 the design rules check (DRC) shows 0 errors and 0 unconnected items, and the board matches the schematic. The layout PDF, pictures, STEP file and fabrication files are in `pcb/exports/`. Heating, switching noise and USB signal quality were not simulated.
@@ -837,17 +838,125 @@ A small `uifigure` app in `matlab/pendubot_app.m`: choose the controller, starti
 
 ---
 
-## 13. Launch video
+## 13. MuJoCo simulation
 
-A short product-launch style video of the project. **This is always the last step**, after sections 7 to 12. Do not start it early, because it uses the final numbers and footage.
+Build the same arm in MuJoCo, a free physics engine, and run the project's controllers in it. MuJoCo works out the motion from the bodies and joints, so it checks the MATLAB equations independently. This is separate from the Simscape model in 11.1, and both are required.
 
-### 13.1 Script and shot list
+Put everything in a new `mujoco/` folder. Use Python with `pip install mujoco numpy imageio imageio-ffmpeg`. MATLAB is only needed to export the comparison data.
+
+**Nothing is built yet.** The model and the reference numbers below were tried once in Python with MuJoCo 4.2.0 while writing this plan. They are a starting point, not results. A related check with a different frame layout is in `drafts/simscape_and_stress/frame_check_mujoco.py`.
+
+### 13.1 Build the arm in MuJoCo
+1. Save this as `mujoco/pendubot.xml`:
+
+```xml
+<mujoco model="pendubot">
+  <!-- Convention: q1 from straight up, q2 relative to link 1, positive toward +x.
+       ASSUMPTION: solid-bar masses, shoulder friction and the 3 N*m limit, same as params.m -->
+  <option timestep="0.001" integrator="RK4" gravity="0 0 -9.81"/>
+  <visual><global offwidth="1280" offheight="720"/></visual>
+  <default><geom type="box" contype="0" conaffinity="0"/></default>
+  <worldbody>
+    <light pos="0 -2 2" dir="0 1 -1"/>
+    <camera name="front" pos="0 -1.7 0" xyaxes="1 0 0 0 0 1"/>
+    <body name="link1">
+      <joint name="q1" type="hinge" axis="0 1 0" damping="0.002"/>
+      <inertial pos="0 0 0.1397" mass="0.2433479004" diaginertia="0.00158306651 0.00158306651 0.0001"/>
+      <geom pos="0 0 0.1397" size="0.0254 0.003175 0.1397" rgba="0 .45 .74 1"/>
+      <body name="link2" pos="0 0 0.2794">
+        <joint name="q2" type="hinge" axis="0 1 0"/>
+        <inertial pos="0 0 0.1397" mass="0.2433479004" diaginertia="0.00158306651 0.00158306651 0.0001"/>
+        <geom pos="0 -0.0064 0.1397" size="0.0254 0.003175 0.1397" rgba=".85 .33 .1 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor joint="q1" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
+  </actuator>
+</mujoco>
+```
+2. Check that the numbers match `params()` in MATLAB: `l1`, `r1`, `m1`, `I1`, `b1` and `tauMax`. MuJoCo uses exactly what is typed, so do not round the masses further.
+3. Look at it. On a Mac, `mujoco.viewer.launch_passive` only works when the script is started with `mjpython` instead of `python`.
+
+**How it matches the convention in 1.2**
+- MuJoCo's z axis is up. Each link points along +z when its angle is zero.
+- The joint axis is +y, so positive angles turn from up toward +x. The `front` camera shows that as clockwise.
+- `qpos = [q1, q2]` and `qvel = [q1dot, q2dot]`, in the same order as `x`.
+- The third inertia value, `0.0001`, is a filler. It does not affect motion in the plane.
+- The boxes are only for looks. Contacts are off, as in the MATLAB plant, so the links can pass each other.
+
+**Done when:** the arm shows upright at `qpos = [0, 0]`, hanging at `[pi, 0]`, and leaning toward +x at `[0.3, 0]`.
+
+### 13.2 Check it against the MATLAB plant
+1. **Accelerations:** for 1000 random states and torques within ±3 N·m, compare `qacc` after `mj_forward` with the last two outputs of `pendubot_dynamics.m`.
+2. **Free fall:** start at `[0.3; 0.2; 0; 0]` with no torque and compare the state after 2 s. Use the same method in MATLAB as `run_case.m`: Runge-Kutta 4 with 1 ms steps.
+3. Export the MATLAB side to `mujoco/reference/` as CSV files with `writematrix`, so the Python check runs without MATLAB. Print PASS or FAIL for each check.
+
+**Reference**, against a Python copy of the equations: accelerations agreed within 3e-8 relative, and the 2 s fall within 1e-7 rad and rad/s.
+
+**Done when:** accelerations agree within 1e-6 relative and the 2 s fall within 1e-5. If not, check the rounding of the masses first. A mass that was wrong in the sixth digit already caused errors of about 1e-3 in the fall.
+
+### 13.3 Run the controllers in it
+Each 1 ms step: read `x` from `qpos` and `qvel`, compute the torque, set `data.ctrl[0]`, then call `mj_step` once.
+
+1. **Start with LQR balance** from 5 deg in Python. Export `K` from MATLAB, wrap both angles to ±pi, and use `tau = -K*z`.
+2. **Then run all four controllers with swing-up** by reusing the C code in `firmware/src/`, instead of writing them again in Python. Build it as a library and call it with `ctypes`:
+
+```bash
+# from the repo folder; on a Mac, clang works the same way
+gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
+```
+```python
+import ctypes, mujoco, numpy as np
+lib = ctypes.CDLL('mujoco/libpendubot.so')
+lib.pendubot_step.restype = ctypes.c_double          # because of -DPB_DOUBLE
+mem = ctypes.create_string_buffer(4096)              # bigger than pendubot_state
+lib.pendubot_init(mem, 0)                            # 0 LQR, 1 PID, 2 fuzzy, 3 NMPC
+model = mujoco.MjModel.from_xml_path('mujoco/pendubot.xml')
+data = mujoco.MjData(model)
+data.qpos[:] = [np.pi, 0]                            # hanging
+for k in range(10000):                               # 10 s
+    x = (ctypes.c_double * 4)(*data.qpos, *data.qvel)
+    data.ctrl[0] = lib.pendubot_step(x, mem)
+    mujoco.mj_step(model, data)
+```
+   The C code is a draft until 9.1 is finished, so do 9.1 first or say that the draft was used. Add the library file to `.gitignore`, because it only works on the computer that built it.
+
+3. **Push test:** set `data.qfrc_applied[1] = 0.05` for 0.1 s, then back to 0. That is the same joint 2 torque as in `run_case.m`.
+4. Compare the settling times with the README, using the same rule: both angles within 2 deg until the end.
+
+**Reference** swing-up times, with the draft C code:
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| MATLAB, from the README | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+
+These times match because MuJoCo was given the same masses, friction and step as MATLAB. That supports the equations and the code. It does not show how a real arm would behave.
+
+**Done when:** all four swing up and balance in MuJoCo, settle within 0.05 s of the README, and recover from the push.
+
+### 13.4 Record a video
+1. Draw frames with `mujoco.Renderer(model, 720, 1280)` and the `front` camera, and save every 33rd step or so with `imageio` at 30 frames per second. Playback should be real time.
+2. Save it as `results/mujoco_swingup.mp4`.
+3. Say in the video or next to its link that it is a simulation with assumed masses, friction and torque limit.
+4. **Optional, for looks:** use the CAD shapes. MuJoCo loads STL or OBJ files, not STEP, so export them from the CAD first. Turn off their mass by keeping the `inertial` lines, or the motion will change.
+
+**Done when:** the video shows swing-up, balance and a push, matches the numbers from 13.3, and is linked in the README.
+
+---
+
+## 14. Launch video
+
+A short product-launch style video of the project. **This is always the last step**, after sections 7 to 13. Do not start it early, because it uses the final numbers and footage.
+
+### 14.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
 2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 32 deg lean where LQR falls, results, then the repo link.
-3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 12.
+3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 13.
 4. Get the user's approval of the script before making anything.
 
-### 13.2 Make the video
+### 14.2 Make the video
 - Use only numbers from the README. Say clearly that this is a simulation, and do not suggest that hardware exists or is for sale.
 - Only use music the user has the rights to use.
 - Watch the whole video before handing it over.

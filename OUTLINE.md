@@ -4,7 +4,7 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 7 and 10. **Left:** sections 8, 9, 11, 12 and 13.
+**Done:** sections 2 to 7 and 10. **Left:** sections 8, 9 and 11 to 14.
 
 **Start here:** do section 1 on your computer, then go to 8.1. Skip section 10, because Wesley is doing it.
 
@@ -43,7 +43,7 @@ Simulation and modeling only. Nothing gets built or bought.
 - ✅ 7.1 Final videos (`make_videos`)
 - ✅ 7.2 Final README results
 
-Sections 8 to 12 are all required and all done on a computer.
+Sections 8 to 13 are all required and all done on a computer.
 
 **8. Realistic simulation** (Joyce)
 - 8.1 Sensor noise and a state estimator
@@ -68,8 +68,14 @@ Sections 8 to 12 are all required and all done on a computer.
 - 12.1 Automatic tests on GitHub
 - 12.2 MATLAB app with sliders
 
-**13. Launch video** (always last)
-- 13.1 Script and shot list
-- 13.2 Make the video
+**13. MuJoCo simulation** (Joyce)
+- 13.1 Build the arm in MuJoCo
+- 13.2 Check it against the MATLAB plant
+- 13.3 Run the controllers in it
+- 13.4 Record a video
+
+**14. Launch video** (always last)
+- 14.1 Script and shot list
+- 14.2 Make the video
 
 **Get from Wesley:** repo access.

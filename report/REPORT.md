@@ -776,7 +776,7 @@ Each controller swings the arm up from hanging, balances it, and then takes a pu
 
 ## 10. First CAD draft
 
-A first solid model of the arm, motor, encoders and stand now opens in Onshape, and both joints swing.
+The first solid model of the arm, motor, encoders and stand opened in Onshape, and both joints swung. The stand has since been made taller and larger, and that version has not been tried in Onshape yet.
 
 ![CAD draft](../cad/images/pose.png)
 
@@ -802,11 +802,36 @@ Main CAD dimensions. Placeholders are stand-in shapes, not real products.
 | Encoders | 36 mm diameter, 30 mm long | Placeholder |
 | Coupling | 19 mm diameter, 25 mm long | Placeholder |
 | Elbow | 8 mm shaft in two 688 bearings, 8 mm gap between links | Assumed |
-| Stand | 3 in square tube, 400 x 380 x 12.7 mm base, shaft 620 mm above base | Assumed |
+| Stand | 3 in square tube, 480 x 440 x 12.7 mm base, shaft 750 mm above base | Assumed |
+| Controller board | 100 x 100 mm, four 3 mm holes on a 90 mm square | From the finished board design |
+| Clear box | 108 x 108 x 45.5 mm, 2 mm clear acrylic | Assumed |
+| Motor wires | 2.5 mm phase wires, 1.2 mm Hall wires | Assumed, for looks |
+| Battery | 145 x 50 x 50 mm, 765 g | Example product |
+| Accessory plate | 200 x 100 x 6 mm, M4 holes every 25 mm | Assumed |
+| Emergency stop | 40 mm button, 91.5 mm tall | Assumed |
 
 In Onshape, each of the three imported groups needs a Group, the stand is fixed, and two Revolute mates form the joints. Strength and tipping were not analyzed.
 
 The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are assumed.
+
+**The stand has room for more than the arm.** It now has an example battery, an emergency stop, a brake resistor and a plate for attaching other parts. These are assumed or example parts, and nothing was built.
+
+![The base, with the battery and emergency stop on the left, the accessory plate in front, and the controller board and brake resistor on the right](../cad/images/base.png)
+
+*The base, with the battery and emergency stop on the left, the accessory plate in front, and the controller board and brake resistor on the right.*
+
+**The finished controller board from section 11 is in the model.** It sits on the base in a clear box, to the right of the post. Like the rest of the model, it is designed but not built.
+
+![The controller board in its clear box, with the wires](../cad/images/board.png)
+
+*The controller board in its clear box, with the wires. Chips are plain blocks, and the smallest parts are left out.*
+
+- **The arm clears everything on the stand.** Hanging straight down, it passes 74.3 mm above the emergency stop, the tallest item on the base, and 120 mm above the clear box. The closest wire is 90 mm from any moving part, at any joint angles.
+- **The battery takes the place of a 24 V supply.** The example is a 6-cell, 22.2 V, 5000 mAh lithium pack. Full, it is about 25.2 V, which is below the board's 32.2 V cut-off. No charger or low-battery alarm is included.
+- **The wires are only for looks.** The motor and Hall sensor wire colors come from the example motor's datasheet. The other colors and all routes are assumed. The cable to encoder 2 is not drawn, because it would have to move with the arm.
+- **The box has openings for the connectors.** It has to come off to reach the buttons, the debug pins or the screws of the 24 V terminal.
+- **No simulation result changes.** The links, joints, motor and link masses are the same as before, because everything new is on the fixed stand.
+- **Wesley's saved Onshape file is older.** `cad/step/pendubot_onshape.step` still has the first, shorter stand. The new model has to be imported again, with its mates redone. The steps are in `cad/CAD_NOTES.md`.
 
 **The simulation does not use the CAD masses.** They are estimates from handbook densities:
 
@@ -956,7 +981,7 @@ The full schematic is in [this PDF](../pcb/pendubot_controller_schematic.pdf), a
 
 ## 12. What is still open
 
-**Sections 8, 9 and 11 to 13 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
+**Sections 8, 9 and 11 to 14 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
 
 | Outline section | Work | Who |
 |---|---|---|
@@ -965,7 +990,8 @@ The full schematic is in [this PDF](../pcb/pendubot_controller_schematic.pdf), a
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
 | 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
 | 12 | Automatic tests on GitHub and a MATLAB app with sliders | Joyce |
-| 13 | Launch video, always last | Not assigned |
+| 13 | The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed | Joyce |
+| 14 | Launch video, always last | Not assigned |
 
 ## A. Files and how to run them
 
@@ -1059,3 +1085,6 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 27, 2026 | State-space representation, full derivation, controller details and settings, remaining figures, and a file guide |
 | December 27, 2026 | Final runs and videos, `quick_check`, why NMPC swing-ups rise at 0.4 kg, and the new outline numbers |
 | December 27, 2026 | Controller board: requirements, power stage, pins, connectors, layout, rule checks and open items |
+| December 27, 2026 | The finished controller board in the CAD model, with motor wires, a clear box and new pictures |
+| December 27, 2026 | MuJoCo simulation added to the remaining work, and the launch video moved to section 14 |
+| December 27, 2026 | Taller stand and larger base in the CAD model, with a battery, emergency stop and accessory plate |

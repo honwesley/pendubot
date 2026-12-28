@@ -38,6 +38,6 @@ Open `pendubot_controller.kicad_pro` in KiCad 10, then the schematic or the boar
 - Not opened: the datasheets for the Zener-type surge clamp, B5819W, SS16, USBLC6, the thermistors, the ferrite bead and the buttons. Their footprints are KiCad's standard ones for the package.
 
 ## Files
-`exports/` has the layout PDF, pictures, a 3D model (STEP), the board files (gerbers and drill) and part positions. In the 3D model, the motor D-sub is a simple stand-in shape with an assumed height, and the four shunt resistors (RS1 to RS4) are missing because KiCad has no model for them. C1 and C2 may be taller than shown: 16 mm in the model, up to 27 mm in the distributor's listing.
+`exports/` has the layout PDF, pictures, a 3D model (STEP), the board files (gerbers and drill) and part positions. In the 3D model, the motor D-sub is a simple stand-in shape with an assumed height, and the four shunt resistors (RS1 to RS4) are missing because KiCad has no model for them. C1 and C2 stand about 10 mm above the board in the model, but the real parts may be up to 27 mm tall by the distributor's listing, so leave room for that.
 
 `pendubot.kicad_sym` and `pendubot.pretty` hold the parts that KiCad's own library lacks.
