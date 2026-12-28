@@ -1,57 +1,83 @@
 Quantity,References,Value,Part number,Manufacturer,Description,Footprint,Datasheet or source
 2,C1 C2,330u 50V,EEU-FR1H331L,Panasonic,"Aluminum electrolytic 330 uF 50 V, 10 mm diameter, 5 mm pitch",CP_Radial_D10.0mm_P5.00mm,https://www.digikey.co.uk/en/products/detail/panasonic-industry/EEU-FR1H331L/2433594
-18,C3 C6 C16 C23 C24 C28 C29 C30 C31 C32 C33 C34 C39 C40 C43 C47 C52 C57,100n,generic,,"Ceramic capacitor 100n, 16 V X7R",C_0603_1608Metric,
-1,C4,2.2u,generic,,"Ceramic capacitor 2.2u, 100 V X7R",C_1210_3225Metric,
-5,C5 C15 C18 C20 C22,100n,generic,,"Ceramic capacitor 100n, 100 V X7R",C_0603_1608Metric,
-2,C7 C8,22u,generic,,"Ceramic capacitor 22u, 16 V X7R",C_1210_3225Metric,
+23,C3 C6 C16 C23 C24 C28 C29 C30 C31 C32 C33 C34 C39 C40 C43 C47 C52 C57 C64 C66 C76 C77 C78,100n,generic,,"Ceramic capacitor 100n, 16 V X7R",C_0603_1608Metric,
+2,C4 C68,2.2u,generic,,"Ceramic capacitor 2.2u, 100 V X7R",C_1210_3225Metric,
+7,C5 C15 C18 C20 C22 C60 C80,100n,generic,,"Ceramic capacitor 100n, 100 V X7R",C_0603_1608Metric,
+4,C7 C8 C72 C73,22u,generic,,"Ceramic capacitor 22u, 16 V X7R",C_1210_3225Metric,
 5,C9 C10 C35 C48 C53,10u,generic,,"Ceramic capacitor 10u, 10 V X7R",C_0805_2012Metric,
 1,C11,1u,generic,,"Ceramic capacitor 1u, 25 V X7R",C_0603_1608Metric,
 1,C12,47n,generic,,"Ceramic capacitor 47n, 100 V X7R",C_0603_1608Metric,
-3,C13 C38 C58,1u,generic,,"Ceramic capacitor 1u, 16 V X7R",C_0603_1608Metric,
+4,C13 C38 C58 C67,1u,generic,,"Ceramic capacitor 1u, 16 V X7R",C_0603_1608Metric,
 4,C14 C17 C19 C21,10u,generic,,"Ceramic capacitor 10u, 50 V X7R",C_1210_3225Metric,
-12,C25 C26 C27 C44 C45 C46 C49 C50 C51 C54 C55 C56,1n,generic,,"Ceramic capacitor 1n, 50 V C0G",C_0603_1608Metric,
+13,C25 C26 C27 C44 C45 C46 C49 C50 C51 C54 C55 C56 C65,1n,generic,,"Ceramic capacitor 1n, 50 V C0G",C_0603_1608Metric,
 2,C36 C37,2.2u,generic,,"Ceramic capacitor 2.2u, 10 V X7R",C_0603_1608Metric,
 2,C41 C42,27p,generic,,"Ceramic capacitor 27p, 50 V C0G",C_0603_1608Metric,
+1,C59,1u,generic,,"Ceramic capacitor 1u, 100 V X7R",C_1210_3225Metric,
+2,C61 C63,100n,generic,,"Ceramic capacitor 100n, 50 V X7R",C_0603_1608Metric,
+1,C62,470n,generic,,"Ceramic capacitor 470n, 16 V X7R",C_0603_1608Metric,
+1,C69,2.2n,generic,,"Ceramic capacitor 2.2n, 50 V X7R",C_0603_1608Metric,
+1,C70,3.3n,generic,,"Ceramic capacitor 3.3n, 50 V X7R",C_0603_1608Metric,
+1,C71,220p,generic,,"Ceramic capacitor 220p, 50 V C0G",C_0603_1608Metric,
+3,C74 C75 C81,1n,generic,,"Ceramic capacitor 1n, 100 V C0G",C_0603_1608Metric,
+1,C79,10n,generic,,"Ceramic capacitor 10n, 100 V X7R",C_0603_1608Metric,
 1,D1,SMCJ33A,SMCJ33A,Littelfuse,"TVS diode, 33 V standoff, 53.3 V clamp",D_SMC,https://www.digikey.com/en/products/detail/littelfuse-inc/SMCJ33A/762402
 1,D2,SS16,SS16,onsemi,Schottky diode 60 V 1 A SMA,D_SMA,https://www.onsemi.com/pdf/datasheet/ss19-d.pdf
 2,D3 D4,B5819W,B5819W-7-F,Diodes Inc.,Schottky diode 40 V 1 A SOD-123,D_SOD-123,https://www.diodes.com/assets/Datasheets/B5817W-B5819W.pdf
 1,D5,green,generic,,"LED green 0603, 3.3 V present",LED_0603_1608Metric,
-1,D6,12 V,BZT52C12-7-F,Diodes Inc.,"Zener 12 V SOD-123, limits Q7 gate voltage",D_SOD-123,https://www.diodes.com/assets/Datasheets/ds18004.pdf
 1,D7,green,generic,,"LED green 0603, running",LED_0603_1608Metric,
 1,D8,red,generic,,"LED red 0603, fault",LED_0603_1608Metric,
+1,D9,SS16,SS16,onsemi,"Schottky 60 V 1 A SMA, clamps VM below ground when the hot-swap switch opens",D_SMA,https://www.onsemi.com/pdf/datasheet/ss19-d.pdf
+1,D10,SS16,SS16,onsemi,"Schottky 60 V 1 A SMA, carries the brake resistor current when Q9 opens",D_SMA,https://www.onsemi.com/pdf/datasheet/ss19-d.pdf
 1,F1,5 A slow,0452005.MRL,Littelfuse,"Fuse 5 A 125 V slow, NANO2 452",Fuse_Littelfuse-NANO2-451_453,https://www.mouser.com/datasheet/2/240/Littelfuse_Fuse_452_454_Datasheet_pdf-693330.pdf
 1,FB1,600 ohm,BLM18AG601SN1D,Murata,"Ferrite bead 600 ohm at 100 MHz, 0603",L_0603_1608Metric,https://www.murata.com/en-us/products/productdetail?partno=BLM18AG601SN1D
 1,J1,24 V IN,1715721,Phoenix Contact,"Screw terminal MKDS 1,5/2-5,08","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",https://www.phoenixcontact.com/us/products/1715721/pdf
-1,J2,MOTOR,1715734,Phoenix Contact,"Screw terminal MKDS 1,5/3-5,08","TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",https://www.phoenixcontact.com/us/products/1715734/pdf
-1,J3,ENCODER 1,B8B-XH-A,JST,JST XH 8-pin header for Omron E6B2-CWZ1X,JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
-1,J4,ENCODER 2,B8B-XH-A,JST,JST XH 8-pin header for Omron E6B2-CWZ1X,JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
-1,J5,HALL,B5B-XH-A,JST,"JST XH 5-pin header, motor Hall sensors",JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
-1,J6,E-STOP,B2B-XH-A,JST,"JST XH 2-pin header, emergency stop",JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+1,J2,MOTOR + BRAKE,684M5W5203L461,NorComp,"D-sub 5W5 socket, right angle, five 40 A contacts",DSUB-5W5_Socket_Horizontal_NorComp_684M5W5203L461,https://content.norcomp.net/rohspdfs/PowerD-ComboD/M-SERIES/684M/684M5W5203L461.pdf
+1,J3,ENCODERS,ICD26S13E4GV00LF,Amphenol,"D-sub 26-pin high-density socket, right angle, for two Omron E6B2-CWZ1X",DSUB-26-HD_Socket_Horizontal_P2.29x2.54mm_EdgePinOffset8.35mm_Housed_MountingHolesOffset10.89mm,https://cdn.amphenol-cs.com/media/wysiwyg/files/documentation/datasheet/inputoutput/io_dsub_brochure.pdf
+1,J4,HALL + E-STOP,D09S33E4GV00LF,Amphenol,"D-sub 9-pin socket, right angle",DSUB-9_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm,https://cdn.amphenol-cs.com/media/wysiwyg/files/documentation/datasheet/inputoutput/io_dsub_brochure.pdf
 1,J7,USB-C,USB4105-GF-A,GCT,"USB-C receptacle, USB 2.0",USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,https://gct.co/connector/usb4105
 1,J8,SWD,FTSH-105-01-L-DV-K,Samtec,"ARM Cortex 10-pin debug header, 1.27 mm",PinHeader_2x05_P1.27mm_Vertical_SMD,https://suddendocs.samtec.com/catalog_english/ftsh_smt.pdf
 1,J9,UART,generic,,"Pin header 1x3, 2.54 mm",PinHeader_1x03_P2.54mm_Vertical,
-1,L1,33u,SRN6045TA-330M,Bourns,"Inductor 33 uH, 2.5 A saturation, 1.8 A RMS",L_Bourns_SRN6045TA,https://octopart.com/part/bourns/SRN6045TA-330M
-6,Q1 Q2 Q3 Q4 Q5 Q6,CSD18563Q5A,CSD18563Q5A,Texas Instruments,"100A Id, 60V Vds, NexFET N-Channel Power MOSFET, 6.8mOhm Ron, 15nC Qg(typ), SON8 5x6mm",TDSON-8-1,http://www.ti.com/lit/gpn/csd18563q5a
-1,Q7,SQJ409EP,SQJ409EP-T1_GE3,Vishay,"-60A Id, -40V Vds, 7 mOhm Ron, PowerPAK SO-8L",PowerPAK_SO-8L_Single,https://www.vishay.com/docs/77707/sqj409ep.pdf
-8,R1 R5 R7 R9 R10 R14 R15 R16,10k,generic,,"Resistor 10k, 1%, 0603",R_0603_1608Metric,
-1,R2,100k,generic,,"Resistor 100k, 1%, 0603",R_0603_1608Metric,
+2,L1 L2,33u,SRN6045TA-330M,Bourns,"Inductor 33 uH, 2.5 A saturation, 1.8 A RMS",L_Bourns_SRN6045TA,https://octopart.com/part/bourns/SRN6045TA-330M
+9,Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9,CSD18563Q5A,CSD18563Q5A,Texas Instruments,"100A Id, 60V Vds, NexFET N-Channel Power MOSFET, 6.8mOhm Ron, 15nC Qg(typ), SON8 5x6mm",TDSON-8-1,http://www.ti.com/lit/gpn/csd18563q5a
+3,R2 R45 R54,100k,generic,,"Resistor 100k, 1%, 0603",R_0603_1608Metric,
 3,R3 R31 R32,5.1k,generic,,"Resistor 5.1k, 1%, 0603",R_0603_1608Metric,
 1,R4,54.9k,generic,,"Resistor 54.9k, 1%, 0603",R_0603_1608Metric,
+14,R5 R7 R9 R10 R14 R15 R16 R39 R44 R49 R55 R59 R60 R61,10k,generic,,"Resistor 10k, 1%, 0603",R_0603_1608Metric,
 5,R6 R17 R18 R29 R30,1k,generic,,"Resistor 1k, 1%, 0603",R_0603_1608Metric,
-4,R8 R25 R26 R27,4.7k,generic,,"Resistor 4.7k, 1%, 0603",R_0603_1608Metric,
+6,R8 R25 R26 R27 R42 R43,4.7k,generic,,"Resistor 4.7k, 1%, 0603",R_0603_1608Metric,
 4,R11 R12 R13 R28,100,generic,,"Resistor 100, 1%, 0603",R_0603_1608Metric,
 6,R19 R20 R21 R22 R23 R24,120,generic,,"Resistor 120, 1%, 0603",R_0603_1608Metric,
 1,R33,15k,generic,,"Resistor 15k, 1%, 0603",R_0603_1608Metric,
 1,R34,22k,generic,,"Resistor 22k, 1%, 0603",R_0603_1608Metric,
+1,R35,95.3k,generic,,"Resistor 95.3k, 1%, 0603",R_0603_1608Metric,
+1,R36,7.68k,generic,,"Resistor 7.68k, 1%, 0603",R_0603_1608Metric,
+1,R37,8.66k,generic,,"Resistor 8.66k, 1%, 0603",R_0603_1608Metric,
+1,R38,27.4k,generic,,"Resistor 27.4k, 1%, 0603",R_0603_1608Metric,
+3,R40 R41 R48,10,generic,,"Resistor 10, 1%, 0603",R_0603_1608Metric,
+1,R46,4.75k,generic,,"Resistor 4.75k, 1%, 0603",R_0603_1608Metric,
+1,R47,220k,generic,,"Resistor 220k, 1%, 0603",R_0603_1608Metric,
+1,R50,31.6k,generic,,"Resistor 31.6k, 1%, 0603",R_0603_1608Metric,
+1,R51,158k,generic,,"Resistor 158k, 1%, 0603",R_0603_1608Metric,
+1,R52,49.9k,generic,,"Resistor 49.9k, 1%, 0603",R_0603_1608Metric,
+1,R53,124k,generic,,"Resistor 124k, 1%, 0603",R_0603_1608Metric,
+3,R56 R57 R58,2.2,generic,,"Resistor 2.2 ohm 0603, snubber",R_0603_1608Metric,
+1,R62,0,generic,,"0 ohm link, cable shields to ground",R_1206_3216Metric,
 3,RS1 RS2 RS3,5 mohm,WSK25125L000FEA,Vishay Dale,"Current shunt 5 mohm 1% 1 W, 4-terminal, 2512",R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,https://www.vishay.com/docs/30108/wsk.pdf
+1,RS4,10 mohm,WSK2512R0100FEA,Vishay Dale,"Current shunt 10 mohm 1% 1 W, 4-terminal, 2512",R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm,https://www.vishay.com/docs/30108/wsk.pdf
 1,SW1,RESET,B3U-1000P,Omron,"Push button, reset",SW_SPST_B3U-1000P,https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf
 1,SW2,BOOT,B3U-1000P,Omron,"Push button, hold at reset for USB bootloader",SW_SPST_B3U-1000P,https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf
 1,SW3,START,B3U-1000P,Omron,"Push button, start",SW_SPST_B3U-1000P,https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf
-1,TH1,10k NTC,NCP18XH103F03RB,Murata,"NTC thermistor 10k 0603, next to the bridge",R_0603_1608Metric,https://www.murata.com/en-us/products/productdetail?partno=NCP18XH103F03RB
+4,TH1 TH2 TH3 TH4,10k NTC,NCP18XH103F03RB,Murata,NTC thermistor 10k 0603,R_0603_1608Metric,https://www.murata.com/en-us/products/productdetail?partno=NCP18XH103F03RB
 1,U1,STM32F407VGT6,STM32F407VGT6,STMicroelectronics,"STMicroelectronics Arm Cortex-M4 MCU, 1024KB flash, 192KB RAM, 168 MHz, 1.8-3.6V, 82 GPIO, LQFP100",LQFP-100_14x14mm_P0.5mm,https://www.st.com/resource/en/datasheet/stm32f407vg.pdf
 1,U2,DRV8323RS,DRV8323RSRGZR,Texas Instruments,"Three-phase smart gate driver, SPI, 3 current sense amplifiers, 600 mA buck, 6-60 V, VQFN-48",Texas_RGZ0048A_VQFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias,https://www.ti.com/lit/gpn/DRV8323
 1,U3,AP2112K-3.3,AP2112K-3.3TRG1,Diodes Inc.,"600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5",SOT-23-5,https://www.diodes.com/assets/Datasheets/AP2112.pdf
 1,U4,74LVC1G08,SN74LVC1G08DBVR,Texas Instruments,"Single AND Gate, Low-Voltage CMOS",SOT-23-5,https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf
 2,U5 U6,AM26LV32EIDR,AM26LV32EIDR,Texas Instruments,"Quad RS-422 receiver, 3.3 V, SOIC-16",SOIC-16_3.9x9.9mm_P1.27mm,https://www.ti.com/lit/gpn/am26lv32e
 1,U7,USBLC6-2SC6,USBLC6-2SC6,STMicroelectronics,"Very low capacitance ESD protection diode, 2 data-line, SOT-23-6",SOT-23-6,https://www.st.com/resource/en/datasheet/usblc6-2.pdf
+1,U8,LM74700-Q1,LM74700QDBVRQ1,Texas Instruments,"Low Iq reverse battery protection ideal diode controller, SOT-23-6",SOT-23-6,http://www.ti.com/lit/gpn/LM74700-Q1
+1,U9,LM5069MM-2,LM5069MM-2/NOPB,Texas Instruments,"Hot swap & Inrush current controller with power limiting, auto retry on fault, 9V to 80Vin, UVLO & OVLO, VSSOP-10",MSOP-10_3x3mm_P0.5mm,http://www.ti.com/lit/ds/symlink/lm5069.pdf
+1,U10,INA238,INA238AIDGSR,Texas Instruments,"High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-85V) with I2C, SMBus-, and PMBus-Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)",TSSOP-10_3x3mm_P0.5mm,https://www.ti.com/lit/ds/symlink/ina238.pdf
+1,U11,LM5164,LM5164DDAR,Texas Instruments,"1A synchronous buck converter with ultra-low IQ, 6V - 100V input, adjustable output voltage, HSOP-8",HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias,https://www.ti.com/lit/ds/symlink/lm5164.pdf
+1,U12,TLV3012,TLV3012AIDBVR,Texas Instruments,"Push-pull comparator with 1.242 V reference, SOT-23-6",SOT-23-6,https://www.ti.com/lit/ds/symlink/tlv3012.pdf
+1,U13,UCC27517A,UCC27517ADBVR,Texas Instruments,"4 A low-side gate driver, SOT-23-5",SOT-23-5,https://www.ti.com/lit/ds/symlink/ucc27517a.pdf
 1,Y1,8 MHz,ABLS-8.000MHZ-B4-T,Abracon,"Crystal 8 MHz, 18 pF load, 80 ohm, HC-49/US SMD",Crystal_SMD_HC49-SD,https://www.digikey.com/en/products/detail/abracon-llc/ABLS-8-000MHZ-B4-T/2184155

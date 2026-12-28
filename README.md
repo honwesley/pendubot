@@ -27,9 +27,8 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Draft CAD model | Done, not used in the simulation |
 | Comparison over many starts | Done |
 | Added-mass test | Done |
-| Controller schematic | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
-| Controller PCB layout | Not started |
-| Sensors, motor, C code, 3D model and more | Next, see sections 8 to 12 of `OUTLINE.md` |
+| Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
+| Sensors, motor, C code, 3D model, MuJoCo and more | Next, see sections 8 to 13 of `OUTLINE.md` |
 | Launch video | Last step |
 
 ## Assumptions
@@ -173,7 +172,7 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `simulink/` | Models, build scripts, tests |
 | `results/` | Figures and videos |
 | `cad/` | Draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
-| `pcb/` | Controller schematic in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
+| `pcb/` | Controller schematic and board in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
 | `firmware/` | Unfinished [draft of the controllers in C](firmware/README.md) |
 | `drafts/` | Unfinished [stress check and 3D model notes](drafts/simscape_and_stress/README.md) |
 | `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |

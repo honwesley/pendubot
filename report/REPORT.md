@@ -2,7 +2,7 @@
 
 **Wesley Hon and Joyce Xu**
 
-This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, and the first CAD draft.
+This project is simulation and modeling only. Last updated: December 27, 2026. Covers the plant model, the Simulink plant, swing-up, all four balance controllers (LQR, PID, fuzzy and NMPC), tests with an unknown mass, the first CAD draft and the controller board design. Nothing was built.
 
 ## 1. Summary
 
@@ -16,6 +16,7 @@ This project is simulation and modeling only. Last updated: December 27, 2026. C
 - **NMPC's lead depends on a correct model.** With 0.1 kg or more of unknown mass on link 2, PID balances from as many starts as NMPC or more. Every controller balances from fewer starts as the unknown mass grows.
 - **NMPC usually finishes on time, but not always.** Its median solve took 1.3 ms against a 10 ms deadline. The slowest was 46.6 ms in one run, 10.5 ms in another and 6.2 ms in a third.
 - **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
+- **A controller board has been designed, but not built or tested.** It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. Section 11 lists what those checks do not show.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
 
 **These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
@@ -775,7 +776,7 @@ Each controller swings the arm up from hanging, balances it, and then takes a pu
 
 ## 10. First CAD draft
 
-A first solid model of the arm, motor, encoders and stand now opens in Onshape, and both joints swing.
+The first solid model of the arm, motor, encoders and stand opened in Onshape, and both joints swung. The stand has since been made taller and larger, and that version has not been tried in Onshape yet.
 
 ![CAD draft](../cad/images/pose.png)
 
@@ -801,11 +802,36 @@ Main CAD dimensions. Placeholders are stand-in shapes, not real products.
 | Encoders | 36 mm diameter, 30 mm long | Placeholder |
 | Coupling | 19 mm diameter, 25 mm long | Placeholder |
 | Elbow | 8 mm shaft in two 688 bearings, 8 mm gap between links | Assumed |
-| Stand | 3 in square tube, 400 x 380 x 12.7 mm base, shaft 620 mm above base | Assumed |
+| Stand | 3 in square tube, 480 x 440 x 12.7 mm base, shaft 750 mm above base | Assumed |
+| Controller board | 100 x 100 mm, four 3 mm holes on a 90 mm square | From the finished board design |
+| Clear box | 108 x 108 x 45.5 mm, 2 mm clear acrylic | Assumed |
+| Motor wires | 2.5 mm phase wires, 1.2 mm Hall wires | Assumed, for looks |
+| Battery | 145 x 50 x 50 mm, 765 g | Example product |
+| Accessory plate | 200 x 100 x 6 mm, M4 holes every 25 mm | Assumed |
+| Emergency stop | 40 mm button, 91.5 mm tall | Assumed |
 
 In Onshape, each of the three imported groups needs a Group, the stand is fixed, and two Revolute mates form the joints. Strength and tipping were not analyzed.
 
 The link width, thickness and 11 in length are design values. The motor, encoders, coupling, elbow bearings and stand are assumed.
+
+**The stand has room for more than the arm.** It now has an example battery, an emergency stop, a brake resistor and a plate for attaching other parts. These are assumed or example parts, and nothing was built.
+
+![The base, with the battery and emergency stop on the left, the accessory plate in front, and the controller board and brake resistor on the right](../cad/images/base.png)
+
+*The base, with the battery and emergency stop on the left, the accessory plate in front, and the controller board and brake resistor on the right.*
+
+**The finished controller board from section 11 is in the model.** It sits on the base in a clear box, to the right of the post. Like the rest of the model, it is designed but not built.
+
+![The controller board in its clear box, with the wires](../cad/images/board.png)
+
+*The controller board in its clear box, with the wires. Chips are plain blocks, and the smallest parts are left out.*
+
+- **The arm clears everything on the stand.** Hanging straight down, it passes 74.3 mm above the emergency stop, the tallest item on the base, and 120 mm above the clear box. The closest wire is 90 mm from any moving part, at any joint angles.
+- **The battery takes the place of a 24 V supply.** The example is a 6-cell, 22.2 V, 5000 mAh lithium pack. Full, it is about 25.2 V, which is below the board's 32.2 V cut-off. No charger or low-battery alarm is included.
+- **The wires are only for looks.** The motor and Hall sensor wire colors come from the example motor's datasheet. The other colors and all routes are assumed. The cable to encoder 2 is not drawn, because it would have to move with the arm.
+- **The box has openings for the connectors.** It has to come off to reach the buttons, the debug pins or the screws of the 24 V terminal.
+- **No simulation result changes.** The links, joints, motor and link masses are the same as before, because everything new is on the fixed stand.
+- **Wesley's saved Onshape file is older.** `cad/step/pendubot_onshape.step` still has the first, shorter stand. The new model has to be imported again, with its mates redone. The steps are in `cad/CAD_NOTES.md`.
 
 **The simulation does not use the CAD masses.** They are estimates from handbook densities:
 
@@ -820,19 +846,152 @@ The link width, thickness and 11 in length are design values. The motor, encoder
 
 Using these masses in the simulation would mean rerunning every controller test. Details are in [the CAD notes](../cad/CAD_NOTES.md).
 
-## 11. What is still open
+## 11. Controller board
 
-**Sections 8 to 13 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
+This board would run the controller on a real arm. It drives the shoulder motor and reads both joint encoders. **It was designed and rule-checked on a computer. It was never ordered, built or tested**, and no circuit simulation was run.
+
+![The controller board in KiCad](../pcb/exports/board_3d.png)
+
+*The controller board in KiCad. The motor connector is a stand-in shape.*
+
+### What it has to do
+
+Requirements. The load comes from the simulated swing-up with the assumed masses.
+
+| Need | Value | Where it comes from |
+|---|---|---|
+| Supply | 24 V | Design choice |
+| Motor torque | 3 N·m | The limit assumed in the simulation |
+| Motor current at 3 N·m | 9.4 A | Example motor, 0.320 N·m/A |
+| Peak power from the supply | 74 W, or 3.1 A | Simulated swing-up |
+| Encoders | Two, 8000 counts per turn each | Omron E6B2-CWZ1X |
+| Emergency stop | Works without firmware | Design choice |
+
+The example motor is an Anaheim BLY343D-48V-1000. It is rated for 2.40 N·m continuously, so 3 N·m is only for short bursts.
+
+### How the power gets to the motor
+
+Power passes through these stages in order:
+
+- **Fuse:** 5 A, slow.
+- **Ideal diode (LM74700-Q1):** blocks a reversed supply and stops current from flowing back into it.
+- **Surge clamp (SMCJ33A):** limits voltage spikes.
+- **Hot-swap switch (LM5069-2):** limits the inrush at power-up and disconnects on a fault.
+- **Supply monitor (INA238):** measures current, voltage and power.
+- **Motor driver (DRV8323RS) and six 60 V transistors:** switch the three motor phases at 20 kHz. A 5 milliohm shunt in each phase measures its current.
+
+**Power stage settings, calculated from the datasheet formulas:**
+
+| Setting | Result |
+|---|---|
+| Supply current limit | 5.5 A, or 4.85 to 6.15 A with tolerance |
+| Power limit in the hot-swap switch at start | 25 W |
+| Time to charge the main capacitors | 9.4 ms |
+| Fault timer | 22 ms, 15 ms at worst |
+| Turns on above, off below | 19.1 V, 17.1 V |
+| Overvoltage cut-off, and back on | 32.2 V, 30.1 V |
+| Brake resistor on, and off | 28.0 V, 26.5 V |
+| Phase current measured up to about | 14 A |
+
+**The brake resistor is there because the falling arm returns energy.** Falling from upright to hanging releases up to 2.67 J with the assumed masses. The ideal diode keeps that energy out of the supply, so it would charge the board's capacitors. With no losses they would reach about 89 V, well above the transistors' 60 V rating. Instead, a 10 ohm resistor outside the board switches on at 28.0 V and burns 78 W, so it would absorb all of the energy in about 35 ms. This works without firmware.
+
+**Two separate 5 V converters** feed the encoders and the logic. A shorted encoder cable therefore should not reset the main chip.
+
+### Main chip and pins
+
+The main chip is an STM32F407VGT6 with an 8 MHz crystal. It can run at up to 168 MHz. Every pin is listed in `pcb/PIN_MAP.md`.
+
+**Main pin groups:**
+
+| Job | Pins | Chip function |
+|---|---|---|
+| Motor PWM, high sides | PA8, PA9, PA10 | TIM1 channels 1 to 3 |
+| Motor PWM, low sides | PB13, PB14, PB15 | TIM1 complementary outputs |
+| Emergency stop | PB12 | TIM1 break input |
+| Encoder 1, shoulder | PA6, PA7, index PC4 | TIM3 |
+| Encoder 2, elbow | PB6, PB7, index PB5 | TIM4 |
+| Phase currents | PA0, PC0, PC1 | ADC1 |
+| Supply voltage | PA1 | ADC1 |
+| Temperatures | PC5, PA4, PA5, PB0 | ADC1 |
+| Driver settings | PB10, PC2, PC3, PB11 | SPI2 and a select line |
+| Driver enable and fault | PC8, PC9 | GPIO |
+| Motor Hall sensors | PD13, PD14, PD15 | GPIO |
+| Supply monitor | PB8, PB9, alert PD1 | I2C1 |
+| USB | PA11, PA12 | USB full speed |
+| Serial | PA2, PA3 | USART2 |
+| Debug | PA13, PA14, PB3 | SWD |
+
+**The emergency stop acts in two ways.** Opening the switch, or breaking its wire, turns the driver off through a logic gate. It also reaches the timer's break input, which stops the PWM.
+
+### Connectors to the arm
+
+Three D-sub connectors link the board to the arm. They are sized by the current they carry.
+
+**The three D-sub connectors:**
+
+| Connector | Type | Carries |
+|---|---|---|
+| J2 | 5W5, five 40 A contacts | Three motor phases and the brake resistor |
+| J3 | 26-pin, high density | Both encoders: signals, 5 V and ground |
+| J4 | 9-pin | Motor Hall sensors and the emergency stop switch |
+
+One contact of J2 always carries the 24 V supply while the board is on. J4 looks like a serial port but is not one. The board also has a 24 V screw terminal, USB-C, a debug header and a serial header.
+
+### Layout
+
+The board is 100 x 100 mm with four copper layers and 196 parts. Four 3 mm mounting holes sit on a 90 mm square.
+
+- **Top:** all parts, plus signals.
+- **Inner layer 1:** ground.
+- **Inner layer 2:** 3.3 V and motor supply.
+- **Bottom:** signals.
+
+![Top side](../pcb/exports/board_top.png)
+
+*Top side. Power comes in at the top edge, next to the motor connector. The encoder and Hall connectors are at the bottom edge.*
+
+![Bottom side](../pcb/exports/board_bottom.png)
+
+*Bottom side.*
+
+### What the checks show
+
+**KiCad rule checks:**
+
+| Check | Errors | Other results |
+|---|---|---|
+| Electrical rules, on the schematic | 0 | 9 harmless warnings in KiCad 10.0.0, none in 10.0.9 |
+| Design rules, on the layout | 0 | 0 unconnected items, 0 differences from the schematic, 1 harmless warning in KiCad 10.0.0 |
+
+The warnings only say that some parts differ from that KiCad version's own library copy. One design rule was relaxed: ground pads may connect to the copper around them with one spoke instead of two, because two pins of J3 only have room for one.
+
+**Passing means** that every connection in the schematic is routed, that nothing is shorted or too close, and that the pin types fit together. **It does not mean** that the circuit works. Heating, switching noise, USB signal quality and the real behavior of the power stage were not checked.
+
+### Open items
+
+- **Driver chip pad size.** KiCad's footprint for the DRV8323RS has a 5.15 mm thermal pad. TI also draws this package with a 5.6 mm pad, and the size for this part is not confirmed. The drawing at the end of TI's datasheet would settle it.
+- **Motor datasheet mismatch.** The example motor's back-EMF works out to 0.210 V·s/rad, but its torque constant is 0.320 N·m/A. The two do not match, and the reason is unknown. The 9.4 A figure depends on the torque constant.
+- **Hot-swap transistor limits.** Its safe operating area graph was not checked.
+- **Motor connector footprint.** It was made from the text of the maker's drawing. Its contact positions agree with another published footprint to about 0.2 mm.
+- **Other D-sub footprints.** The distance from the pins to the board edge differs between makers.
+- **Values usually tuned on a real board.** The snubbers, which damp ringing on the motor phases, only have starting values.
+- **Datasheets not opened:** the surge clamp, the two small Schottky diode types, the USB protection chip, the thermistors, the ferrite bead and the buttons. They use KiCad's standard footprints.
+
+The full schematic is in [this PDF](../pcb/pendubot_controller_schematic.pdf), and the layout is in [this one](../pcb/exports/pendubot_controller_layout.pdf).
+
+## 12. What is still open
+
+**Sections 8, 9 and 11 to 14 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay | Joyce |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
-| 10 | Electronics: parts, schematic, PCB layout and checks | Wesley |
 | 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
 | 12 | Automatic tests on GitHub and a MATLAB app with sliders | Joyce |
-| 13 | Launch video, always last | Not assigned |
+| 13 | The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed | Joyce |
+| 14 | Launch video, always last | Not assigned |
 
 ## A. Files and how to run them
 
@@ -879,6 +1038,20 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `docs/derivation.md` | Equations of motion |
 | `cad/CAD_NOTES.md` | CAD dimensions and Onshape steps |
 
+### Controller board files
+
+**Controller board files:**
+
+| File | Contents |
+|---|---|
+| `pcb/README.md` | Status, checks and open items |
+| `pcb/POWER_DESIGN.md` | Power stage calculations and sources |
+| `pcb/PIN_MAP.md` | Every pin and connector contact |
+| `pcb/parts_list.csv` | All 196 parts |
+| `pcb/pendubot_controller.kicad_pro` | The KiCad 10 project |
+| `pcb/pendubot_controller_schematic.pdf` | Schematic, six pages |
+| `pcb/exports/` | Layout PDF, pictures, 3D model, board files |
+
 ### Videos
 
 **Videos in the results folder:**
@@ -911,3 +1084,7 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 27, 2026 | Tests with an unknown mass on link 2, and why NMPC missed one swing-up |
 | December 27, 2026 | State-space representation, full derivation, controller details and settings, remaining figures, and a file guide |
 | December 27, 2026 | Final runs and videos, `quick_check`, why NMPC swing-ups rise at 0.4 kg, and the new outline numbers |
+| December 27, 2026 | Controller board: requirements, power stage, pins, connectors, layout, rule checks and open items |
+| December 27, 2026 | The finished controller board in the CAD model, with motor wires, a clear box and new pictures |
+| December 27, 2026 | MuJoCo simulation added to the remaining work, and the launch video moved to section 14 |
+| December 27, 2026 | Taller stand and larger base in the CAD model, with a battery, emergency stop and accessory plate |

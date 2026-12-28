@@ -23,7 +23,7 @@ For whoever writes the firmware. Taken from the schematic. The timer and SPI fun
 | PC0 | 15 | I_SENSE_B | ADC1_IN10 | analog | Phase B current |
 | PC1 | 16 | I_SENSE_C | ADC1_IN11 | analog | Phase C current |
 | PA1 | 24 | VM_SENSE | ADC1_IN1 | analog | Supply voltage |
-| PC5 | 34 | TEMP | ADC1_IN15 | analog | Board temperature (10k NTC to ground, 10k to 3.3 V) |
+| PC5 | 34 | TEMP | ADC1_IN15 | analog | Input stage temperature (10k NTC to ground, 10k to 3.3 V) |
 | PB10 | 47 | DRV_SCK | SPI2_SCK | out | Driver settings, clock |
 | PC2 | 17 | DRV_MISO | SPI2_MISO | in | Driver settings, data in |
 | PC3 | 18 | DRV_MOSI | SPI2_MOSI | out | Driver settings, data out |
@@ -46,6 +46,57 @@ For whoever writes the firmware. Taken from the schematic. The timer and SPI fun
 | PH0 | 12 | HSE_IN | RCC_OSC_IN | in | 8 MHz crystal |
 | PH1 | 13 | HSE_OUT | RCC_OSC_OUT | out | 8 MHz crystal |
 
+## Added 2026-12-28 with the bigger power stage
+No earlier pin moved. The code runs without using any of these.
+
+| Pin | Package pin | Signal | Function | Direction | Meaning |
+|---|---|---|---|---|---|
+| PA4 | 29 | TEMP_A | ADC1_IN4 | analog | Half bridge A temperature (same NTC circuit as TEMP) |
+| PA5 | 30 | TEMP_B | ADC1_IN5 | analog | Half bridge B temperature |
+| PB0 | 35 | TEMP_C | ADC1_IN8 | analog | Half bridge C temperature |
+| PB8 | 95 | I2C_SCL | I2C1_SCL | both | Supply monitor INA238, address 0x40 |
+| PB9 | 96 | I2C_SDA | I2C1_SDA | both | Supply monitor data |
+| PD1 | 82 | PWR_ALERT | GPIO | in | Supply monitor alert. Low = alert |
+| PD2 | 83 | PWR_GOOD | GPIO | in | High when the hot-swap switch is fully on |
+| PD3 | 84 | BRAKE_ON | GPIO | in | High while the brake resistor is on. The hardware controls it |
+
+## Connectors to the arm
+All three are D-sub sockets on the board. The cable shields go to the shells, which connect to ground through R62.
+
+**J2, motor and brake resistor: 5W5, five 40 A contacts (NorComp 684M5W5203L461)**
+
+| Contact | Signal |
+|---|---|
+| A1 | Brake resistor, switched side |
+| A2 | Brake resistor, 24 V side (VM). Always live when the board is on |
+| A3 | Motor phase C |
+| A4 | Motor phase B |
+| A5 | Motor phase A |
+
+**J3, both encoders: 26-pin high density (Amphenol ICD26S13E4GV00LF)**
+
+| Signal | Encoder 1 (shoulder) | Encoder 2 (elbow) | Omron wire |
+|---|---|---|---|
+| A+ | 1 | 19 | black |
+| A- | 2 | 20 | black/red |
+| B+ | 4 | 21 | white |
+| B- | 5 | 22 | white/red |
+| Z+ | 7 | 24 | orange |
+| Z- | 8 | 25 | orange/red |
+| +5 V | 9, 10 | 18, 26 | brown |
+| 0 V | 3, 6, 11 to 13 | 14 to 17, 23 | blue |
+
+**J4, Hall sensors and emergency stop: 9-pin (Amphenol D09S33E4GV00LF). This is not an RS-232 port**
+
+| Pin | Signal |
+|---|---|
+| 1 | +5 V for the Hall sensors |
+| 2, 3, 4 | Hall A, B, C |
+| 5 | 0 V for the Hall sensors |
+| 6 | Emergency stop, feed |
+| 9 | Emergency stop, return. Normally closed switch between 6 and 9 |
+| 7, 8 | 0 V |
+
 ## Numbers the code needs
 | Item | Value | Source |
 |---|---|---|
@@ -53,6 +104,7 @@ For whoever writes the firmware. Taken from the schematic. The timer and SPI fun
 | Phase current | I = (1.65 V - V) / 0.1 V/A, linear to about 14 A | 5 mohm shunt x gain 20. DRV8323 datasheet for the formula |
 | Supply voltage | VM = V x 105.1 / 5.1 | R2 and R3 |
 | Motor | 0.320 N m/A, 0.42 ohm and 1.03 mH line to line, 8 poles | Anaheim BLY343D-48V-1000, sheet L010350 |
+| Supply current | 10 mohm shunt, INA238 | RS4 |
 | Supply | 24 V | Design choice |
 
 - The driver needs six complementary PWM inputs with dead time.

@@ -8,9 +8,9 @@ encoder2_plate,1,machined,6061-T6,21.4
 motor_plate,1,machined,6061-T6,294.9
 motor_rod,4,machined,6061-T6,68.7
 back_plate,1,machined,6061-T6,659.5
-post,1,machined,6061-T6 tube,3262.3
+post,1,machined,6061-T6 tube,3885.0
 base_angle,4,machined,6061-T6 angle,112.0
-base_plate,1,machined,6061-T6,5193.1
+base_plate,1,machined,6061-T6,7223.2
 bearing_688,2,purchased,steel,5.0
 shaft_collar_8mm,1,purchased,steel,14.0
 standoff_M3x50,4,purchased,aluminum,3.8
@@ -20,12 +20,83 @@ encoder2_PLACEHOLDER,1,placeholder,2.0 g/cc guess,62.5
 encoder2_shaft_PLACEHOLDER,1,placeholder,steel guess,5.7
 motor_body_PLACEHOLDER,1,placeholder,5.0 g/cc guess,2693.0
 motor_shaft_PLACEHOLDER,1,placeholder,steel guess,152.5
-controller_board_PLACEHOLDER,1,placeholder,"FR4, bare",18.8
 board_standoff_M3x12,4,purchased,aluminum,1.0
+electronics_box,1,cover,clear acrylic,64.8
+battery_pack,1,purchased,"6S lithium pack, 765 g listed",758.4
+battery_tray,1,accessory,plastic,not estimated
+battery_strap,2,accessory,webbing,not estimated
+battery_plug,1,accessory,plastic,not estimated
+accessory_plate,1,machined,6061-T6,317.7
+emergency_stop_box,1,accessory,plastic,not estimated
+emergency_stop_button,1,accessory,plastic,not estimated
+heat_sink,1,purchased,aluminum,40.4
+brake_resistor,1,purchased,aluminum housing,not estimated
+rubber_foot,4,accessory,rubber,not estimated
+pendubot_text,1,accessory,for looks,not estimated
+post_cap,1,accessory,plastic,not estimated
+gusset,3,machined,6061-T6,16.6
+cable_tray,1,accessory,plastic,not estimated
+plug_motor,1,accessory,plastic,not estimated
+plug_encoders,1,accessory,plastic,not estimated
+plug_hall_and_stop,1,accessory,plastic,not estimated
+screw_M4x8_cap,8,hardware,steel,1.9
 screw_M4x12_flat,12,hardware,steel,1.6
 screw_M3x10_cap,7,hardware,steel,1.1
 screw_M5x25_cap,1,hardware,steel,5.8
 screw_M6x12_cap,16,hardware,steel,5.9
 screw_M6x16_cap,6,hardware,steel,6.8
 screw_M6x20_cap,12,hardware,steel,7.6
-screw_M3x6_cap,4,hardware,steel,0.8
+screw_M3x6_cap,8,hardware,steel,0.8
+board_Q8,1,board,,not estimated
+board_C1,1,board,,not estimated
+board_U10,1,board,,not estimated
+board_U2,1,board,,not estimated
+board_Q2,1,board,,not estimated
+board_Y1,1,board,,not estimated
+board_Q6,1,board,,not estimated
+board_J7,1,board,,not estimated
+board_J7_b,1,board,,not estimated
+board_J7_c,1,board,,not estimated
+board_J7_d,1,board,,not estimated
+board_U5,1,board,,not estimated
+board_D10,1,board,,not estimated
+board_J9,1,board,,not estimated
+board_SW1,1,board,,not estimated
+board_SW3,1,board,,not estimated
+board_Q9,1,board,,not estimated
+board_J4,1,board,,not estimated
+board_D1,1,board,,not estimated
+board_L2,1,board,,not estimated
+board_C2,1,board,,not estimated
+board_U6,1,board,,not estimated
+board_U1,1,board,,not estimated
+board_J1,1,board,,not estimated
+board_Q5,1,board,,not estimated
+board_U11,1,board,,not estimated
+board_L1,1,board,,not estimated
+board_D2,1,board,,not estimated
+board_Q7,1,board,,not estimated
+board_U9,1,board,,not estimated
+board_Q1,1,board,,not estimated
+board_J3,1,board,,not estimated
+board_Q4,1,board,,not estimated
+board_D9,1,board,,not estimated
+board_J8,1,board,,not estimated
+board_Q3,1,board,,not estimated
+board_SW2,1,board,,not estimated
+controller_pcb,1,board,"FR4, bare",27.4
+board_J2,1,board,,not estimated
+wire_phase_C_black,1,wire,for looks,not estimated
+wire_phase_B_red,1,wire,for looks,not estimated
+wire_phase_A_yellow,1,wire,for looks,not estimated
+wire_hall_ground_black,1,wire,for looks,not estimated
+wire_hall_C_white,1,wire,for looks,not estimated
+wire_hall_B_green,1,wire,for looks,not estimated
+wire_hall_A_blue,1,wire,for looks,not estimated
+wire_hall_supply_red,1,wire,for looks,not estimated
+cable_encoder1,1,wire,for looks,not estimated
+cable_emergency_stop,1,wire,for looks,not estimated
+wire_battery_plus_red,1,wire,for looks,not estimated
+wire_battery_minus_black,1,wire,for looks,not estimated
+wire_brake_switched,1,wire,for looks,not estimated
+wire_brake_supply,1,wire,for looks,not estimated
