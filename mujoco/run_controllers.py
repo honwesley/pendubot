@@ -158,3 +158,6 @@ if __name__ == "__main__":
         print("PASS" if success else "FAIL")
 
     print(f"\nTotal passed: {passed}/4")
+
+    if passed < len(CONTROLLERS):
+        raise SystemExit(1)

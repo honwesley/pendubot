@@ -1375,7 +1375,6 @@ A separate LQR test uses the gain from MATLAB instead of the C code. From a 5 de
 
 - **The video is pending** (outline section 13.4). It should show swing-up, balance and a push.
 - **The controller runs should be repeated** when the C code is finished and checked against MATLAB (outline section 9.1).
-- **Two scripts need a small fix.** `run_controllers.py` and `check_disturbance.py` print FAIL but do not stop with an error, so an automatic test would miss a failure.
 
 ## 15. What is still open
 
@@ -1468,7 +1467,7 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 
 ### MuJoCo files
 
-Install the Python packages `mujoco` and `numpy` first. The two controller scripts also need the C code built as a library, with the command in section 13.3 of `HANDOFF.md`.
+Install the Python packages `mujoco` and `numpy` first. The two controller scripts also need the C code built as a library, with the command in `mujoco/README.md`.
 
 **MuJoCo files:**
 

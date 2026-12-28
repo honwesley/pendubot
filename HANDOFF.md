@@ -1,6 +1,6 @@
 # Pendubot handoff for an LLM
 
-You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 13.1".
+You are helping Joyce, Wesley's project partner (the user), finish a Pendubot simulation in MATLAB and Simulink. This file is your full context. The user follows `OUTLINE.md`, which uses the same section numbers, and may just say "start at 13.4".
 
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
@@ -57,6 +57,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/recovery_map.m` | Section 8.6: which starting angles each controller can save |
 | `matlab/run_section8.m`, `matlab/count_real_starts.m` | Run 8.3 to 8.6 in a row, and count the starts that worked |
 | `matlab/export_mujoco_reference.m` | Section 13.2: saves the MATLAB data for the MuJoCo checks in `mujoco/reference/` |
+| `mujoco/README.md` | Section 13: setup, build and run steps |
 | `mujoco/pendubot.xml`, `mujoco/view_model.py` | Section 13.1: the MuJoCo arm and a viewer |
 | `mujoco/check_plant.py`, `mujoco/check_lqr.py` | Sections 13.2 and 13.3: the arm against MATLAB, and LQR balance in Python |
 | `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the draft C code |
@@ -136,12 +137,12 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | Joyce's work, after section 13. Draft C code in `firmware/`, not checked in MATLAB |
+| 9 Embedded code | Joyce's work, after 13.4. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
-| 11 3D model and stress | Joyce's work. Drafts only |
+| 11 3D model and stress | Wesley's part. Drafts only |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
-| 13 MuJoCo simulation | Joyce's work. 13.1 to 13.3 done, checked in the cloud. **Next: the three small fixes in section 13, then 13.4** |
-| 14 Reinforcement learning controller | Joyce's work. Not started. 13.1 and 13.2, which it needs, are done |
+| 13 MuJoCo simulation | Joyce's work. 13.1 to 13.3 done, checked in the cloud. **Next: the video, 13.4** |
+| 14 Reinforcement learning controller | Wesley's part. Not started. 13.1 and 13.2, which it needs, are done |
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9, 11, 13 and 14 are placeholders |
 | 17 Report | Wesley's part. In `report/`, covers sections 2 to 8, 10 and 12. The remaining results still have to be added |
@@ -613,9 +614,9 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does section 13 first, then 9, 11 and 14. Wesley does section 8, and has finished sections 10 and 12. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) records the MuJoCo video, 13.4, then does section 9. Wesley does sections 11, 14 and 16 to 19, and has finished 8, 10, 12 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. None of Joyce's sections has to wait for section 8. Section 14 needs 13 first. Wesley also does 15 to 19. The launch video, 19, is always last.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Neither of Joyce's parts has to wait for Wesley's. The launch video, 19, is always last.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
@@ -874,11 +875,16 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 | Look-ahead in `can_balance` | 275,000 to 384,000 | 168,000 |
 | One NMPC solve | 4.9 million | 1.68 million per 10 ms |
 
-So the look-ahead and NMPC do not fit as written. Ideas, none tried:
-- **Look-ahead:** use a prediction step larger than 2 ms, or spread the work over several control steps. This changes when the arm switches to balance, so repeat the random-start test from 3.3.
-- **NMPC:** use fewer torque blocks, fewer solver steps or a larger prediction step. Or keep it off the chip and say why.
+So the look-ahead and NMPC do not fit as written. **These ideas are untested:**
+- **Look-ahead:** try 40 steps of 10 ms instead of 200 steps of 2 ms. That is still 0.4 s, with a fifth of the work. Or spread the work over several control steps. Either can change when the arm switches to balance, so repeat the random-start test from 3.3.
+- **NMPC, same answer:** when testing a change to block `i` of the plan, start the simulation at block `i`, because nothing before it changes. This needs the saved state and cost up to that block. Check that the torques stay the same.
+- **NMPC, different answer:** use one optimizer step per solve instead of three, and a 10 ms prediction step instead of 5 ms. Repeat the swing-up, push and random-start tests after either change.
+- **NMPC timing:** one solve will probably still take longer than 1 ms. It could run in the main loop while the 1 kHz timer runs the controller. Then it should plan from where the arm will be 10 ms later, when the new plan is used.
+- **If NMPC still doesn't fit:** keep it off the chip and say why.
 
-Try changes in new files. Do not change the finished MATLAB controllers, because the README results depend on them.
+Put these changes behind a compile option, so the normal build still copies MATLAB. Keep the fields of `pendubot_state` the same in the normal build, because `mujoco/run_controllers.py` copies that struct by hand.
+
+Do not change the finished MATLAB controllers, because the README results depend on them.
 
 Hardware code, such as timers and pins, goes in separate files so the controller itself runs on any computer. Use the pin table before section 8.
 
@@ -987,22 +993,12 @@ The same arm in MuJoCo, a free physics engine, with the project's controllers ru
 
 **Joyce wrote 13.1 to 13.3, and they are done.** All the checks passed on a fresh copy in the cloud with MuJoCo 4.2.0. The numbers below come from that cloud run, not from Wesley's or Joyce's computer. Only the video, 13.4, is left.
 
-Setup, from the repo folder. MATLAB is only needed to export new comparison data.
+`mujoco/README.md` has the setup, build and run steps. They were tried on Linux, not yet on a Mac. MATLAB is only needed to export new comparison data. For the video, also run `pip install imageio imageio-ffmpeg`.
 
-```bash
-pip install mujoco numpy imageio imageio-ffmpeg
-# on a Mac, clang works the same way
-gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
-python3 mujoco/check_plant.py
-python3 mujoco/check_lqr.py
-python3 mujoco/run_controllers.py
-python3 mujoco/check_disturbance.py
-```
-
-**Three small fixes, open for Joyce:**
-1. `run_controllers.py` and `check_disturbance.py` print FAIL but still exit normally, so an automatic test would miss it. End both with `if passed < len(CONTROLLERS): raise SystemExit(1)`. In `run_controllers.py`, keep that line inside the `if __name__ == "__main__":` block.
-2. `mujoco/` has no setup steps, and the controller scripts crash until the C library is built. Add `mujoco/README.md` with the commands above.
-3. `export_mujoco_reference.m` does not save the LQR gain, so `mujoco/reference/lqr_gain.csv` goes out of date if the parameters change. Get `K` from `controller_params(p)` and save it there too, in the same one-row format. Use `writematrix` with all its digits.
+**Three small fixes after the review, all added:**
+1. `run_controllers.py` and `check_disturbance.py` exit with an error if any controller fails. Tested in the cloud with a good model and a deliberately broken one.
+2. `mujoco/README.md` is new.
+3. `export_mujoco_reference.m` also saves the LQR gain in `mujoco/reference/lqr_gain.csv`. It ran in Wesley's MATLAB and gave the same gain as before.
 
 ### 13.1 Build the arm in MuJoCo
 **Done.** The model is `mujoco/pendubot.xml`. Its lengths, masses, inertias, friction and torque limit are the same as in `params.m`, and they are still assumed values. `mujoco/view_model.py` shows the upright, hanging and leaning poses.
@@ -1028,7 +1024,7 @@ python3 mujoco/check_disturbance.py
 The check also fails when it should: a mass that is wrong by 0.01% is caught.
 
 ### 13.3 Run the controllers in it
-**Done with the draft C code. Repeat it after 9.1 is finished.** The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built above. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
+**Done with the draft C code. Repeat it after 9.1 is finished.** The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built in `mujoco/README.md`. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
 
 Each 1 ms step reads `x` from `qpos` and `qvel`, gets the torque from the C code, sets `data.ctrl[0]` and calls `mj_step` once. The push is `data.qfrc_applied[1] = 0.05` for 0.1 s, the same joint 2 torque as in `run_case.m`.
 
@@ -1057,7 +1053,7 @@ Time to stay within 2 deg. MuJoCo is the cloud run, MATLAB is from the README:
 
 ## 14. Reinforcement learning controller
 
-**Joyce's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2, which are done. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
+**Wesley's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2, which are done. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
 
 Put it in `rl/`. A common choice is `pip install gymnasium stable-baselines3`. Check their current docs for supported Python versions.
 

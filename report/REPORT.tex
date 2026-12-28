@@ -1961,7 +1961,6 @@ A separate LQR test uses the gain from MATLAB instead of the C code. From a 5~de
 \begin{itemize}
 \item \textbf{The video is pending} (outline section 13.4). It should show swing-up, balance and a push.
 \item \textbf{The controller runs should be repeated} when the C code is finished and checked against MATLAB (outline section 9.1).
-\item \textbf{Two scripts need a small fix.} \repofile{run_controllers.py} and \repofile{check_disturbance.py} print FAIL but do not stop with an error, so an automatic test would miss a failure.
 \end{itemize}
 
 \section{What is still open}
@@ -2091,7 +2090,7 @@ File & Contents\\
 
 \subsection{MuJoCo files}
 
-Install the Python packages \texttt{mujoco} and \texttt{numpy} first. The two controller scripts also need the C code built as a library, with the command in section 13.3 of \repofile{HANDOFF.md}.
+Install the Python packages \texttt{mujoco} and \texttt{numpy} first. The two controller scripts also need the C code built as a library, with the command in \repofile{mujoco/README.md}.
 
 \begin{table}[H]
 \centering

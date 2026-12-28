@@ -53,6 +53,16 @@ writematrix(reference, ...
 fprintf('Exported %d acceleration test cases.\n',N);
 fprintf('Reference dimensions: %d x %d\n',size(reference));
 
+%% LQR gain, used by check_lqr.py
+% Needs Control System Toolbox.
+
+c = controller_params(p);
+
+writematrix(c.K, ...
+    fullfile(outputDir,'lqr_gain.csv'));
+
+fprintf('Exported the LQR gain.\n\n');
+
 %% Free-fall trajectory validation
 
 T = 2;

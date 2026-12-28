@@ -90,7 +90,7 @@ open_system('pendubot_closed_loop')
 
 Run `init_pendubot` before opening a model by hand.
 
-The MuJoCo checks need Python and a C compiler, not MATLAB. From the repo folder:
+The MuJoCo checks need Python and a C compiler, not MATLAB. The full steps are in [`mujoco/README.md`](mujoco/README.md). In short, from the repo folder:
 
 ```bash
 pip install mujoco numpy

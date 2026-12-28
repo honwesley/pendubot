@@ -1,14 +1,14 @@
 # Pendubot outline
 
-**Joyce, how to use this:** give `HANDOFF.md` and the repo to your LLM, then say which part to start, such as "start at 13.1". ✅ means it's done. You run the MATLAB code and paste the results back.
+**Joyce, how to use this:** give `HANDOFF.md` and the repo to your LLM, then say which part to start, such as "start at 13.4". ✅ means it's done. You run the MATLAB code and paste the results back.
 
 Simulation and modeling only. Nothing gets built or bought.
 
 **Done:** sections 2 to 8, 10, 12, 13.1 to 13.3 and 15. **Left:** 9, 11, 13.4, 14 and 16 to 19.
 
 **Who does what now**
-- **Joyce:** 13.4 and three small fixes (section 13 of `HANDOFF.md`), then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** sections 16 to 19
+- **Joyce:** 13.4 (record the MuJoCo video), then section 9. If you haven't done section 1 on your computer yet, do that first.
+- **Wesley:** sections 11 and 14, then 16 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -65,7 +65,7 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 10.3 PCB layout
 - ✅ 10.4 Board checks and exports
 
-**11. 3D model and stress** (Joyce)
+**11. 3D model and stress** (Wesley)
 - 11.1 3D model in Simscape Multibody from the CAD
 - 11.2 Stress check of the links
 
@@ -79,7 +79,7 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 13.3 Run the controllers in it (repeat after 9.1)
 - 13.4 Record a video
 
-**14. Reinforcement learning controller** (Joyce, needs 13)
+**14. Reinforcement learning controller** (Wesley)
 - 14.1 Training setup in the MuJoCo model
 - 14.2 Train it to balance, then to swing up
 - 14.3 Compare it with the other four
