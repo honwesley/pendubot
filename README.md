@@ -4,7 +4,15 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 
 ![Swing-up in Simulink](results/swingup_simulink.png)
 
-[Watch the swing-up video](results/swingup_simulink.mp4)
+## Videos
+
+Each controller swings the arm up, balances it, then takes a push on link 2.
+
+| Video | What it shows |
+|---|---|
+| [All four side by side](results/final_compare.mp4) | The same run for every controller |
+| [32 deg lean](results/final_lean32.mp4) | NMPC recovers, the others fall. Half speed |
+| [LQR](results/final_lqr.mp4), [PID](results/final_pid.mp4), [fuzzy](results/final_fuzzy.mp4), [NMPC](results/final_nmpc.mp4) | One controller each, with angle and torque plots |
 
 ## Status
 
@@ -19,10 +27,22 @@ MATLAB and Simulink simulation of a Pendubot, a two-link arm with a motor at the
 | Draft CAD model | Done, not used in the simulation |
 | Comparison over many starts | Done |
 | Added-mass test | Done |
-| Sensors, motor, C code, PCB, 3D model and more | Planned, on hold, see section 8 of `OUTLINE.md` |
+| Sensors, motor, C code, PCB, 3D model and more | Next, see sections 8 to 12 of `OUTLINE.md` |
 | Launch video | Last step |
 
-**Nothing here was measured.** Masses, centers of mass and inertias are solid-bar estimates. The 3 N·m torque limit and shoulder friction are assumptions. The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
+## Assumptions
+
+Nothing here was measured, so the results describe this model, not a real machine.
+
+| Value | Used here | Where it comes from |
+|---|---|---|
+| Mass of each link | 0.2433 kg | Placeholder: solid aluminum bar, 11 x 2 x 1/4 in |
+| Center of mass | 0.1397 m from the joint | Placeholder: middle of the bar |
+| Inertia of each link | 0.001583 kg·m² | Placeholder: solid bar |
+| Motor torque limit | 3 N·m | Assumption |
+| Friction | 0.002 N·m·s/rad at the shoulder, none at the elbow | Assumption |
+
+The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
 
 ## Run it
 
@@ -30,9 +50,11 @@ Needs MATLAB, Simulink and Control System Toolbox. Built in R2026b.
 
 ```matlab
 cd matlab
+quick_check             % start here: does everything work on this computer?
+make_videos             % all the final videos
+
 validate_plant          % plant checks
 check_swingup           % swing-up without Simulink
-animate_pendubot(t, X, U, p, 'swingup')     % saves a video in results/
 check_random_starts     % 20 random starts
 check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
@@ -51,7 +73,7 @@ open_system('pendubot_closed_loop')
 
 Run `init_pendubot` before opening a model by hand.
 
-## Results so far
+## Results
 
 Simulation only, from MATLAB R2026b with the solid-bar masses.
 

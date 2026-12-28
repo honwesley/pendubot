@@ -47,7 +47,10 @@ You are helping Wesley's project partner (the user) finish a Pendubot simulation
 | `matlab/check_lqr.m` | Section 4 checks, Q and R comparison, 2 figures |
 | `matlab/add_tip_mass.m` | `pt = add_tip_mass(p, m)`: plant with a mass on the tip of link 2 |
 | `matlab/check_added_mass.m` | Section 6.3: all four with a mass they don't know about, 1 PASS line, 1 figure, 1 CSV table |
-| `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name')`: plays a run and saves an MP4 |
+| `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
+| `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
+| `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
+| `matlab/quick_check.m` | Section 1.3: one-minute check on a new computer, 10 PASS lines |
 | `simulink/init_pendubot.m` | Sets paths, `p`, `c`, `x0`, `tau_test`, `d2` |
 | `simulink/build_plant_model.m` | Builds `pendubot_plant.slx` from code |
 | `simulink/test_simulink_plant.m` | Simulink checks, 3 PASS lines |
@@ -115,10 +118,14 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 5.3 NMPC | Done, passed in Wesley's MATLAB and Simulink |
 | 6.1 and 6.2 Comparison | Done in Wesley's MATLAB |
 | 6.3 Added-mass sweep | Done in Wesley's MATLAB |
-| 7.1 Animation | **Next step.** The script works in Wesley's MATLAB. Final videos still to do |
-| 7.2 README | Started, update it after every step |
-| 8 Beyond the simulation | All ten parts are required. On hold until Wesley says to resume. None is finished, and no files for it are in the repo |
-| 9 Launch video | Planned only. Always the last step |
+| 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
+| 7.2 README | Done. Keep it updated after every step |
+| 8 Realistic simulation | **The user's next work.** Not finished |
+| 9 Embedded code | The user's work, after section 8. Draft C code in `firmware/`, not checked in MATLAB |
+| 10 Electronics | Wesley's part, in progress |
+| 11 3D model and stress | The user's work. Drafts only |
+| 12 Tools | The user's work. Not started |
+| 13 Launch video | Planned only. Always the last step |
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -155,17 +162,22 @@ The equations are in `docs/derivation.md`. They were checked with a symbolic sol
 ### 1.3 Rerun existing tests
 ```matlab
 cd matlab
-validate_plant            % 6 PASS lines
-cd ../simulink
-init_pendubot             % always run this before opening the model by hand
-test_simulink_plant       % 3 PASS lines
+quick_check               % 10 PASS lines, about a minute
 ```
-**Done when:** all nine lines say PASS on the user's computer.
+It checks the plant, all four controllers on a 5 deg start and a swing-up, and the saved Simulink model. Each settling time is compared with the one from Wesley's MATLAB. It does not overwrite any figures or results.
+
+- `SKIP Simulink is not installed` means 9 checks instead of 10.
+- If only the Simulink line fails on a release older than R2026b, run `build_plant_model(true)` and `build_closed_loop_model(true)` in the `simulink` folder.
+- If a swing-up time is off but the 5 deg starts match, the motion may just have drifted. Swing-up is very sensitive to rounding. Run `check_random_starts` before looking for a bug.
+
+**Done when:** all lines say PASS on the user's computer.
 
 To check the rest too, these are the other scripts and how many PASS lines each should print:
 
 | Script | PASS lines |
 |---|---|
+| `matlab/validate_plant.m` | 6 |
+| `simulink/test_simulink_plant.m` | 3 |
 | `matlab/check_swingup.m` | 1 |
 | `matlab/compare_controllers.m` | None, it prints tables |
 | `matlab/check_random_starts.m` | 1 |
@@ -196,7 +208,7 @@ The draft CAD in `cad/` includes guessed hubs, encoders and fasteners, so it is 
 | Link 1 group | 0.5765 kg | 0.1467 m | 0.008302 kg·m² |
 | Link 2 group | 0.3449 kg | 0.1051 m | 0.003331 kg·m² |
 
-These come from `cad/CAD_NOTES.md`, so check there for the latest values. They are estimates too. To switch:
+These come from `cad/CAD_NOTES.md`, so check there for the latest values. They are estimates too. To switch (a draft `params_cad.m` with these numbers is in `drafts/simscape_and_stress/`):
 1. Set `m1`, `m2`, `r1`, `r2`, `I1` and `I2` in `matlab/params.m`, and say so in `p.massSource`.
 2. Retune PID as in 5.1. LQR, fuzzy and NMPC gains update by themselves.
 3. Rerun every script in 1.3 and sections 3 to 6. The arm needs more torque, so the 3 N·m limit will matter more.
@@ -549,57 +561,99 @@ At 0.4 kg the first swing happens to arrive in a state that NMPC can hold. LQR g
 
 ## 7. Publish
 
-### 7.1 Animation and video
-`matlab/animate_pendubot.m` draws the arm beside the angle and torque plots with a moving time marker, and saves a 30 fps, real-time MP4 in `results/`. It works in Wesley's MATLAB.
+### 7.1 Final videos
 ```matlab
-check_swingup                                          % leaves t, X, U, p in the workspace
-animate_pendubot(t, X, U, p, 'swingup')
-
-% After a Simulink run:
-animate_pendubot(out.x_log.Time, squeeze(out.x_log.Data), out.tau_log.Data(:), p, 'swingup_simulink')
+cd matlab
+make_videos              % 4 PASS lines, 6 videos, several minutes
 ```
-For any controller, without Simulink:
+| File in `results/` | What it shows |
+|---|---|
+| `final_lqr.mp4`, `final_pid.mp4`, `final_fuzzy.mp4`, `final_nmpc.mp4` | Swing-up, balance, then a push on link 2 at 8 s |
+| `final_compare.mp4` | The same four runs side by side |
+| `final_lean32.mp4` | All four from a 32 deg lean, half speed. Only NMPC recovers |
+
+- Each controller video joins two runs. The second starts from the exact state where the first ended, but the controller memory is reset at the join, at 7 s.
+- Every video says on screen that the masses, friction and torque limit are assumed.
+- Do not resize or cover the figure windows while it runs.
+- MATLAB can only write MP4 files on Mac and Windows. On Linux, change `'MPEG-4'` to `'Motion JPEG AVI'` in both animation files.
+- If a file is over 100 MB, GitHub refuses it, so shorten it.
+
+For any other run:
 ```matlab
-p = params();  c = controller_params(p);
-r = run_case('pid', p.x0_hang, 8, 0, p, p, c, true);            % swing-up
-animate_pendubot(r.t, r.x, r.tau, p, 'pid_swingup')
 r = run_case('pid', p.x0_upright, 4, 0.05, p, p, c, false);     % push at 1 s
 animate_pendubot(r.t, r.x, r.tau, p, 'pid_push')
 ```
-Already in `results/`: `swingup_simulink.mp4` (LQR), `nmpc_swingup.mp4`, `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_lean32.mp4`. PID and fuzzy have no videos yet.
-
-Make one video per controller, with swing-up, balance and the pulse. If a file is over 100 MB, GitHub refuses it, so shorten or compress it.
+Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4` are still in `results/`.
 
 ### 7.2 README results
-Add how to run it, the block diagram, one comparison plot, the video, and the results table. Use only numbers from the user's own MATLAB runs. State the torque limit, the 2 deg band, the 90 deg cutoff, and that the masses and friction are assumptions.
-
-**Done when:** someone new can clone the repo and reproduce the table from the README.
+**Done.** The README has the videos, the assumptions, how to run it, the block diagram, the comparison plots and the results tables. Every number is from Wesley's MATLAB with the solid-bar masses, which are labeled as placeholders. If anything is rerun with other values, redo all of it together.
 
 ---
 
-## 8. Beyond the simulation
+## Before sections 8 to 12
 
-**On hold.** Wesley paused this section on 2026-12-27. Do not start it until Wesley says to resume. All ten parts are required, and all are done on a computer. Nothing gets built, bought or measured. Do one at a time.
+**Who does what.** The user, Wesley's partner, does sections 8, 9, 11 and 12. Wesley does section 10, the PCB and schematics, so do not work on section 10. All of them are required.
 
-Some parts were started before the pause. Their files are not in the repo, so ask Wesley for them first. What is known so far is written under each part. Treat it as unfinished and check it again.
+Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Do section 8 first, then 9. Sections 11 and 12 can be done in any order.
+
+Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
+
+**Shared choices.** 8.2, 9.1 and 9.2 must match Wesley's board in section 10. Nothing was bought. These are examples chosen from datasheets:
+
+| Item | Choice |
+|---|---|
+| Microcontroller | STM32F407VGT6, 8 MHz crystal |
+| Motor | Anaheim Automation BLY343D-48V-1000 (sheet L010350), 3-phase brushless, 8 poles, no gearbox |
+| Encoders, both joints | Omron E6B2-CWZ1X, 2000 P/R, 8000 counts per turn, incremental with an index pulse |
+| Motor driver | TI DRV8323RS, set up over SPI, current-sense gain 20 |
+| Supply | 24 V, a design choice, not the motor's 48 V rating |
+| Current sensing | `V = 1.65 - 0.1*I`, in volts and amps, linear to about 14 A |
+| Supply sensing | `V(PA1) = supply * 5.1/105.1` |
+
+| Pins | Use |
+|---|---|
+| PA6, PA7, PC4 | Encoder 1, shoulder: A, B, index (TIM3) |
+| PB6, PB7, PB5 | Encoder 2, elbow: A, B, index (TIM4) |
+| PA8, PA9, PA10 and PB13, PB14, PB15 | Motor PWM, high and low side (TIM1). Needs dead time |
+| PB12 | Emergency stop, low means stop (TIM1 break input) |
+| PC8, PC9 | Driver enable (high is on), driver fault (low is fault) |
+| PB10, PC2, PC3, PB11 | Driver SPI2: clock, MISO, MOSI, chip select |
+| PA0, PC0, PC1 | Motor current A, B, C |
+| PA1, PC5 | Supply voltage, board temperature |
+| PD13, PD14, PD15 | Hall sensors A, B, C |
+| PA2, PA3 | Serial port to the PC (USART2) |
+| PA11, PA12, PD0 | USB, USB present |
+| PA13, PA14 | Debug port |
+| PC10, PC11, PC12 | Start button (low is pressed), two LEDs |
+
+Wesley's board is still being designed, so ask Wesley whether any of these changed before relying on them. If `pcb/` exists in the repo, go by the files there.
 
 **Rules for every part**
+- If a step needs a toolbox or program the user does not have, say so before starting.
 - Put new code in new files. Do not change `run_case.m`, `params.m` or the finished tests, so the existing results stay valid.
 - Every new number is an assumption unless it comes from a datasheet. Name the source next to it.
 - Say "designed and simulated, not built" wherever a result is shown.
 - Update `README.md`, `OUTLINE.md` and this file when it's done.
 
-For 8.1 to 8.3, start with one new function, `matlab/run_case_real.m`. Copy `run_case.m` and add an `opt` input with noise, encoder steps, delay, friction and estimator settings. With everything in `opt` off, it must match `run_case.m` exactly. Make that the first test.
+---
+
+## 8. Realistic simulation
+
+Start with one new function, `matlab/run_case_real.m`. Copy `run_case.m` and add an `opt` input with noise, encoder steps, delay, friction and estimator settings. With everything in `opt` off, it must match `run_case.m` exactly. Make that the first test.
 
 ### 8.1 Sensor noise and a state estimator
 So far the controllers get perfect angles and speeds. Real encoders only give angles, so speeds must be estimated.
 1. Give the controller only `q1` and `q2`, with noise added.
 2. Compare two ways to get the speeds: a filtered difference, and an extended Kalman filter that predicts with `pendubot_dynamics.m`. A linear filter only works near upright, not during swing-up.
-3. Keep angle wrapping in mind when the filter compares measured and predicted angles.
+3. One filter step per 1 ms, with state estimate `xh` and covariance `P`:
+   - **Update:** `e = y - xh(1:2)`, wrapped to ±pi. `S = P(1:2,1:2) + R`, `G = P(:,1:2)/S`, `xh = xh + G*e`, `P = P - G*P(1:2,:)`.
+   - **Control:** compute the torque from `xh`.
+   - **Predict:** `A = eye(4) + Ts*J`, where `J` is the numerical Jacobian of `pendubot_dynamics` at `xh`. Move `xh` forward with one Runge-Kutta step, then `P = A*P*A' + diag([0 0 qa^2 qa^2])*Ts^2`.
+   - **Start:** `xh = [y; 0; 0]`, `P = diag([R(1,1) R(2,2) 4 4])`. `R` is the angle noise variance, at least `(1e-4)^2` rad².
 4. Repeat the 5 deg, pulse and swing-up tests at several noise levels, with a fixed random seed.
 
 **Started, no MATLAB code yet.** A first C++ test compared the two methods, with noise given as the standard deviation of each angle reading. It used 20 mild balance starts (15 deg, 0.5 rad/s) and 10 swing-ups per controller. Reference only:
-- **Kalman filter:** all four controllers passed every run up to 0.2 deg of noise. At 0.5 deg they still passed at least 18 of 20 balance starts and all swing-ups. A good first setting was process noise of 10 rad/s² on both accelerations.
+- **Kalman filter:** all four controllers passed every run up to 0.2 deg of noise. At 0.5 deg they still passed at least 18 of 20 balance starts and all swing-ups. A good first setting was `qa = 10` rad/s².
 - **Filtered difference at 30 Hz:** fine at 0.02 deg. At 0.1 deg the motor torque was mostly noise, about 2 N·m RMS, and at 0.2 deg almost every run failed.
 
 **Done when:** a plot shows true against estimated speed, and a table shows how much noise each controller can take.
@@ -610,16 +664,18 @@ So far the controllers get perfect angles and speeds. Real encoders only give an
 - Take the motor numbers from one real datasheet, name the part, and call it an example. Do not make them up.
 - Rotor inertia adds to `p.a`, because the motor drives joint 1 directly.
 
-**Example parts, chosen for 8.6 from datasheets.** Nothing was bought.
+Values for the example parts in the shared choices table:
 
-| Part | Values |
+| Part | Datasheet values |
 |---|---|
-| Motor: Anaheim Automation BLY343D-48V-1000 (sheet L010350) | Rated 2.40 N·m at 1000 rpm, 7.5 A, 48 V. Torque constant 0.320 N·m/A, 0.42 ohm and 1.03 mH line to line, rotor inertia 1.60e-4 kg·m² |
-| Encoders: Omron E6B2-CWZ1X, 2000 P/R | 8000 counts per turn, 0.045 deg. Incremental with an index pulse. Starting torque up to 0.98 mN·m |
+| Motor | Rated 2.40 N·m at 1000 rpm, 7.5 A, 48 V. Torque constant 0.320 N·m/A, 0.42 ohm and 1.03 mH line to line, rotor inertia 1.60e-4 kg·m² |
+| Encoders | 8000 counts per turn, so 0.045 deg per count. Starting torque up to 0.98 mN·m |
+
+A simple motor model treats the motor as one winding: `L*di/dt = V - R*i - ke*q1dot`, torque `kt*i`, with `V` limited to ±24 V. The winding reacts in about `L/R = 2.5` ms, slower than the 1 ms control step. So the controller's torque request needs a current loop, and the real torque will lag a little. This leaves out how the three phases switch.
 
 - 3 N·m needs 9.4 A, which is above the rated 2.40 N·m, so it only works in short bursts.
 - The sheet's back-EMF, 22 V per 1000 rpm, is 0.210 V·s/rad. That does not match the torque constant, and the sheet does not say why. Try both 0.210 and 0.320.
-- The board was planned for a 24 V supply, which is a design choice.
+- Incremental encoders do not know the angle at power-up. Assume they are zeroed with the arm hanging at rest.
 
 **Done when:** a table shows the fewest encoder bits that still balance, and whether swing-up still works with the motor model.
 
@@ -630,56 +686,92 @@ So far the controllers get perfect angles and speeds. Real encoders only give an
 
 **Done when:** one plot per effect shows the share of starts that worked for all four controllers, using the start formula from 6.1.
 
-### 8.4 Controller in C
-Write the controller as plain C, as it would run on a microcontroller, and test it against MATLAB.
-1. New folder `firmware/` with `pendubot_control.h` and `pendubot_control.c`. Start with LQR and the swing-up, then PID and fuzzy. NMPC is optional and much more work.
-2. Use one function, such as `float pendubot_step(const float x[4], pendubot_state *s)`, with no dynamic memory.
-3. Write a MATLAB script that exports the gains and constants to a header, so nobody types numbers by hand.
-4. Wrap the function with `mex` and run it in the loop in place of `hybrid_controller.m`.
+---
 
-`mex` needs Xcode on a Mac, which is free but large. Run `mex -setup C` to check. The rest of this project needs no compiler. MATLAB Coder is not needed.
+## 9. Embedded code
 
-**Barely started.** The C code was being written when work paused. Nothing has been tested.
+### 9.1 Controller in C
+The controller in plain C, as it would run on a microcontroller, tested against MATLAB.
 
-**Done when:** for 1000 random states, C and MATLAB torques agree to within single-precision rounding, and the C version swings up and balances. Compare short runs only, because swing-up is very sensitive.
+**Draft written, not checked in MATLAB.** Read `firmware/README.md` first. It lists every file, the build commands, and what was and wasn't checked. Continue from the draft instead of starting over.
+- **There now:** the swing-up and all four controllers in C, `export_gains.m`, which writes the gains to a C header so nobody types them by hand, and a small program that runs the C code on a computer.
+- **Checked against the `.m` files in Octave, one step from random states:** LQR, PID and fuzzy agree within 6.4e-6 N·m on 1000 states each. NMPC agrees within 0.017 N·m on 240 states in `float`, and 1.6e-11 in `double`. The chosen mode always matched.
+- **C swing-up times:** 2.28 s for LQR, 5.39 s for PID, 1.32 s for fuzzy and 1.99 s for NMPC. The README has 2.28, 5.39, 1.32 and 2.01 s from MATLAB.
 
-### 8.5 C code on a simulated microcontroller
-Needs 8.4. Run the same C code on an emulated chip, using a free emulator such as Renode or Wokwi. Check the current docs for which boards are supported before choosing one.
-1. Build the code for the chosen chip, with a 1 kHz timer calling `pendubot_step`.
-2. Feed it recorded states and print the torques over the serial port.
-3. Compare them with the MATLAB values.
+**Next steps**
+1. Run `export_gains` in MATLAB. The gains file in the draft came from Octave, so check that the numbers match.
+2. Write a MATLAB script that repeats the random-state comparison and prints PASS or FAIL. It can call the compiled program with `system()`, so `mex` and full Xcode are not needed. A C compiler is, such as `clang` from Apple's Command Line Tools. That should work but has not been tried.
+3. Run the C swing-up for all four controllers and compare with the README times.
+4. Solve the speed problem below.
 
-The plan was Renode with an STM32F407, which matches the chip in 8.6. No code has run on it yet.
+**Speed problem.** The chip has 168,000 clock cycles per 1 ms step. The emulator counted these instructions for a few example states. They are counts, not timing, but a real chip usually needs at least one cycle per instruction.
+
+| Work | Instructions | Available |
+|---|---|---|
+| Normal control step | 500 to 1,500 | 168,000 |
+| Look-ahead in `can_balance` | 275,000 to 384,000 | 168,000 |
+| One NMPC solve | 4.9 million | 1.68 million per 10 ms |
+
+So the look-ahead and NMPC do not fit as written. Ideas, none tried:
+- **Look-ahead:** use a prediction step larger than 2 ms, or spread the work over several control steps. This changes when the arm switches to balance, so repeat the random-start test from 3.3.
+- **NMPC:** use fewer torque blocks, fewer solver steps or a larger prediction step. Or keep it off the chip and say why.
+
+Try changes in new files. Do not change the finished MATLAB controllers, because the README results depend on them.
+
+Hardware code, such as timers and pins, goes in separate files so the controller itself runs on any computer. Use the pin table before section 8.
+
+**Done when:** in MATLAB, C and MATLAB torques agree within 1e-4 N·m on 1000 random states for LQR, PID and fuzzy. NMPC needs its own looser limit, stated with the reason. All four C versions must also swing up and balance.
+
+### 9.2 C code on a simulated microcontroller
+Needs 9.1. Run the same C code on an emulated STM32F407 with Renode, which is free.
+
+**Only a small test exists.** Renode 1.16.1 runs the code on an emulated Cortex-M4 with STM32F407 addresses and prints over an emulated serial port. It uses its own platform file, `firmware/emulator_smoke_test/smoke.repl`. The torques were not compared with anything. The build and run commands are in `firmware/README.md`, and they need the Arm GNU toolchain (`arm-none-eabi-gcc`).
+
+**Next steps**
+1. Send recorded states to the emulated chip over serial and read back the torques.
+2. Call the controller from a 1 kHz timer.
+3. Compare the torques with the MATLAB values.
+
+There is no encoder, speed estimate, motor, emergency stop or serial command code yet. Check the pins with Wesley before writing any.
 
 Emulators are usually not cycle-accurate, so do not claim real timing from this.
 
-**Done when:** the emulated chip gives the same torques as 8.4.
+**Done when:** the emulated chip gives the same torques as 9.1.
 
-### 8.6 Controller PCB in KiCad
-Schematic and layout only. The board is never ordered. KiCad is free.
-1. Write a one-page requirements list first: supply voltage, two encoder inputs, motor driver or driver connector, microcontroller, USB or debug port, emergency stop input.
-2. Choose real parts with datasheets. Use the same microcontroller as 8.5 and the same example motor as 8.2 if they are done. The motor current decides the driver, trace widths and connectors.
-3. Draw the schematic and run the electrical rules check (ERC).
-4. Lay out the board and run the design rules check (DRC). The draft CAD leaves an 80 x 80 mm space for it.
-5. Export pictures, a parts list and a STEP file for the CAD.
+---
+
+## 10. Electronics
+
+**Wesley's part, in progress. Do not work on it.** The plan is here only so the other parts fit with it. The board is designed in KiCad and never ordered. The files will go in `pcb/`.
+
+### 10.1 Parts and requirements
+1. Write a one-page requirements list: supply voltage, two encoder inputs, motor driver, microcontroller, USB or debug port, emergency stop input.
+2. Choose real parts with datasheets. The microcontroller must match 9.2 and the example motor must match 8.2. The motor current decides the driver, trace widths and connectors.
+
+The parts and pins chosen so far are in the shared choices before section 8.
+
+### 10.2 Schematic
+Draw the schematic and run the electrical rules check (ERC).
+
+### 10.3 PCB layout
+Lay out the board and run the design rules check (DRC). The draft CAD leaves an 80 x 80 mm space for it.
+
+### 10.4 Checks and exports
+Rerun both checks, then export pictures, a parts list and a STEP file for the CAD.
 
 ```bash
 kicad-cli pcb drc --exit-code-violations board.kicad_pcb
 kicad-cli pcb export step board.kicad_pcb
 kicad-cli pcb render -o board.png board.kicad_pcb
 ```
-**Parts and pins are chosen, nothing is drawn yet.** The main choices:
-- Microcontroller STM32F407VGT6, motor driver TI DRV8323RS, and the motor and encoders from 8.2.
-- Encoder 1 on PA6, PA7 and PC4. Encoder 2 on PB6, PB7 and PB5.
-- Motor PWM on PA8, PA9, PA10 and PB13, PB14, PB15. Driver enable PC8, driver fault PC9.
-- Emergency stop on PB12, low means stop. It also cuts the driver through a logic gate, without software.
-- Current sensing on PA0, PC0 and PC1, supply voltage on PA1, serial on PA2 and PA3.
-
-Put everything in `pcb/`. You cannot see the board, so have the user open it in KiCad and check placement and routing.
 
 **Done when:** ERC and DRC show no errors, or each remaining one is explained. Passing them does not prove the circuit works, so say it was rule-checked, not tested.
 
-### 8.7 3D model in Simscape Multibody
+---
+
+## 11. 3D model and stress
+
+### 11.1 3D model in Simscape Multibody
 A second, independent model of the arm, and a better-looking animation. Wesley's MATLAB has Simscape Multibody.
 1. Load the STEP parts from `cad/step/` with File Solid blocks, and join them with two Revolute Joint blocks.
 2. First set each link's mass, center of mass and inertia to the values in `params.m`, not the ones from the CAD shape. Then both models describe the same arm.
@@ -687,27 +779,35 @@ A second, independent model of the arm, and a better-looking animation. Wesley's
 4. Drop the arm from the same start in both models and compare the angles over 2 s.
 5. After that matches, the CAD masses can be tried as in 2.3.
 
-**Planned out, not written.** The layout, angles and signs were worked out before the pause.
+**Draft layout only.** No Simscape model or script exists yet. Read `drafts/simscape_and_stress/README.md` first. It gives a frame layout that matches the angle convention, checked in another simulator (MuJoCo): a 2 s fall agreed with the project equations to about 5e-8. Next step: write the script that builds the model.
 
 **Done when:** the two models agree on the 2 s fall, and there is a video of the CAD arm swinging up.
 
-### 8.8 Stress check of the links
+### 11.2 Stress check of the links
 1. Work out the largest joint forces and moments from the simulated swing-up.
-2. Do a hand calculation first. For bending in the plane of motion, `stress = M/(t*w^2/6)`. With 1/4 in thickness and 2 in width, 3 N·m gives only about 1.1 MPa, before counting holes.
+2. Do a hand calculation first. For bending in the plane of motion, `stress = M/(t*w^2/6)`. With 1/4 in thickness and 2 in width, 3 N·m gives only about 1.1 MPa, before counting holes. Add the out-of-plane bending too, because link 2 sits 14.35 mm in front of link 1.
 3. Compare with a finite element run on the CAD link, for example in FreeCAD, which is free. Refine the mesh until the answer stops changing.
 4. Look up the 6061-T6 yield strength and give the safety factor.
 
 The links are probably much stronger than they need to be. A good follow-up is a lighter link, with its new masses run through the simulation.
 
-**First results, not finished.** The hand calculation and a finite element model agreed at the middle of the link. The highest stress was about 3.4 MPa, roughly 1/70 of the yield strength, with the solid-bar masses. It has not been run in Wesley's MATLAB.
+**Draft, nearly done.** The files are in `drafts/simscape_and_stress/`. Read the `README.md` there first, because it says what was and wasn't checked. They have only run in Octave and Python, not MATLAB.
+- `link_loads.m` gets the joint forces from the LQR swing-up and does the hand calculation. `link_fea.py` is the finite element run.
+- Draft numbers, with the solid-bar masses: at the middle of the link, bending is 1.10 MPa in plane and 0.72 MPa out of plane, by hand and by finite elements. The peak is 3.4 MPa at a screw hole, about 1/70 of the 240 MPa minimum yield strength.
+- Next step: run `link_loads` in MATLAB and compare it with the saved CSV file.
 
 **Done when:** the hand and finite element results are compared in one table, with the loads and assumptions listed.
 
-### 8.9 Automatic tests on GitHub
+---
+
+## 12. Tools
+
+### 12.1 Automatic tests on GitHub
 Run the MATLAB checks on every push. The repo is public, so GitHub's MATLAB actions license MATLAB and Simulink for free. MATLAB Coder and Compiler are not included.
-1. The check scripts print PASS or FAIL but do not stop on FAIL. Add `matlab/run_all_checks.m`, which runs them, captures the text with `evalc`, and calls `error` if any line starts with FAIL.
-2. Run only the quick ones: `validate_plant`, `check_swingup`, `check_lqr` and `check_controllers`. Leave out `compare_controllers` and `check_added_mass`.
-3. Add `.github/workflows/tests.yml`:
+1. `validate_plant` starts with `clear`, which would wipe the variables of whatever calls it. Run each script inside its own small function.
+2. The check scripts print PASS or FAIL but do not stop on FAIL. Add `matlab/run_all_checks.m`, which runs them, captures the text with `evalc`, and calls `error` if any line starts with FAIL.
+3. Run only the quick ones: `quick_check`, `validate_plant` and `check_lqr`. Leave out `compare_controllers` and `check_added_mass`.
+4. Add `.github/workflows/tests.yml`:
 
 ```yaml
 name: tests
@@ -729,24 +829,24 @@ This has not been run yet.
 
 **Done when:** the check is green on GitHub, and a deliberately broken gain on a test branch turns it red.
 
-### 8.10 MATLAB app with sliders
-A small `uifigure` app: choose the controller, starting angle, push size, added mass and torque limit, then press Run to see the animation and plots. Reuse `run_case.m`, `add_tip_mass.m` and the drawing code from `animate_pendubot.m`.
+### 12.2 MATLAB app with sliders
+A small `uifigure` app in `matlab/pendubot_app.m`: choose the controller, starting angle, push size, added mass and torque limit, then press Run to see the animation and plots. Reuse `run_case.m`, `add_tip_mass.m` and the drawing code from `animate_pendubot.m`.
 
 **Done when:** all four controllers run from the app and give the same results as the scripts.
 
 ---
 
-## 9. Launch video
+## 13. Launch video
 
-A short product-launch style video of the project. **This is always the last step**, after sections 7 and 8. Do not start it early, because it uses the final numbers and footage.
+A short product-launch style video of the project. **This is always the last step**, after sections 7 to 12. Do not start it early, because it uses the final numbers and footage.
 
-### 9.1 Script and shot list
+### 13.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
 2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 32 deg lean where LQR falls, results, then the repo link.
-3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from section 8.
+3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 12.
 4. Get the user's approval of the script before making anything.
 
-### 9.2 Make the video
+### 13.2 Make the video
 - Use only numbers from the README. Say clearly that this is a simulation, and do not suggest that hardware exists or is for sale.
 - Only use music the user has the rights to use.
 - Watch the whole video before handing it over.
@@ -1338,6 +1438,70 @@ m.cpuMax    = max(r.cpu)*1e6;
 end
 ```
 
+### `matlab/quick_check.m`
+```matlab
+%QUICK_CHECK  Does the project work on this computer? Takes about a minute.
+% Run from the matlab folder. Changes no files in the repo.
+% Compares a few runs with the results from the original computer (MATLAB R2026b).
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+here = fileparts(mfilename('fullpath'));
+if ~exist('lqr', 'file'), error('Control System Toolbox is missing.'); end
+p = params();  c = controller_params(p);  d2 = 0;
+fprintf('Mass data: %s\nTorque limit: %g N*m (assumption)\n\n', p.massSource, p.tauMax);
+passed = 0;  total = 0;
+
+% --- 1. Plant: energy stays constant with no friction and no torque ---
+pf = p;  pf.b1 = 0;  pf.b2 = 0;
+opt = odeset('RelTol', 1e-10, 'AbsTol', 1e-10);
+[~, xs] = ode45(@(t,x) pendubot_dynamics(x, 0, pf), [0 5], [2; 0.5; 0; 0], opt);
+E = pendubot_energy(xs.', pf);
+ok = max(abs(E - E(1))) < 1e-6;  total = total + 1;  passed = passed + ok;
+words = {'FAIL', 'PASS'};
+fprintf('%s  Energy drift %.2g J (limit 1e-06)\n', words{ok+1}, max(abs(E - E(1))));
+
+% --- 2. Controllers: time to stay within 2 deg ---
+kinds  = {'lqr', 'pid', 'fuzzy', 'nmpc'};
+tests  = {'5 deg start', 'Swing-up'};
+starts = {p.x0_balance, p.x0_hang};  T = [4 7];
+expect = [0.87 2.53 0.91 0.87; 2.28 5.39 1.32 2.01];        % from the original computer [s]
+for j = 1:2
+    for i = 1:4
+        r = run_case(kinds{i}, starts{j}, T(j), 0, p, p, c, j == 2);
+        m = run_metrics(r, 0);
+        ok = abs(m.settle - expect(j,i)) < 0.02;  total = total + 1;  passed = passed + ok;
+        fprintf('%s  %-11s %-5s %.2f s, expected %.2f s\n', words{ok+1}, tests{j}, kinds{i}, m.settle, expect(j,i));
+    end
+end
+
+% --- 3. Simulink: swing-up in the saved model ---
+if ~exist('sim', 'file') && ~exist('sim', 'builtin')
+    fprintf('SKIP  Simulink is not installed\n');
+else
+    total = total + 1;
+    try
+        addpath(fullfile(here, '..', 'simulink'));
+        load_system(fullfile(here, '..', 'simulink', 'pendubot_closed_loop.slx'));
+        x0  = p.x0_hang;
+        out = sim('pendubot_closed_loop', 'StopTime', '4');
+        xs  = squeeze(out.x_log.Data);
+        if size(xs, 2) ~= 4, xs = xs.'; end
+        s = struct('t', out.x_log.Time(:).', 'x', xs.', 'tau', out.tau_log.Data(:).', 'cpu', 0);
+        m = run_metrics(s, 0);
+        ok = abs(m.settle - expect(2,1)) < 0.02;  passed = passed + ok;
+        fprintf('%s  Simulink    lqr   %.2f s, expected %.2f s\n', words{ok+1}, m.settle, expect(2,1));
+    catch err
+        fprintf('FAIL  Simulink: %s\n', err.message);
+        fprintf('      On a release older than R2026b, rebuild both models from the simulink folder:\n');
+        fprintf('      build_plant_model(true); build_closed_loop_model(true)\n');
+    end
+end
+fprintf('\n%d of %d checks passed.\n', passed, total);
+```
+
 ### `matlab/check_swingup.m`
 ```matlab
 %CHECK_SWINGUP  Swing-up and balance from hanging, in plain MATLAB (no Simulink).
@@ -1816,16 +1980,18 @@ fprintf('\nSaved added_mass.png, added_mass.csv and added_mass.mat in results.\n
 
 ### `matlab/animate_pendubot.m`
 ```matlab
-function animate_pendubot(t, X, tau, p, name)
+function animate_pendubot(t, X, tau, p, name, events)
 %ANIMATE_PENDUBOT  Play a run and save it as results/<name>.mp4.
 %   animate_pendubot(t, X, tau, p, 'swingup')
 %   t: times [s].  X: states, 4-by-N or N-by-4.  tau: torque [N*m].
+%   events (optional): captions, one row each, {start time, end time, 'text'}.
 %   Works on check_swingup output (t, X, U) and on Simulink logs.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 
+if nargin < 6, events = cell(0, 3); end
 fps = 30;                                          % video frame rate, plays in real time
 t = t(:);
 if size(X,1) ~= numel(t), X = X.'; end             % now N-by-4
@@ -1840,7 +2006,7 @@ L = 1.15*(p.l1 + p.l2);
 
 fig = figure('Color', 'w', 'Position', [100 100 1100 600], 'Resize', 'off');
 
-axes('Position', [0.04 0.08 0.48 0.84]); hold on; grid on;
+axes('Position', [0.04 0.12 0.48 0.80]); hold on; grid on;
 axis equal; axis([-L L -L L]);
 xlabel('x [m]'); ylabel('y [m]');
 ttl   = title('');
@@ -1861,6 +2027,10 @@ plot(t, tau, '-', 'Color', [0.47 0.67 0.19]);
 cur2 = plot([0 0], 1.1*p.tauMax*[-1 1], 'k-');
 axis([t(1) t(end) 1.1*p.tauMax*[-1 1]]); ylabel('Torque [N m]'); xlabel('Time [s]');
 
+axes('Position', [0 0 1 1], 'Visible', 'off'); axis([0 1 0 1]);
+text(0.28, 0.02, sprintf('Simulation. Masses, friction and the %g N m limit are assumed.', p.tauMax), ...
+    'HorizontalAlignment', 'center', 'FontSize', 10);
+
 file = fullfile(fileparts(mfilename('fullpath')), '..', 'results', [name '.mp4']);
 v = VideoWriter(file, 'MPEG-4');
 v.FrameRate = fps;
@@ -1874,13 +2044,134 @@ for tk = t(1):1/fps:t(end)
     set(link2, 'XData', [ex(k) tx(k)], 'YData', [ey(k) ty(k)]);
     set(elbow, 'XData', ex(k), 'YData', ey(k));
     set([cur1 cur2], 'XData', [tk tk]);
-    set(ttl, 'String', sprintf('Pendubot   t = %.2f s', tk));
+    cap = '';
+    for e = 1:size(events, 1)
+        if tk >= events{e,1} && tk <= events{e,2}, cap = ['   ' events{e,3}]; end
+    end
+    set(ttl, 'String', [sprintf('Pendubot   t = %.2f s', tk) cap]);
     drawnow;
     writeVideo(v, getframe(fig));
 end
 close(v);
 fprintf('Saved %s\n', file);
 end
+```
+
+### `matlab/animate_compare.m`
+```matlab
+function animate_compare(runs, names, p, name, speed, events)
+%ANIMATE_COMPARE  Play several runs side by side and save results/<name>.mp4.
+%   runs: cell array of run_case results of the same length.  names: one label each.
+%   speed: 1 is real time, 0.5 is half speed.
+%   events: captions, one row each, {start time, end time, 'text'}. Use cell(0,3) for none.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+
+fps = 30;
+n = numel(runs);  t = runs{1}.t;  L = 1.15*(p.l1 + p.l2);
+fig = figure('Color', 'w', 'Position', [100 100 1280 640], 'Resize', 'off');
+w = 1/n;
+for i = 1:n
+    X = runs{i}.x;
+    ex{i} = p.l1*sin(X(1,:));                 ey{i} = p.l1*cos(X(1,:)); %#ok<AGROW>
+    tx{i} = ex{i} + p.l2*sin(X(1,:)+X(2,:));  ty{i} = ey{i} + p.l2*cos(X(1,:)+X(2,:)); %#ok<AGROW>
+    ang{i} = max(abs(atan2(sin(X(1:2,:)), cos(X(1:2,:)))))*180/pi; %#ok<AGROW>  % worst angle
+
+    axes('Position', [(i-1)*w+0.01, 0.40, w-0.02, 0.44]); hold on;
+    axis equal; axis([-L L -L L]); set(gca, 'XTick', [], 'YTick', []); box on;
+    ttl(i) = title(names{i}, 'FontSize', 15); %#ok<AGROW>
+    trail(i) = plot(tx{i}(1), ty{i}(1), '-', 'Color', [0.8 0.8 0.8]); %#ok<AGROW>
+    link1(i) = plot([0 ex{i}(1)], [0 ey{i}(1)], '-', 'Color', [0.00 0.45 0.74], 'LineWidth', 7); %#ok<AGROW>
+    link2(i) = plot([ex{i}(1) tx{i}(1)], [ey{i}(1) ty{i}(1)], '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 7); %#ok<AGROW>
+    plot(0, 0, 'ks', 'MarkerSize', 10, 'MarkerFaceColor', 'k');
+
+    axes('Position', [(i-1)*w+0.045, 0.14, w-0.06, 0.18]); hold on; grid on;
+    plot(t(1:end-1), runs{i}.tau, '-', 'Color', [0.47 0.67 0.19]);
+    cur(i) = plot([0 0], 1.1*p.tauMax*[-1 1], 'k-'); %#ok<AGROW>
+    axis([0 t(end) 1.1*p.tauMax*[-1 1]]); xlabel('Time [s]');
+    if i == 1, ylabel('Torque [N m]'); end
+end
+axes('Position', [0 0 1 1], 'Visible', 'off'); axis([0 1 0 1]); hold on;
+head = text(0.5, 0.95, '', 'HorizontalAlignment', 'center', 'FontSize', 15);
+text(0.5, 0.03, sprintf('Simulation. Masses, friction and the %g N m limit are assumed.', p.tauMax), ...
+    'HorizontalAlignment', 'center', 'FontSize', 11);
+
+file = fullfile(fileparts(mfilename('fullpath')), '..', 'results', [name '.mp4']);
+v = VideoWriter(file, 'MPEG-4');  v.FrameRate = fps;
+open(v);
+for tk = 0:speed/fps:t(end)
+    if ~ishandle(fig), break; end                  % figure closed by the user
+    k = find(t <= tk + 1e-9, 1, 'last');  j = find(t >= tk - 0.5, 1);
+    for i = 1:n
+        set(trail(i), 'XData', tx{i}(j:k), 'YData', ty{i}(j:k));
+        set(link1(i), 'XData', [0 ex{i}(k)], 'YData', [0 ey{i}(k)]);
+        set(link2(i), 'XData', [ex{i}(k) tx{i}(k)], 'YData', [ey{i}(k) ty{i}(k)]);
+        set(cur(i), 'XData', [tk tk]);
+        s = names{i};
+        if t(k) >= runs{i}.tFall, s = [s ': fell, motor off']; %#ok<AGROW>
+        elseif ang{i}(k) < 2, s = [s ': within 2 deg']; end %#ok<AGROW>
+        set(ttl(i), 'String', s);
+    end
+    cap = sprintf('t = %.2f s', tk);
+    if speed ~= 1, cap = sprintf('%s   (%g x speed)', cap, speed); end
+    for e = 1:size(events, 1)
+        if tk >= events{e,1} && tk <= events{e,2}, cap = [cap '   ' events{e,3}]; end %#ok<AGROW>
+    end
+    set(head, 'String', cap);
+    drawnow;
+    writeVideo(v, getframe(fig));
+end
+close(v);
+fprintf('Saved %s\n', file);
+end
+```
+
+### `matlab/make_videos.m`
+```matlab
+%MAKE_VIDEOS  Section 7.1: all the final videos. Run from the matlab folder.
+% Saves six MP4 files in ../results. Do not cover or resize the figure windows while it runs.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% Run lengths, the push size and the 32 deg lean are test choices.
+
+p = params();  c = controller_params(p);
+kinds = {'lqr', 'pid', 'fuzzy', 'nmpc'};  names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
+fprintf('Mass data: %s\nThis takes several minutes.\n\n', p.massSource);
+
+% --- 1. One video per controller: swing-up, balance, then a push on link 2 ---
+% Two runs joined end to end. The second starts from the exact state where the first ended,
+% with the controller memory reset. The push is 0.05 N*m for 0.1 s.
+T1 = 7;  T2 = 3.5;
+push = {T1 + 1, T1 + 1.6, 'Push on link 2'};
+runs = cell(1, 4);
+for i = 1:4
+    a = run_case(kinds{i}, p.x0_hang, T1, 0, p, p, c, true);
+    b = run_case(kinds{i}, a.x(:,end), T2, 0.05, p, p, c, true);
+    r = struct('t', [a.t, T1 + b.t(2:end)], 'x', [a.x, b.x(:,2:end)], 'tau', [a.tau, b.tau], 'tFall', NaN);
+    m1 = run_metrics(a, 0);  m2 = run_metrics(b, 1.1);
+    if isnan(m1.settle) || isnan(m2.settle), s = 'FAIL'; else, s = 'PASS'; end
+    fprintf('%s  %-5s upright from %.2f s, back within 2 deg %.2f s after the push\n', ...
+        s, names{i}, m1.settle, m2.recovery);
+    animate_pendubot(r.t, r.x, r.tau, p, ['final_' kinds{i}], push);
+    close(gcf);
+    runs{i} = r;
+end
+
+% --- 2. All four side by side, the same runs ---
+animate_compare(runs, names, p, 'final_compare', 1, push);
+close(gcf);
+
+% --- 3. All four from a 32 deg lean, balance only, half speed ---
+for i = 1:4
+    runs{i} = run_case(kinds{i}, [32*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
+end
+animate_compare(runs, names, p, 'final_lean32', 0.5, {0, 0.3, 'Start: 32 deg lean'});
+close(gcf);
 ```
 
 ### `simulink/init_pendubot.m`

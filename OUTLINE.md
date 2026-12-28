@@ -4,12 +4,14 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Next up:** do section 1 on your computer, then go to 7.1. Sections 2 to 6 are done.
+**Done:** sections 2 to 7. **Left:** sections 8 to 13.
+
+**Start here:** do section 1 on your computer, then go to 8.1. Skip section 10, because Wesley is doing it.
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
 - 1.2 Learn the angle convention
-- 1.3 Rerun existing tests
+- 1.3 Run `quick_check` in MATLAB, about a minute
 
 **2. Parameters** (all assumed, none measured)
 - ✅ 2.1 Masses: solid-bar estimates
@@ -38,23 +40,36 @@ Simulation and modeling only. Nothing gets built or bought.
 - ✅ 6.3 Added-mass sweep
 
 **7. Publish**
-- 7.1 Final videos (animation script works)
-- 7.2 Final README results
+- ✅ 7.1 Final videos (`make_videos`)
+- ✅ 7.2 Final README results
 
-**8. Beyond the simulation** (all required, on hold until Wesley says to resume)
+Sections 8 to 12 are all required and all done on a computer.
+
+**8. Realistic simulation** (you)
 - 8.1 Sensor noise and a state estimator
 - 8.2 Motor and encoder models
 - 8.3 Friction and time delay tests
-- 8.4 Controller in C, tested against MATLAB (barely started)
-- 8.5 C code on a simulated microcontroller (after 8.4)
-- 8.6 Controller PCB in KiCad, schematic and layout only (parts chosen)
-- 8.7 3D model in Simscape Multibody from the CAD (planned out)
-- 8.8 Stress check of the links (first results)
-- 8.9 Automatic tests on GitHub
-- 8.10 MATLAB app with sliders
 
-**9. Launch video** (always last)
-- 9.1 Script and shot list
-- 9.2 Make the video
+**9. Embedded code** (you)
+- 9.1 Controller in C, tested against MATLAB
+- 9.2 C code on a simulated microcontroller
+
+**10. Electronics** (Wesley, in progress)
+- 10.1 Parts and requirements
+- 10.2 Schematic
+- 10.3 PCB layout
+- 10.4 Checks and exports
+
+**11. 3D model and stress** (you)
+- 11.1 3D model in Simscape Multibody from the CAD
+- 11.2 Stress check of the links
+
+**12. Tools** (you)
+- 12.1 Automatic tests on GitHub
+- 12.2 MATLAB app with sliders
+
+**13. Launch video** (always last)
+- 13.1 Script and shot list
+- 13.2 Make the video
 
 **Get from Wesley:** repo access.

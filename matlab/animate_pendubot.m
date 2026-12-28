@@ -1,13 +1,15 @@
-function animate_pendubot(t, X, tau, p, name)
+function animate_pendubot(t, X, tau, p, name, events)
 %ANIMATE_PENDUBOT  Play a run and save it as results/<name>.mp4.
 %   animate_pendubot(t, X, tau, p, 'swingup')
 %   t: times [s].  X: states, 4-by-N or N-by-4.  tau: torque [N*m].
+%   events (optional): captions, one row each, {start time, end time, 'text'}.
 %   Works on check_swingup output (t, X, U) and on Simulink logs.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 
+if nargin < 6, events = cell(0, 3); end
 fps = 30;                                          % video frame rate, plays in real time
 t = t(:);
 if size(X,1) ~= numel(t), X = X.'; end             % now N-by-4
@@ -22,7 +24,7 @@ L = 1.15*(p.l1 + p.l2);
 
 fig = figure('Color', 'w', 'Position', [100 100 1100 600], 'Resize', 'off');
 
-axes('Position', [0.04 0.08 0.48 0.84]); hold on; grid on;
+axes('Position', [0.04 0.12 0.48 0.80]); hold on; grid on;
 axis equal; axis([-L L -L L]);
 xlabel('x [m]'); ylabel('y [m]');
 ttl   = title('');
@@ -43,6 +45,10 @@ plot(t, tau, '-', 'Color', [0.47 0.67 0.19]);
 cur2 = plot([0 0], 1.1*p.tauMax*[-1 1], 'k-');
 axis([t(1) t(end) 1.1*p.tauMax*[-1 1]]); ylabel('Torque [N m]'); xlabel('Time [s]');
 
+axes('Position', [0 0 1 1], 'Visible', 'off'); axis([0 1 0 1]);
+text(0.28, 0.02, sprintf('Simulation. Masses, friction and the %g N m limit are assumed.', p.tauMax), ...
+    'HorizontalAlignment', 'center', 'FontSize', 10);
+
 file = fullfile(fileparts(mfilename('fullpath')), '..', 'results', [name '.mp4']);
 v = VideoWriter(file, 'MPEG-4');
 v.FrameRate = fps;
@@ -56,7 +62,11 @@ for tk = t(1):1/fps:t(end)
     set(link2, 'XData', [ex(k) tx(k)], 'YData', [ey(k) ty(k)]);
     set(elbow, 'XData', ex(k), 'YData', ey(k));
     set([cur1 cur2], 'XData', [tk tk]);
-    set(ttl, 'String', sprintf('Pendubot   t = %.2f s', tk));
+    cap = '';
+    for e = 1:size(events, 1)
+        if tk >= events{e,1} && tk <= events{e,2}, cap = ['   ' events{e,3}]; end
+    end
+    set(ttl, 'String', [sprintf('Pendubot   t = %.2f s', tk) cap]);
     drawnow;
     writeVideo(v, getframe(fig));
 end

@@ -1025,7 +1025,7 @@ Mass [kg] & LQR & PID & Fuzzy & NMPC & LQR & PID & Fuzzy & NMPC\\
 \item \textbf{NMPC loses its lead.} It is ahead up to \SI{0.05}{\kg}, about level with PID at 0.1 and \SI{0.2}{\kg}, and level with LQR and fuzzy at \SI{0.4}{\kg}.
 \item \textbf{PID holds up best at \SI{0.4}{\kg}.} It balanced every start that the others did, plus 6 more.
 \item \textbf{Swing-up copes with a small error, not a large one.} All four balanced at least 17 of 20 up to \SI{0.1}{\kg}, but only 5 to 12 at \SI{0.2}{\kg}.
-\item \textbf{NMPC's swing-ups go back up at \SI{0.4}{\kg}, from 11 to 17.} PID's also rise, from 12 to 14. The cause is not known yet.
+\item \textbf{NMPC's swing-ups go back up at \SI{0.4}{\kg}, from 11 to 17.} PID's also rise, from 12 to 14. A C++ copy of the model, not MATLAB, suggests that at this one mass the first swing happens to reach a state NMPC can hold. In 200 starts it held the first catch 133 times at \SI{0.4}{\kg}, but only 58 at \SI{0.3}{\kg} and 48 at \SI{0.5}{\kg}. So it is not a sign that NMPC handles heavy masses better.
 \end{itemize}
 
 \textbf{Small differences in the swing-up counts may be chance.} There are only 20 starts per mass, and which ones work changes a lot: at \SI{0.2}{\kg}, not one start balanced with all four controllers. The gap at \SI{0.4}{\kg} is clearer, with NMPC and PID at 17 and 14 against 6 and 5 for LQR and fuzzy.
@@ -1051,6 +1051,30 @@ Mass [kg] & LQR & PID & Fuzzy & NMPC & LQR & PID & Fuzzy & NMPC\\
 \end{table}
 
 \textbf{The push test gets easier with more mass, so it says little about robustness.} The push stays the same size while the arm gets heavier, so the arm moves less and settles sooner.
+
+\subsection{Final runs and videos}
+
+Each controller swings the arm up from hanging, balances it, and then takes a push on joint 2 at \SI{8}{\s}. This is two runs joined at \SI{7}{\s}, and the second starts exactly where the first ended. The push is the same as before, \SI{0.05}{\Nm} for \SI{0.1}{\s}.
+
+\begin{table}[H]
+\centering
+\caption{Swing-up, balance and push, in MATLAB.}
+\label{tab:final}
+\begin{tabular}{lcccc}
+\toprule
+ & LQR & PID & Fuzzy & NMPC\\
+\midrule
+Upright within \SI{2}{\degree} from [s] & 2.28 & 5.39 & 1.32 & 2.01\\
+Back within \SI{2}{\degree} after the push [s] & 0.75 & 1.98 & 0.77 & 0.75\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{All four recover from the push.} PID takes \SI{1.98}{\s} here and \SI{2.04}{\s} in the earlier push test, because this push starts from where its swing-up ended and not from exactly upright. The controller memory is also reset at \SI{7}{\s}.
+
+\textbf{From a \SI{32}{\degree} lean, only NMPC recovers.} LQR, PID and fuzzy all fall, which the half-speed video shows side by side. The videos are listed in \cref{sec:files}.
+
+\textbf{The results repeat.} A separate one-minute script, \repofile{quick_check}, reran the \SI{5}{\degree} and swing-up tests for all four controllers, the energy check and the Simulink swing-up. All 10 checks passed, and every time matched the earlier result to \SI{0.01}{\s}.
 
 \subsection{Limits of this comparison}
 
@@ -1132,27 +1156,30 @@ Using these masses in the simulation would mean rerunning every controller test.
 
 \section{What is still open}
 
+\textbf{Sections 8 to 13 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} This report has no results for them yet. All of it stays on the computer.
+
 \begin{table}[H]
 \centering
-\caption{Open questions and next steps.}
+\caption{Remaining outline sections.}
 \small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{p{0.47\textwidth}p{0.43\textwidth}}
+\begin{tabular}{ll}
 \toprule
-Item & Why it matters\\
+Outline section & Work\\
 \midrule
-Find out why NMPC's swing-ups go back up at \SI{0.4}{\kg} & LQR's and fuzzy's do not\\
-Sensor noise, motor and encoder models, friction and delay tests & Shows how the controllers cope with a less ideal arm\\
-Rerun with the CAD draft masses & Shows how much the assumed masses matter\\
-Final videos & Shows the finished simulation\\
+2.3 & Optional: rerun with the CAD draft masses, to see how much they matter\\
+8 & Sensor noise with a state estimator, motor and encoder models, friction and delay\\
+9 & The controller in C, tested against MATLAB and on a simulated microcontroller\\
+10 & Electronics: parts, schematic, PCB layout and checks\\
+11 & 3D model in Simscape Multibody and a stress check of the links\\
+12 & Automatic tests on GitHub and a MATLAB app with sliders\\
+13 & Launch video, always last\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{These extras are planned but paused, and have no results yet:} the controller in C and on a simulated microcontroller, a controller PCB design, a 3D model in Simscape Multibody, a stress check of the links, automatic tests on GitHub and a MATLAB app with sliders. All of them stay on the computer.
-
 \appendix
 \section{Files and how to run them}
+\label{sec:files}
 
 \subsection{Scripts}
 
@@ -1167,14 +1194,16 @@ Run the first group from \repofile{matlab/} and the second from \repofile{simuli
 \toprule
 Script & What it checks & PASS lines\\
 \midrule
+\texttt{\detokenize{quick_check}} & One-minute check of the whole project & 10\\
 \texttt{\detokenize{validate_plant}} & Equations, energy and stability of the plant & 6\\
 \texttt{\detokenize{check_swingup}} & Swing-up from hanging & 1\\
 \texttt{\detokenize{check_random_starts}} & Swing-up from 20 random starts & 1\\
 \texttt{\detokenize{check_lqr}} & Linear model, LQR weights, balance and push & 5\\
 \texttt{\detokenize{check_controllers}} & LQR, PID and fuzzy on the same tests & 9\\
 \texttt{\detokenize{check_nmpc}} & NMPC tests, larger leans and solve times & 4\\
-\texttt{\detokenize{compare_controllers}} & All four over 150 starts & None, results only\\
+\texttt{\detokenize{compare_controllers}} & All four over 150 starts & None\\
 \texttt{\detokenize{check_added_mass}} & All four with an unknown mass on link 2 & 1\\
+\texttt{\detokenize{make_videos}} & Final runs, and saves the six final videos & 4\\
 \texttt{\detokenize{test_simulink_plant}} & Simulink plant against \texttt{ode45} & 3\\
 \texttt{\detokenize{test_closed_loop}} & Swing-up and balance in Simulink & 4\\
 \texttt{\detokenize{test_lqr_simulink}} & LQR tests in Simulink & 2\\
@@ -1222,6 +1251,12 @@ File & Contents\\
 \toprule
 File & Shows\\
 \midrule
+\texttt{\detokenize{results/final_compare.mp4}} & \textbf{All four side by side}: swing-up, balance and push\\
+\texttt{\detokenize{results/final_lean32.mp4}} & All four from a \SI{32}{\degree} lean, at half speed\\
+\texttt{\detokenize{results/final_lqr.mp4}} & LQR: swing-up, balance and push\\
+\texttt{\detokenize{results/final_pid.mp4}} & PID: swing-up, balance and push\\
+\texttt{\detokenize{results/final_fuzzy.mp4}} & Fuzzy: swing-up, balance and push\\
+\texttt{\detokenize{results/final_nmpc.mp4}} & NMPC: swing-up, balance and push\\
 \texttt{\detokenize{results/swingup_simulink.mp4}} & Swing-up with LQR in Simulink\\
 \texttt{\detokenize{results/nmpc_swingup.mp4}} & Swing-up with NMPC\\
 \texttt{\detokenize{results/lqr_lean.mp4}} & LQR from a 20~deg lean, 5~s long\\

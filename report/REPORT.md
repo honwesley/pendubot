@@ -735,7 +735,7 @@ Each controller got 50 starts near upright and 20 near hanging, from the same ra
 - **NMPC loses its lead.** It is ahead up to 0.05 kg, about level with PID at 0.1 and 0.2 kg, and level with LQR and fuzzy at 0.4 kg.
 - **PID holds up best at 0.4 kg.** It balanced every start that the others did, plus 6 more.
 - **Swing-up copes with a small error, not a large one.** All four balanced at least 17 of 20 up to 0.1 kg, but only 5 to 12 at 0.2 kg.
-- **NMPC's swing-ups go back up at 0.4 kg, from 11 to 17.** PID's also rise, from 12 to 14. The cause is not known yet.
+- **NMPC's swing-ups go back up at 0.4 kg, from 11 to 17.** PID's also rise, from 12 to 14. A C++ copy of the model, not MATLAB, suggests that at this one mass the first swing happens to reach a state NMPC can hold. In 200 starts it held the first catch 133 times at 0.4 kg, but only 58 at 0.3 kg and 48 at 0.5 kg. So it is not a sign that NMPC handles heavy masses better.
 
 **Small differences in the swing-up counts may be chance.** There are only 20 starts per mass, and which ones work changes a lot: at 0.2 kg, not one start balanced with all four controllers. The gap at 0.4 kg is clearer, with NMPC and PID at 17 and 14 against 6 and 5 for LQR and fuzzy.
 
@@ -750,6 +750,21 @@ Each controller got 50 starts near upright and 20 near hanging, from the same ra
 | 0.4 kg | 0.22 s / 3.22 deg | 0.33 s / 2.93 deg | 0.21 s / 2.91 deg | 0.22 s / 3.31 deg |
 
 **The push test gets easier with more mass, so it says little about robustness.** The push stays the same size while the arm gets heavier, so the arm moves less and settles sooner.
+
+### Final runs and videos
+
+Each controller swings the arm up from hanging, balances it, and then takes a push on joint 2 at 8 s. This is two runs joined at 7 s, and the second starts exactly where the first ended. The push is the same as before, 0.05 N·m for 0.1 s.
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Upright within 2 deg from | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Back within 2 deg after the push | 0.75 s | 1.98 s | 0.77 s | 0.75 s |
+
+**All four recover from the push.** PID takes 1.98 s here and 2.04 s in the earlier push test, because this push starts from where its swing-up ended and not from exactly upright. The controller memory is also reset at 7 s.
+
+**From a 32 deg lean, only NMPC recovers.** LQR, PID and fuzzy all fall, which the half-speed video shows side by side. The videos are listed in appendix A.
+
+**The results repeat.** A separate one-minute script, `quick_check`, reran the 5 deg and swing-up tests for all four controllers, the energy check and the Simulink swing-up. All 10 checks passed, and every time matched the earlier result to 0.01 s.
 
 ### Limits of this comparison
 
@@ -805,14 +820,17 @@ Using these masses in the simulation would mean rerunning every controller test.
 
 ## 11. What is still open
 
-| Item | Why it matters |
-|---|---|
-| Find out why NMPC's swing-ups go back up at 0.4 kg | LQR's and fuzzy's do not |
-| Sensor noise, motor and encoder models, friction and delay tests | Shows how the controllers cope with a less ideal arm |
-| Rerun with the CAD draft masses | Shows how much the results depend on the assumed masses |
-| Final videos | Shows the finished simulation |
+**Sections 8 to 13 of [the outline](../OUTLINE.md) are the remaining work.** This report has no results for them yet. All of it stays on the computer.
 
-**These extras are planned but paused, and have no results yet:** the controller in C and on a simulated microcontroller, a controller PCB design, a 3D model in Simscape Multibody, a stress check of the links, automatic tests on GitHub and a MATLAB app with sliders. All of them stay on the computer.
+| Outline section | Work |
+|---|---|
+| 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter |
+| 8 | Sensor noise with a state estimator, motor and encoder models, friction and delay |
+| 9 | The controller in C, tested against MATLAB and on a simulated microcontroller |
+| 10 | Electronics: parts, schematic, PCB layout and checks |
+| 11 | 3D model in Simscape Multibody and a stress check of the links |
+| 12 | Automatic tests on GitHub and a MATLAB app with sliders |
+| 13 | Launch video, always last |
 
 ## A. Files and how to run them
 
@@ -824,14 +842,16 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 
 | Script | What it checks | PASS lines |
 |---|---|---|
+| `quick_check` | One-minute check of the whole project | 10 |
 | `validate_plant` | Equations, energy and stability of the plant | 6 |
 | `check_swingup` | Swing-up from hanging | 1 |
 | `check_random_starts` | Swing-up from 20 random starts | 1 |
 | `check_lqr` | Linear model, LQR weights, balance and push | 5 |
 | `check_controllers` | LQR, PID and fuzzy on the same tests | 9 |
 | `check_nmpc` | NMPC tests, larger leans and solve times | 4 |
-| `compare_controllers` | All four over 150 starts | None, results only |
+| `compare_controllers` | All four over 150 starts | None |
 | `check_added_mass` | All four with an unknown mass on link 2 | 1 |
+| `make_videos` | Final runs, and saves the six final videos | 4 |
 | `test_simulink_plant` | Simulink plant against `ode45` | 3 |
 | `test_closed_loop` | Swing-up and balance in Simulink | 4 |
 | `test_lqr_simulink` | LQR tests in Simulink | 2 |
@@ -863,6 +883,12 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 
 | File | Shows |
 |---|---|
+| [`results/final_compare.mp4`](../results/final_compare.mp4) | **All four side by side**: swing-up, balance and push |
+| [`results/final_lean32.mp4`](../results/final_lean32.mp4) | All four from a 32 deg lean, at half speed |
+| [`results/final_lqr.mp4`](../results/final_lqr.mp4) | LQR: swing-up, balance and push |
+| [`results/final_pid.mp4`](../results/final_pid.mp4) | PID: swing-up, balance and push |
+| [`results/final_fuzzy.mp4`](../results/final_fuzzy.mp4) | Fuzzy: swing-up, balance and push |
+| [`results/final_nmpc.mp4`](../results/final_nmpc.mp4) | NMPC: swing-up, balance and push |
 | `results/swingup_simulink.mp4` | Swing-up with LQR in Simulink |
 | `results/nmpc_swingup.mp4` | Swing-up with NMPC |
 | `results/lqr_lean.mp4` | LQR from a 20 deg lean, 5 s long |
@@ -882,3 +908,4 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 27, 2026 | Four-controller comparison over 150 starts, equal-length NMPC runs, and new NMPC solve times |
 | December 27, 2026 | Tests with an unknown mass on link 2, and why NMPC missed one swing-up |
 | December 27, 2026 | State-space representation, full derivation, controller details and settings, remaining figures, and a file guide |
+| December 27, 2026 | Final runs and videos, `quick_check`, why NMPC swing-ups rise at 0.4 kg, and the new outline numbers |
