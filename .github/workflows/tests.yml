@@ -1,0 +1,30 @@
+# Runs the quick MATLAB and Simulink checks on GitHub's computers.
+# Starts on a push that changes the code below, or by hand from the Actions tab.
+# The repo is public, so MATLAB and Simulink need no license key here.
+name: tests
+
+on:
+  push:
+    paths:
+      - 'matlab/**'
+      - 'simulink/**'
+      - '.github/workflows/tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matlab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+          products: Simulink Control_System_Toolbox
+          cache: true
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: cd matlab, run_all_checks

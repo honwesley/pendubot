@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pendubot demo preview</title>
+<style>/* =====================================================================
+   Wesley Hon — portfolio stylesheet
+   Industrial editorial: warm paper, warm ink, one copper accent.
+   Everything below draws from the tokens in :root.
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* colour */
+  --paper: #F4EFE4;          /* page */
+  --surface: #FBF8F0;        /* raised paper: panels, callouts */
+  --sheet: #FFFDF6;          /* backing for schematics and drawings */
+  --board: #F4EFE4;          /* background baked into the PCB/CAD renders */
+  --ink: #211D15;            /* primary text */
+  --ink-2: #4A4438;          /* strong secondary text */
+  --muted: #6E6656;          /* secondary text, 4.9:1 on paper */
+  --line: #D5CDBF;           /* hairlines */
+  --line-strong: #211D15;    /* section rules */
+  --accent: #C56722;         /* copper: large or decorative use */
+  --accent-ink: #A04E17;     /* copper for small text and button fills, 5.1:1 on paper, 5.8:1 under white */
+  --accent-ink-hover: #86410F;
+  --on-accent: #FFFFFF;
+  --star: #E5A912;          /* rating stars */
+  --star-empty: #BDB3A2;
+  --dark: #211D15;           /* dark technical panels */
+  --dark-2: #2A251B;
+  --dark-3: #17140E;
+  --dark-line: #3E382D;
+  --on-dark: #F4EFE4;
+  --on-dark-muted: #B3A994;
+  --copper-light: #FF9051;   /* accent on dark panels */
+  --focus: var(--accent-ink);
+  --header-bg: var(--paper);
+
+  /* type */
+  --serif: "Newsreader", "Publico Text", Georgia, serif;
+  --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --fs-display: clamp(3.25rem, 2rem + 6vw, 8rem);
+  --fs-h1: clamp(2.6rem, 1.8rem + 3.6vw, 4.75rem);
+  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3.1rem);
+  --fs-h3: clamp(1.35rem, 1.2rem + .5vw, 1.65rem);
+  --fs-lead: clamp(1.15rem, 1.05rem + .45vw, 1.4rem);
+  --fs-body: 1.125rem;
+  --fs-small: .9375rem;
+  --fs-ui: .875rem;
+  --fs-label: .75rem;
+  --lh-body: 1.55;
+
+  /* space (4px base) */
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem;
+  --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+  --section: clamp(4rem, 2.5rem + 6vw, 7.5rem);
+  --gut: clamp(1.25rem, .5rem + 3.5vw, 3rem);
+  --maxw: 1280px;
+  --measure: 68ch;
+
+  /* shape */
+  --r1: 3px;
+  --r2: 6px;
+  --r-pill: 999px;
+  --sh-hover: 0 1px 0 rgba(33, 29, 21, .04), 0 18px 32px -22px rgba(33, 29, 21, .45);
+  --sh-lift: 0 18px 30px -18px rgba(0, 0, 0, .35);
+
+  /* motion */
+  --t-fast: 150ms;
+  --t-med: 220ms;
+  --t-slow: 360ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* layout */
+  --top-h: 64px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #211D15;
+  --surface: #2A251B;
+  --ink: #F4EFE4;
+  --ink-2: #D5CDBF;
+  --muted: #B3A994;
+  --line: #4A4438;
+  --line-strong: #D5CDBF;
+  --accent: #FF9051;
+  --accent-ink: #FF9051;
+  --accent-ink-hover: #FFA873;
+  --on-accent: #211D15;
+  --star: #F5C542;
+  --star-empty: #6E6656;
+  --dark: #17140E;
+  --dark-2: #211D15;
+  --dark-3: #110F0A;
+  --dark-line: #3A342A;
+  --focus: #FF9051;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-h) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 400;
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .22em; text-decoration-thickness: 1.5px; transition: color var(--t-fast) ease; }
+a:hover { color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--accent); color: #fff; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: var(--s3) var(--s4); z-index: 60; font-family: var(--sans); }
+.skip:focus { left: var(--s4); top: var(--s4); }
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gut); }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- 3. Type components ---------- */
+h1, h2, h3 { margin: 0; text-wrap: balance; overflow-wrap: break-word; }
+.page-h, .hero h1, .p-head h1 { font-family: var(--serif); font-weight: 300; letter-spacing: -.03em; line-height: .98; }
+.page-h { font-size: var(--fs-h1); }
+.section-h { font-family: var(--serif); font-size: var(--fs-h2); font-weight: 300; letter-spacing: -.02em; line-height: 1.05; }
+.sub-h { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 400; letter-spacing: -.01em; line-height: 1.2; padding-top: var(--s4); border-top: 1px solid var(--line-strong); margin-bottom: var(--s5); }
+p { text-wrap: pretty; }
+
+/* small uppercase technical label, optionally with a section index: "01 / Selected work" */
+.label {
+  margin: 0 0 var(--s4); font-family: var(--sans); font-size: var(--fs-label); font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink);
+}
+.label .idx { color: var(--muted); font-variant-numeric: tabular-nums; }
+.label .idx::after { content: " / "; color: var(--line); white-space: pre; }
+.label-dark { color: var(--copper-light); }
+.label-dark .idx { color: var(--on-dark-muted); }
+.label-dark .idx::after { color: var(--dark-line); }
+
+.page-head { padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); padding-bottom: var(--s6); }
+.page-sub { font-size: var(--fs-lead); line-height: 1.45; max-width: 46ch; margin: var(--s5) 0 0; color: var(--ink-2); }
+
+/* ---------- 4. Controls ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin: 0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 46px; padding: 0 1.15rem; border: 1.5px solid var(--ink); border-radius: var(--r1);
+  background: transparent; color: var(--ink); text-decoration: none; cursor: pointer;
+  font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn-primary { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-ink-hover); border-color: var(--accent-ink-hover); color: var(--on-accent); }
+.btn-ghost { border-color: transparent; padding-inline: .35rem; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .3em; }
+.btn-ghost:hover { background: transparent; color: var(--accent-ink); }
+.btn-sm { min-height: 36px; padding: 0 .85rem; font-size: .75rem; }
+.btn-on-dark { border-color: var(--on-dark-muted); color: var(--on-dark); }
+.btn-on-dark:hover { background: var(--on-dark); color: var(--dark); border-color: var(--on-dark); }
+
+.arrow { width: 1.1em; height: 1.1em; flex: none; transition: transform var(--t-med) var(--ease); }
+.more-link {
+  display: inline-flex; align-items: center; gap: var(--s2); font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600;
+  letter-spacing: .02em; text-decoration: none; color: var(--ink); padding-block: var(--s2);
+}
+.more-link:hover { color: var(--accent-ink); }
+.more-link:hover .arrow { transform: translateX(3px); }
+.more-link-dark { color: var(--on-dark); }
+.more-link-dark:hover { color: var(--copper-light); }
+
+/* ---------- 5. Header and navigation ---------- */
+.top {
+  position: sticky; top: 0; z-index: 40; view-transition-name: top;
+  background: var(--header-bg); border-bottom: 1px solid var(--line);
+}
+.top-in { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gut); height: var(--top-h); display: flex; align-items: center; gap: var(--s4); }
+.mark { font-family: var(--sans); font-weight: 700; font-size: .92rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.mark:hover { color: var(--ink); }
+.nav { margin-left: auto; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(.25rem, 1.4vw, 1.25rem); }
+.nav a:not(.btn) {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .35rem;
+  font-family: var(--sans); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: none; color: var(--muted);
+}
+.nav a:not(.btn)::after {
+  content: ""; position: absolute; left: .35rem; right: .35rem; bottom: 9px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--t-med) var(--ease);
+}
+.nav a:not(.btn):hover { color: var(--ink); }
+.nav a:not(.btn):hover::after { transform: scaleX(1); opacity: .45; }
+.nav a[aria-current="page"] { color: var(--ink); }
+.nav a[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
+.nav-resume { margin-left: var(--s2); }
+
+.theme-toggle {
+  position: relative; width: 50px; height: 28px; flex: none; padding: 0; cursor: pointer;
+  border: 1.5px solid var(--ink); border-radius: var(--r-pill); background: var(--surface);
+}
+.theme-toggle::before { content: ""; position: absolute; inset: -9px -2px; }  /* 46px tap target */
+.theme-toggle svg { position: absolute; top: 50%; width: 13px; height: 13px; transform: translateY(-50%); color: var(--muted); }
+.theme-toggle .i-sun { left: 6px; } .theme-toggle .i-moon { right: 6px; }
+.theme-toggle .knob { position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%; background: var(--ink); transition: transform var(--t-med) var(--ease); }
+:root[data-theme="dark"] .theme-toggle .knob { transform: translateX(22px); }
+.theme-toggle:hover { border-color: var(--accent-ink); }
+
+.menu-btn {
+  display: none; align-items: center; gap: var(--s2); margin-left: auto; min-height: 44px; padding: 0 var(--s3);
+  background: transparent; border: 1.5px solid var(--ink); border-radius: var(--r1); cursor: pointer;
+  font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.menu-lines { position: relative; width: 16px; height: 10px; }
+.menu-lines i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform var(--t-med) var(--ease), top var(--t-med) var(--ease); }
+.menu-lines i:first-child { top: 1px; } .menu-lines i:last-child { top: 7.5px; }
+.top.open .menu-lines i:first-child { top: 4.25px; transform: rotate(45deg); }
+.top.open .menu-lines i:last-child { top: 4.25px; transform: rotate(-45deg); }
+
+@media (max-width: 900px) {
+  .js .menu-btn { display: inline-flex; }
+  .js .nav {
+    position: absolute; top: 100%; left: 0; right: 0; margin: 0;
+    background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px -28px rgba(0, 0, 0, .4);
+    visibility: hidden; opacity: 0; transform: translateY(-6px);
+    transition: opacity var(--t-med) ease, transform var(--t-med) var(--ease), visibility 0s linear var(--t-med);
+  }
+  .js .top.open .nav { visibility: visible; opacity: 1; transform: none; transition: opacity var(--t-med) ease, transform var(--t-med) var(--ease), visibility 0s; }
+  .js .nav ul { flex-direction: column; align-items: stretch; gap: 0; padding: var(--s2) var(--gut) var(--s5); max-width: var(--maxw); margin-inline: auto; }
+  .js .nav li + li { border-top: 1px solid var(--line); }
+  .js .nav a:not(.btn) { min-height: 54px; padding: 0; font-size: .95rem; }
+  .js .nav a:not(.btn)::after { left: 0; right: auto; width: 2.25rem; bottom: 12px; }
+  .js .nav-resume { margin: var(--s4) 0 0; border-top: 0 !important; }
+  .js .nav-resume .btn { width: 100%; min-height: 48px; }
+  .theme-toggle { margin-left: auto; }
+  .js .menu-btn { margin-left: 0; }
+  /* without JavaScript the links simply wrap under the name */
+  html:not(.js) .top-in { height: auto; flex-wrap: wrap; padding-block: var(--s3); }
+  html:not(.js) .nav { width: 100%; }
+  html:not(.js) .nav ul { flex-wrap: wrap; }
+}
+@media (max-width: 420px) { .menu-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* ---------- 6. Home: hero and figure plate ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center;
+  padding-top: clamp(2.5rem, 1.5rem + 3.5vw, 4.5rem); padding-bottom: var(--s4);
+}
+.hero-text { container-type: inline-size; min-width: 0; }
+/* the name is sized to its own column so it can never run into the plate */
+.hero h1 { font-size: clamp(3.25rem, 33cqi, 9rem); line-height: .92; margin: 0; }
+.hero-tag { margin: var(--s5) 0 0; font-family: var(--sans); font-size: 1rem; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+.lede { font-size: var(--fs-lead); line-height: 1.45; max-width: 36ch; margin: var(--s3) 0 var(--s6); color: var(--ink-2); font-weight: 300; }
+.facts { margin: var(--s6) 0 0; display: grid; max-width: 46ch; }
+.facts div { display: grid; grid-template-columns: 5rem 1fr; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.facts dt { font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-top: .2rem; }
+.facts dd { margin: 0; font-size: var(--fs-small); line-height: 1.45; }
+.labs { list-style: none; margin: var(--s1) 0 0; padding: 0 0 0 var(--s4); color: var(--muted); }
+
+.plate {
+  position: relative; display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s4);
+  aspect-ratio: 11 / 10; min-width: 0;
+}
+/* registration marks at the plate corners, like a drawing sheet */
+.plate::before, .plate::after {
+  content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
+  border-color: var(--muted); border-style: solid; opacity: .7;
+}
+.plate::before { top: -10px; left: -10px; border-width: 1px 0 0 1px; }
+.plate::after { bottom: -10px; right: -10px; border-width: 0 1px 1px 0; }
+.plate-fig { position: relative; display: flex; flex-direction: column; min-height: 0; text-decoration: none; color: inherit; }
+.plate-1 { grid-row: 1 / span 2; }
+.plate-fig picture, .plate-fig > img { flex: 1; min-height: 0; border-radius: var(--r2); overflow: hidden; background: var(--surface); }
+.plate-fig img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+.plate-fig.fit-board img { object-fit: contain; background: var(--board); }
+.plate-fig:hover img { transform: scale(1.03); }
+.plate-cap { display: flex; gap: var(--s2); align-items: baseline; padding-top: var(--s2); font-family: var(--sans); font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.plate-cap .idx, .fig figcaption .idx { font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
+.plate-fig:hover .plate-cap { color: var(--ink); }
+
+/* ---------- 7. Sections ---------- */
+.band { padding-top: var(--section); }
+.band-last { padding-bottom: var(--section); }
+.band-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4) var(--s6); flex-wrap: wrap; border-top: 1px solid var(--line-strong); padding-top: var(--s6); margin-bottom: var(--s7); }
+.band-head .label { margin-bottom: var(--s3); }
+
+/* ---------- 8. Project cards ---------- */
+.cards { display: grid; gap: var(--s7) var(--s5); }
+.cards-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards-all { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: var(--section); }
+.card { display: flex; flex-direction: column; min-width: 0; text-decoration: none; color: inherit; }
+.card[hidden] { display: none; }
+.card-media { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r2); overflow: hidden; background: var(--surface); isolation: isolate; }
+.card-media picture, .card-media img { width: 100%; height: 100%; }
+.card-media img { object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+.fit-contain.card-media, .fit-contain .card-media { background: var(--sheet); }
+.card-media.fit-contain img { object-fit: contain; padding: 6%; }
+.card-media.fit-board { background: var(--board); }
+.card-media.fit-board img { object-fit: contain; }
+.card-media.fit-dark { background: #1F1F1F; }
+.card-media.fit-dark img { object-fit: contain; padding: 4%; }
+.card-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(33, 29, 21, .08); pointer-events: none; }
+.card-type { display: grid; place-items: center; height: 100%; padding: var(--s5); background: var(--dark); color: var(--on-dark); font-family: var(--serif); font-size: 2rem; font-weight: 300; text-align: center; }
+.card-body { display: flex; flex-direction: column; gap: var(--s2); flex: 1; padding-top: var(--s4); }
+.card-cat { font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+.card-title { font-family: var(--sans); font-size: 1.2rem; font-weight: 650; letter-spacing: -.005em; line-height: 1.2; }
+.cards-feature .card-title { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
+.card-short { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); margin-top: auto; padding-top: var(--s3); border-top: 1px solid var(--line); font-family: var(--sans); font-size: .82rem; color: var(--muted); }
+.card-meta .arrow { color: var(--ink); }
+.card:hover .card-media img { transform: scale(1.03); }
+.card:hover .card-title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.card:hover .card-meta .arrow { transform: translateX(4px); color: var(--accent-ink); }
+.card:focus-visible { outline-offset: 6px; border-radius: var(--r2); }
+
+/* ---------- 9. Interactive showcase (dark) ---------- */
+.showcase {
+  position: relative; margin-top: var(--section); background-color: var(--dark); color: var(--on-dark);
+  padding-block: var(--section);
+  background-image:
+    linear-gradient(to right, rgba(244, 239, 228, .035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 239, 228, .035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.showcase-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+.showcase-text { position: sticky; top: calc(var(--top-h) + var(--s6)); }
+.showcase-text .section-h { color: var(--on-dark); margin-bottom: var(--s5); }
+.showcase-text p { color: var(--on-dark-muted); font-size: 1.1rem; max-width: 40ch; }
+.how { margin: var(--s5) 0 var(--s6); padding: 0; list-style: none; counter-reset: how; max-width: 40ch; }
+.how li { counter-increment: how; position: relative; padding: var(--s3) 0 var(--s3) 2.4rem; border-top: 1px solid var(--dark-line); font-family: var(--sans); font-size: var(--fs-small); line-height: 1.45; color: var(--on-dark); }
+.how li::before { content: counter(how, decimal-leading-zero); position: absolute; left: 0; top: var(--s3); font-weight: 600; font-size: .8rem; color: var(--copper-light); font-variant-numeric: tabular-nums; }
+.showcase-inline { margin-block: var(--section) 0; }
+.showcase-inline .showcase-in { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gut); }
+
+/* The rig keeps its own palette: the simulation reads these variables from the canvas. */
+.rig {
+  --ink: #F4EFE4; --steel: #B3A994; --rule: #4A4438; --link: #C9A06C; --signal: #FF9051; --plate: #2A251B;
+  --ch1: #FF9051; --ch2: #8FB8A6;
+  margin: 0; min-width: 0; container-type: inline-size;
+  background: var(--dark-2); color: var(--on-dark); border: 1px solid var(--dark-line); border-radius: var(--r2); overflow: hidden;
+}
+:root[data-theme="dark"] .rig { --plate: #211D15; }
+.rig-stage {
+  position: relative; background-color: #1A1711;
+  background-image: linear-gradient(to right, rgba(244, 239, 228, .05) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 239, 228, .05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#pendubot { width: 100%; aspect-ratio: 4 / 3; cursor: grab; touch-action: none; }
+#pendubot:active { cursor: grabbing; }
+.grab-hint { position: absolute; left: var(--s4); top: var(--s3); font-family: var(--sans); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--on-dark-muted); pointer-events: none; }
+.rig-bar { display: flex; align-items: center; gap: var(--s3) var(--s4); padding: var(--s3) var(--s4); border-top: 1px solid var(--dark-line); flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1.5px solid var(--on-dark-muted); border-radius: var(--r1); overflow: hidden; flex: none; }
+.seg button {
+  min-height: 40px; padding: 0 .85rem; background: transparent; color: var(--on-dark); border: 0; cursor: pointer;
+  font-family: var(--sans); font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+.seg button + button { border-left: 1.5px solid var(--on-dark-muted); }
+.seg button:hover:not([aria-pressed="true"]) { background: rgba(244, 239, 228, .08); }
+.seg button[aria-pressed="true"] { background: var(--on-dark); color: var(--dark); }
+.seg button[data-reset][aria-pressed="true"] { background: var(--copper-light); color: #211D15; }
+.ctl-note { margin: 0; flex: 1 1 14rem; min-width: 0; font-family: var(--sans); font-size: .85rem; line-height: 1.4; color: var(--on-dark-muted); }
+.start-btn {
+  min-height: 40px; padding: 0 1rem; border-radius: var(--r1); cursor: pointer;
+  font-family: var(--sans); font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--copper-light); color: #211D15; border: 1.5px solid var(--copper-light);
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.start-btn:hover:not(:disabled) { background: #FFA873; border-color: #FFA873; }
+.start-btn:disabled { background: transparent; color: var(--on-dark-muted); border-color: var(--dark-line); cursor: default; }
+.rig-status { margin: 0; flex: 1 1 12rem; font-family: var(--sans); font-size: .85rem; line-height: 1.35; color: var(--copper-light); }
+.rig-status:empty { display: none; }
+.scopes { display: grid; gap: 1px; background: var(--dark-line); border-top: 1px solid var(--dark-line); }
+.scope { background: var(--dark-3); padding-top: var(--s2); }
+.scope-h { margin: 0; padding: 0 var(--s4) var(--s1); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; font-family: var(--sans); font-size: .74rem; color: rgba(244, 239, 228, .72); }
+.scope-h b { color: var(--on-dark); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-right: auto; }
+.scope-h .scale { color: rgba(244, 239, 228, .5); }
+.scope canvas { width: 100%; height: 86px; }
+.sw { display: inline-block; width: .75rem; height: 3px; vertical-align: middle; margin-right: .35rem; border-radius: 2px; }
+.sw.ch1 { background: #FF9051; } .sw.ch2 { background: #8FB8A6; }
+.telemetry { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dark-line); }
+.telemetry div { padding: var(--s2) var(--s4) .6rem; border-right: 1px solid var(--dark-line); border-bottom: 1px solid var(--dark-line); min-width: 0; }
+.telemetry div:nth-child(4n) { border-right: 0; }
+.telemetry dt { font-family: var(--sans); font-size: .74rem; color: var(--on-dark-muted); white-space: nowrap; }
+.telemetry dd { margin: .1rem 0 0; font-family: var(--sans); font-weight: 600; font-size: .98rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.telemetry dd[data-mode="swing"], .telemetry dd[data-mode="held"] { color: var(--copper-light); }
+.telemetry dd[data-mode="off"] { color: var(--on-dark-muted); }
+.rig figcaption { padding: var(--s3) var(--s4) var(--s4); font-family: var(--sans); font-size: .84rem; line-height: 1.45; color: var(--on-dark-muted); }
+.rig-label { flex: none; font-family: var(--sans); font-size: .85rem; line-height: 1.4; color: var(--on-dark-muted); }
+.rig > .rig-status { padding: var(--s3) var(--s4); border-top: 1px solid var(--dark-line); }
+.push-btn { background: transparent; color: var(--on-dark); border-color: var(--on-dark-muted); }
+.push-btn:hover:not(:disabled) { background: rgba(244, 239, 228, .08); border-color: var(--on-dark-muted); }
+.rig figcaption a { color: var(--on-dark); }
+@container (max-width: 560px) {
+  .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .telemetry div:nth-child(4n) { border-right: 1px solid var(--dark-line); }
+  .telemetry div:nth-child(2n) { border-right: 0; }
+}
+
+/* ---------- 10. Work list (home) ---------- */
+.worklist { list-style: none; margin: 0; padding: 0; }
+.worklist li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.4fr) minmax(0, .8fr); gap: var(--s2) var(--s6); align-items: baseline; padding: var(--s5) 0; border-bottom: 1px solid var(--line); }
+.worklist li:first-child { padding-top: 0; }
+.w-org { font-family: var(--sans); font-weight: 650; font-size: 1.05rem; }
+.w-role { color: var(--ink-2); }
+.w-when { font-family: var(--sans); font-size: .85rem; color: var(--muted); text-align: right; }
+
+/* ---------- 11. Projects page ---------- */
+.filter-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4) var(--s6); flex-wrap: wrap; margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--line-strong); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip {
+  min-height: 40px; padding: 0 1rem; cursor: pointer; border: 1.5px solid var(--line); border-radius: var(--r-pill); background: transparent; color: var(--ink);
+  font-family: var(--sans); font-size: .82rem; font-weight: 600; letter-spacing: .02em;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.count { margin: 0; font-family: var(--sans); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pg-projects .cards-all { padding-top: var(--s7); }
+
+/* one short reveal when the grid first appears */
+@media (prefers-reduced-motion: no-preference) {
+  .js .cards-all .card-media { animation: sweep var(--t-slow) var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+}
+@keyframes sweep { from { clip-path: inset(100% 0 0 0 round var(--r2)); } to { clip-path: inset(0 0 0 0 round var(--r2)); } }
+
+/* ---------- 12. Project detail ---------- */
+.proj-page { padding-top: var(--s6); }
+.crumb { margin: 0 0 var(--s7); font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600; }
+.crumb a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; text-decoration: none; color: var(--muted); }
+.crumb a:hover { color: var(--ink); }
+.crumb svg { width: 1.05em; height: 1.05em; }
+.p-head { max-width: 62rem; margin-bottom: var(--s7); }
+.p-head h1 { font-size: var(--fs-h1); max-width: 18ch; }
+.p-short { font-size: var(--fs-lead); line-height: 1.45; max-width: 50ch; margin: var(--s5) 0 0; color: var(--ink-2); font-weight: 300; }
+.spec-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin: var(--s6) 0 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.spec-strip div { padding: var(--s3) var(--s4) var(--s3) 0; }
+.spec-strip dt { font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.spec-strip dd { margin: .2rem 0 0; font-family: var(--sans); font-size: .95rem; font-weight: 500; line-height: 1.35; }
+
+.p-hero-fig { margin: 0 0 var(--s8); }
+.p-hero-fig figcaption, .fig figcaption { display: flex; gap: var(--s3); padding-top: var(--s3); font-family: var(--sans); font-size: .86rem; line-height: 1.4; color: var(--muted); }
+.p-hero-fig .idx { font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
+.p-hero { margin: 0; border-radius: var(--r2); overflow: hidden; background: var(--dark); aspect-ratio: 16 / 8; max-height: 680px; width: 100%; }
+.p-hero picture, .p-hero img { width: 100%; height: 100%; }
+.p-hero img { object-fit: cover; }
+.p-hero.fit-contain { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+.p-hero.fit-contain img, .p-hero.fit-dark img { object-fit: contain; padding: 2.5%; }
+.p-hero.fit-dark { background: #1F1F1F; }
+.p-hero.fit-board { background: var(--board); }
+.p-hero.fit-board img { object-fit: contain; }
+
+.p-grid { display: grid; grid-template-columns: minmax(0, var(--measure)) minmax(14rem, 18rem); justify-content: space-between; gap: var(--s8); align-items: start; }
+.p-content { min-width: 0; }
+.p-summary { font-size: var(--fs-lead); line-height: 1.5; margin: 0 0 var(--s5); font-weight: 300; }
+.impact { margin: 0 0 var(--s4); padding: var(--s4) var(--s5); background: var(--surface); border-left: 3px solid var(--accent); font-family: var(--sans); font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.p-sec { padding-top: var(--s7); }
+.p-sec h2 { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 400; letter-spacing: -.01em; margin: 0 0 var(--s4); }
+.p-sec p { margin: 0 0 var(--s4); }
+.did { margin: 0; padding-left: 1.15rem; }
+.did li { margin-bottom: var(--s3); padding-left: .2rem; }
+.did li::marker { color: var(--accent); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: st; }
+.steps li { counter-increment: st; position: relative; padding: var(--s3) 0 var(--s3) 2.5rem; border-top: 1px solid var(--line); }
+.steps li::before { content: counter(st, decimal-leading-zero); position: absolute; left: 0; top: .9rem; font-family: var(--sans); font-size: .8rem; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.steps b { font-family: var(--sans); font-weight: 650; font-size: .98rem; }
+.pairs { margin: 0; display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; border-top: 1px solid var(--line-strong); }
+.pairs dt, .pairs dd { padding: var(--s3) 0; border-bottom: 1px solid var(--line); margin: 0; }
+.pairs dt { font-family: var(--sans); font-weight: 650; font-size: .95rem; padding-right: var(--s4); }
+.p-video { width: 100%; border-radius: var(--r2); background: var(--dark); }
+
+.p-aside { position: sticky; top: calc(var(--top-h) + var(--s5)); font-family: var(--sans); font-size: var(--fs-small); }
+.p-aside h2 { font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-top: var(--s3); border-top: 1px solid var(--line-strong); margin: 0 0 var(--s3); }
+.toollist { list-style: none; padding: 0; margin: 0 0 var(--s6); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.toollist li { border: 1px solid var(--line); border-radius: var(--r1); padding: .15rem .55rem; font-size: .84rem; background: var(--surface); }
+.doclist { list-style: none; padding: 0; margin: 0; }
+.doclist li + li { border-top: 1px solid var(--line); }
+.doclist a { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; font-weight: 600; text-decoration: none; }
+.doclist a span { font-size: .7rem; letter-spacing: .1em; color: var(--accent-ink); border: 1px solid currentColor; border-radius: var(--r1); padding: 0 .35rem; align-self: center; }
+.doclist a:hover { color: var(--accent-ink); }
+.doclist + h2, .toollist + h2 { margin-top: var(--s6); }
+.rating { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); margin: 0; }
+.stars { display: inline-flex; gap: 2px; }
+.star { width: 1.05rem; height: 1.05rem; flex: none; }
+.star path { stroke-width: 1.6; stroke-linejoin: round; }
+.star-full path { fill: var(--star); stroke: var(--star); }
+.star-empty path { fill: none; stroke: var(--star-empty); }
+.star-half path { fill: url(#star-half); stroke: var(--star); }
+.star-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hs-a { stop-color: var(--star); } .hs-b { stop-color: var(--star); stop-opacity: 0; }
+.rating-num { font-weight: 650; font-size: .95rem; font-variant-numeric: tabular-nums; }
+
+.figs { padding-top: var(--section); }
+.figs-h { font-family: var(--serif); font-size: var(--fs-h2); font-weight: 300; letter-spacing: -.02em; padding-top: var(--s5); border-top: 1px solid var(--line-strong); margin-bottom: var(--s6); }
+.fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s7) var(--s5); }
+.fig { margin: 0; min-width: 0; }
+.shot { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--r2); overflow: hidden; background: var(--surface); cursor: zoom-in; }
+.fig .shot { aspect-ratio: 4 / 3; }
+.fig .shot picture, .fig .shot img { width: 100%; height: 100%; }
+.fig .shot img { object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+.fig.fit-contain .shot { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+.fig.fit-contain .shot img, .fig.fit-dark .shot img { object-fit: contain; padding: 4%; }
+.fig.fit-dark .shot { background: #1F1F1F; }
+.fig.fit-board .shot { background: var(--board); }
+.fig.fit-board .shot img { object-fit: contain; }
+.shot:hover img { transform: scale(1.02); }
+
+.prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--section); padding-block: var(--s6) var(--section); border-top: 1px solid var(--line-strong); }
+.pn { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 7rem; padding: var(--s4); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); transition: border-color var(--t-med) ease, box-shadow var(--t-med) ease; }
+.pn:hover { border-color: var(--ink); box-shadow: var(--sh-hover); color: inherit; }
+.pn-next { flex-direction: row-reverse; text-align: right; }
+.pn-text { display: grid; gap: var(--s1); }
+.pn-label { font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pn-title { font-family: var(--sans); font-weight: 650; font-size: 1.1rem; line-height: 1.25; }
+.pn-img { flex: none; width: 7.5rem; aspect-ratio: 4 / 3; border-radius: var(--r1); overflow: hidden; background: var(--paper); }
+.pn-img picture, .pn-img img { width: 100%; height: 100%; }
+.pn-img img { object-fit: cover; }
+.pn-img.fit-contain { background: var(--sheet); } .pn-img.fit-contain img, .pn-img.fit-board img, .pn-img.fit-dark img { object-fit: contain; }
+.pn-img.fit-board { background: var(--board); } .pn-img.fit-dark { background: #1F1F1F; }
+.pn:hover .pn-title { text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* ---------- 13. Experience ---------- */
+.exp-page { padding-bottom: var(--section); }
+.timeline { list-style: none; margin: 0 0 var(--section); padding: 0; border-top: 1px solid var(--line-strong); }
+.timeline > li { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--s2) var(--s7); padding: var(--s6) 0; border-bottom: 1px solid var(--line); }
+.t-when { margin: .45rem 0 0; font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.t-body { max-width: var(--measure); }
+.t-body h2 { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 400; letter-spacing: -.01em; }
+.t-org { margin: var(--s1) 0 var(--s4); font-family: var(--sans); font-weight: 600; font-size: .98rem; color: var(--accent-ink); }
+.t-note { margin: 0; display: inline-block; font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r1); padding: .1rem .5rem; }
+.t-link { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: var(--s4) 0 0; font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600; }
+.exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s7) var(--s8); margin-bottom: var(--s7); }
+.exp-skills { grid-column: 1 / -1; }
+.awards { list-style: none; margin: 0; padding: 0; }
+.awards li { display: grid; gap: var(--s1); }
+.awards b { font-family: var(--sans); font-weight: 650; }
+.awards span { color: var(--ink-2); }
+.edu h3 { font-family: var(--sans); font-size: 1.05rem; font-weight: 650; margin-bottom: var(--s2); }
+.edu p { margin: 0 0 var(--s3); }
+.skills { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); }
+.skills h3 { font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s2); }
+.skills p { margin: 0; }
+
+/* ---------- 14. About ---------- */
+.about-page .page-head { padding-bottom: var(--s6); }
+.ab-lede { font-size: var(--fs-lead); font-weight: 300; line-height: 1.4; max-width: 34ch; margin: var(--s5) 0 0; color: var(--ink-2); }
+.ab-hero { margin: 0; }
+.ab-hero picture, .ab-hero img { width: 100%; }
+.ab-hero img { height: clamp(260px, 42vw, 580px); object-fit: cover; object-position: center 60%; }
+.ab-sec { padding-top: var(--s7); border-top: 1px solid var(--line-strong); margin-top: var(--s8); }
+.ab-sec:first-child { margin-top: var(--s7); }
+.ab-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s2) var(--s7); align-items: end;
+  margin-bottom: var(--s5); padding: var(--s3) 0 var(--s4);
+  /* the section title and caption ride along under the site header until their section ends */
+  position: sticky; top: calc(var(--top-h) + 1px); z-index: 5; background: var(--paper);
+  border-bottom: 1px solid transparent; transition: border-color var(--t-med) ease;
+}
+.ab-head.stuck { border-bottom-color: var(--line); }
+.ab-head .section-h { display: flex; align-items: baseline; gap: var(--s3); }
+.ab-head .idx { font-family: var(--sans); font-size: .8rem; font-weight: 600; color: var(--accent-ink); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.ab-head p { margin: 0; font-size: 1.1rem; max-width: 46ch; color: var(--muted); }
+.ab-grid { columns: 3 16rem; column-gap: var(--s4); }
+.ab-fig { break-inside: avoid; margin: 0 0 var(--s5); }
+.ab-fig .shot img { width: 100%; height: auto; transition: transform var(--t-slow) var(--ease); }
+.ab-fig figcaption { font-family: var(--sans); font-size: .84rem; color: var(--muted); padding-top: var(--s2); }
+.ab-video video { width: 100%; border-radius: var(--r2); background: var(--dark); }
+.ab-foot { margin: var(--s8) 0 0; padding-block: var(--s5) var(--section); border-top: 1px solid var(--line); font-size: 1.1rem; }
+
+/* ---------- 15. Closing panel and footer ---------- */
+/* The page scrolls up off it like a curtain until it fills the screen. */
+main { position: relative; z-index: 1; background: var(--paper); box-shadow: var(--sh-lift); }
+.foot {
+  position: sticky; bottom: 0; z-index: 0; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: var(--dark); color: var(--on-dark); padding: var(--s9) var(--gut) var(--s8);
+}
+.foot-in { max-width: 60rem; }
+.foot h2 { font-family: var(--serif); font-size: clamp(3rem, 1.5rem + 7vw, 7.5rem); font-weight: 300; letter-spacing: -.03em; line-height: 1; margin: 0 0 var(--s5); }
+.foot-lede { color: var(--on-dark-muted); max-width: 44ch; margin: 0 auto var(--s6); font-size: var(--fs-lead); line-height: 1.45; }
+.foot .actions { justify-content: center; }
+.foot .btn-primary { background: var(--copper-light); border-color: var(--copper-light); color: #211D15; }
+.foot .btn-primary:hover { background: #FFA873; border-color: #FFA873; }
+.fine { position: absolute; left: 0; right: 0; bottom: var(--s5); margin: 0; font-family: var(--sans); font-size: .82rem; color: var(--on-dark-muted); }
+
+/* ---------- 16. Lightbox ---------- */
+dialog#lightbox { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94vh; overflow: visible; }
+dialog#lightbox::backdrop { background: rgba(23, 20, 14, .92); }
+dialog#lightbox img { max-width: 94vw; max-height: 82vh; object-fit: contain; border-radius: var(--r1); background: var(--sheet); }
+.lb-cap { color: var(--on-dark); margin: var(--s3) 0 0; font-family: var(--sans); font-size: .92rem; max-width: 70ch; }
+.lb-close { position: absolute; top: -3.25rem; right: 0; min-height: 40px; padding: 0 var(--s4); font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: transparent; color: var(--on-dark); border: 1.5px solid var(--on-dark); border-radius: var(--r1); cursor: pointer; }
+
+/* ---------- 17. Dark theme details ---------- */
+:root[data-theme="dark"] .card-media::after { box-shadow: inset 0 0 0 1px rgba(244, 239, 228, .06); }
+:root[data-theme="dark"] .showcase { border-block: 1px solid var(--dark-line); }
+:root[data-theme="dark"] main { box-shadow: 0 18px 30px -18px rgba(0, 0, 0, .7); }
+
+/* ---------- 18. Page transitions and motion ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+::view-transition-group(*) { animation-duration: 360ms; animation-timing-function: var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- 19. Responsive ---------- */
+@media (max-width: 1100px) {
+  .cards-all { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .showcase-in { grid-template-columns: 1fr; }
+  .showcase-text { position: static; }
+  .showcase-text p, .how { max-width: 60ch; }
+}
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .plate { aspect-ratio: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .plate-1 { grid-row: auto; grid-column: 1 / -1; }
+  .plate-1 picture { aspect-ratio: 16 / 10; }
+  .plate-2 picture, .plate-3 picture { aspect-ratio: 4 / 3; }
+  .p-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+  .p-aside { position: static; }
+  .worklist li { grid-template-columns: 1fr; gap: var(--s1); }
+  .w-when { text-align: left; }
+  .exp-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .cards-feature { grid-template-columns: 1fr; }
+  .fig-grid { grid-template-columns: 1fr; }
+  .ab-head { grid-template-columns: 1fr; }
+  .ab-head .section-h { font-size: 2rem; }
+  .ab-head p { font-size: 1rem; }
+  .timeline > li { grid-template-columns: 1fr; }
+  .t-when { margin: 0; }
+}
+@media (max-width: 640px) {
+  :root { --top-h: 60px; --fs-body: 1.0625rem; }
+  .cards-all { grid-template-columns: 1fr; }
+  .p-hero { aspect-ratio: 4 / 3; }
+  .pairs { grid-template-columns: 1fr; }
+  .pairs dt { border-bottom: 0; padding-bottom: 0; }
+  .skills { grid-template-columns: 1fr; }
+  .prevnext { grid-template-columns: 1fr; }
+  .pn-img { width: 5.5rem; }
+  .facts div { grid-template-columns: 4.25rem 1fr; }
+  .band-head { align-items: flex-start; }
+}
+
+body { background: var(--dark); } .preview { max-width: 760px; margin: 0 auto; padding: 1rem; }</style></head>
+<body><main class="preview">
+<figure class="rig" aria-labelledby="rig-cap">
+  <div class="rig-stage">
+    <canvas id="pendubot" role="img" aria-label="Simulated Pendubot. Drag link 1 to disturb it; the controller swings it back up and balances it."></canvas>
+    <span class="grab-hint">Grab link 1 and shove it</span>
+  </div>
+  <div class="rig-bar">
+    <div class="seg" role="group" aria-label="Balance controller">
+      <button type="button" data-ctl="pid" aria-pressed="false">PID</button>
+      <button type="button" data-ctl="lqr" aria-pressed="true">LQR</button>
+      <button type="button" data-ctl="nmpc" aria-pressed="false">NMPC</button>
+      <button type="button" data-ctl="fuzzy" aria-pressed="false">Fuzzy</button>
+    </div>
+    <p class="ctl-note" id="ctl-note">Full-state feedback from the Riccati solution on the linearized model.</p>
+  </div>
+  <div class="rig-bar rig-actions">
+    <span class="rig-label" id="rig-l-start">Start from</span>
+    <div class="seg" role="group" aria-labelledby="rig-l-start">
+      <button type="button" data-reset="down" aria-pressed="false">Hanging</button>
+      <button type="button" data-reset="up" aria-pressed="false">Upright</button>
+      <button type="button" data-reset="lean" aria-pressed="false">32° lean</button>
+    </div>
+    <button type="button" class="start-btn" data-start disabled>Start motor</button>
+  </div>
+  <div class="rig-bar rig-actions">
+    <span class="rig-label" id="rig-l-mass">Extra tip mass, kg</span>
+    <div class="seg" role="group" aria-labelledby="rig-l-mass">
+      <button type="button" data-mass="0" aria-pressed="true">0</button>
+      <button type="button" data-mass="0.05" aria-pressed="false">0.05</button>
+      <button type="button" data-mass="0.1" aria-pressed="false">0.1</button>
+      <button type="button" data-mass="0.2" aria-pressed="false">0.2</button>
+    </div>
+    <button type="button" class="start-btn push-btn" data-push>Push link 2</button>
+  </div>
+  <p class="rig-status" id="rig-status" aria-live="polite">Drag link 1, or press Push link 2.</p>
+  <div class="scopes">
+    <div class="scope">
+      <p class="scope-h"><b>Joint angles</b><span><i class="sw ch1"></i>θ₁ link 1</span><span><i class="sw ch2"></i>θ₂ link 2</span><span class="scale">±180°, last 10 s</span></p>
+      <canvas id="scope-a" aria-hidden="true"></canvas>
+    </div>
+    <div class="scope">
+      <p class="scope-h"><b>Effort and energy</b><span><i class="sw ch1"></i>τ motor torque</span><span><i class="sw ch2"></i>E − E<sub>top</sub></span><span class="scale">±3 N·m, ±1.5 J</span></p>
+      <canvas id="scope-b" aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <dl class="telemetry">
+    <div class="t-mode"><dt>Mode</dt><dd id="t-mode" data-mode="swing">Swinging up</dd></div>
+    <div><dt>θ₁</dt><dd id="t-q1">0.0°</dd></div>
+    <div><dt>θ₂</dt><dd id="t-q2">0.0°</dd></div>
+    <div><dt>τ, N·m</dt><dd id="t-u">0.00</dd></div>
+    <div><dt>Compute, µs</dt><dd id="t-solve">0</dd></div>
+    <div><dt>ω₁, rad/s</dt><dd id="t-w1">0.00</dd></div>
+    <div><dt>ω₂, rad/s</dt><dd id="t-w2">0.00</dd></div>
+    <div><dt>E − E<sub>top</sub>, J</dt><dd id="t-e">0.000</dd></div>
+  </dl>
+  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only, and the elbow swings free. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
+</figure>
+</main>
+<script>
+/* =========================================================
+   Pendubot simulation
+   A JavaScript copy of the MATLAB project: github.com/honwesley/pendubot
+   Comments name the MATLAB file that each part follows. tests/check.cjs compares the two.
+   Angles: q1 = link 1 from upright, q2 = link 2 relative to link 1, clockwise positive.
+   x = [q1, q2, q1 rate, q2 rate]. SI units.
+   The motor never switches off. A hybrid supervisor runs:
+     - swing-up: energy pumping through collocated partial feedback linearization of the shoulder
+     - balance: the selected controller (PID, LQR, NMPC or fuzzy), once a short simulation
+       ahead says that it will hold the arm
+   The motor torque acts on the shoulder only. The elbow is a free, frictionless pin.
+   ========================================================= */
+(() => {
+  const cv = typeof document === 'undefined' ? null : document.getElementById('pendubot');
+  const testing = typeof module === 'object' && module.exports;   // tests/check.cjs, in Node
+  if (!cv && !testing) return;
+
+  // ---------- plant: params.m ----------
+  // Masses, friction and the torque limit are assumptions (solid aluminum bars), not measurements.
+  const G = 9.81, L1 = 11 * 0.0254, L2 = 11 * 0.0254;
+  const m1 = 2700 * L1 * 0.0508 * 0.00635, m2 = 2700 * L2 * 0.0508 * 0.00635;
+  const lc1 = L1 / 2, lc2 = L2 / 2, I1 = m1 * L1 * L1 / 12, I2 = m2 * L2 * L2 / 12;
+  const B1 = 0.002;                     // N·m·s/rad at the shoulder, none at the elbow
+  const UMAX = 3;                       // N·m
+  const H = 0.001;                      // s, physics and control step (1 kHz)
+  // Plant constants with a point mass (kg) on the tip of link 2: params.m, add_tip_mass.m
+  const plant = (tip = 0) => {
+    const P = {
+      a: I1 + m1 * lc1 * lc1 + m2 * L1 * L1 + tip * L1 * L1,
+      d: I2 + m2 * lc2 * lc2 + tip * L2 * L2,
+      h: m2 * L1 * lc2 + tip * L1 * L2,
+      p: (m1 * lc1 + m2 * L1) * G + tip * L1 * G,
+      s: m2 * lc2 * G + tip * L2 * G,
+    };
+    P.etop = P.p + P.s;
+    return P;
+  };
+  const NOM = plant();                  // what the controllers believe, whatever is on the tip
+
+  // ---------- gains: controller_params.m ----------
+  const K = [-29.3109363377075169, -25.2123135183371687, -6.46627094020192317, -3.42211350820795701];  // LQR, Q = diag(10, 40, 1, 1), R = 2
+  const P = [[190.330031861651037, 124.401890991577673, 41.2867947884023749, 16.7745644205963096],     // Riccati solution: V = z'Pz
+             [124.401890991577673, 89.5023813144395461, 27.4683733898325357, 11.2108608630768511],
+             [41.2867947884023749, 27.4683733898325357, 9.11719395869054949, 3.70420219045422527],
+             [16.7745644205963096, 11.2108608630768511, 3.70420219045422527, 1.51201850256732651]];
+  const PC = [[13.7960150718115351, 9.0172336246398892, 2.99266089327206464, 1.21589925302927826],     // chol(P)
+              [0, 2.86214588606229281, 0.168702426464755972, 0.0862336317965543553],
+              [0, 0, 0.364299640235207445, 0.13966586075954332],
+              [0, 0, 0, 0.0816377188292382594]];
+  const Q = [10, 40, 1, 1], R = 2;
+  const PID = { kp1: 3.2789, kd1: 2.58753, ki1: 2, kp2: 25.21231, kd2: 3.42211 };
+  const FZ = 30;                        // N·m, fuzzy input and output scale
+  const NM = { nb: 8, per: 10, h: 0.005, every: 10, iters: 3 };   // 0.4 s horizon, 8 blocks, a new plan every 10 ms
+  const SW = { kp: 6, kd: 4, ke: 80, kx: 8, kick: 8 };
+  const CATCH = 40, LOSE = 120, AHEAD = 200, AHEAD_H = 0.002;     // hand-off thresholds on V, 0.4 s look-ahead
+
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const clampU = (u) => Math.max(-UMAX, Math.min(UMAX, u));
+  const err = (x, z = [0, 0, 0, 0]) => { z[0] = wrap(x[0]); z[1] = wrap(x[1]); z[2] = x[2]; z[3] = x[3]; return z; };
+  const cost = (z) => { let s = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) s += z[i] * P[i][j] * z[j]; return s; };
+  const lqrU = (z) => -(K[0] * z[0] + K[1] * z[1] + K[2] * z[2] + K[3] * z[3]);
+
+  // Accelerations: pendubot_dynamics.m. e1 and e2 are disturbance torques on the shoulder and the elbow.
+  const acc = [0, 0];
+  function accel(q1, q2, w1, w2, u, c, e1, e2) {
+    const s2 = Math.sin(q2), c2 = Math.cos(q2), s12 = Math.sin(q1 + q2);
+    const M11 = c.a + c.d + 2 * c.h * c2, M12 = c.d + c.h * c2, M22 = c.d;
+    const r1 = u + e1 + c.h * s2 * (2 * w1 * w2 + w2 * w2) + c.p * Math.sin(q1) + c.s * s12 - B1 * w1;
+    const r2 = e2 - c.h * s2 * w1 * w1 + c.s * s12;
+    const det = M11 * M22 - M12 * M12;
+    acc[0] = (M22 * r1 - M12 * r2) / det;
+    acc[1] = (M11 * r2 - M12 * r1) / det;
+  }
+  // One RK4 step, in place
+  function rk4(x, u, h, c, e1 = 0, e2 = 0) {
+    const a = x[0], b = x[1], p = x[2], q = x[3], k = h / 2;
+    accel(a, b, p, q, u, c, e1, e2);
+    const p1 = acc[0], q1 = acc[1], pa = p + k * p1, qa = q + k * q1;
+    accel(a + k * p, b + k * q, pa, qa, u, c, e1, e2);
+    const p2 = acc[0], q2 = acc[1], pb = p + k * p2, qb = q + k * q2;
+    accel(a + k * pa, b + k * qa, pb, qb, u, c, e1, e2);
+    const p3 = acc[0], q3 = acc[1], pc = p + h * p3, qc = q + h * q3;
+    accel(a + h * pb, b + h * qb, pc, qc, u, c, e1, e2);
+    x[0] = a + h / 6 * (p + 2 * pa + 2 * pb + pc);
+    x[1] = b + h / 6 * (q + 2 * qa + 2 * qb + qc);
+    x[2] = p + h / 6 * (p1 + 2 * p2 + 2 * p3 + acc[0]);
+    x[3] = q + h / 6 * (q1 + 2 * q2 + 2 * q3 + acc[1]);
+  }
+  function energy(x, c) {
+    const c2 = Math.cos(x[1]);
+    return 0.5 * (c.a + c.d + 2 * c.h * c2) * x[2] * x[2] + (c.d + c.h * c2) * x[2] * x[3] + 0.5 * c.d * x[3] * x[3]
+      + c.p * Math.cos(x[0]) + c.s * Math.cos(x[0] + x[1]);
+  }
+
+  // ---------- swing-up: swingup_control.m ----------
+  function swingup(x) {
+    const c = NOM, w1 = x[2], w2 = x[3], s2 = Math.sin(x[1]), c2 = Math.cos(x[1]), s12 = Math.sin(x[0] + x[1]);
+    const E = c.etop - energy(x, c);    // positive: too little energy
+    let v = -SW.kp * wrap(x[0]) - SW.kd * w1 + E * (SW.ke * w1 + SW.kx * w2);
+    if (Math.abs(w1) < 0.05 && Math.abs(w2) < 0.05 && Math.abs(E) > 0.2) v += SW.kick;   // start moving from rest
+    const M12 = c.d + c.h * c2;
+    const a2 = (-M12 * v - c.h * s2 * w1 * w1 + c.s * s12) / c.d;
+    return (c.a + c.d + 2 * c.h * c2) * v + M12 * a2 - c.h * s2 * (2 * w1 * w2 + w2 * w2) - c.p * Math.sin(x[0]) - c.s * s12 + B1 * w1;
+  }
+
+  // ---------- balance controllers: balance_torque.m, fuzzy_torque.m ----------
+  const newMem = () => ({ i: 0, plan: new Float64Array(NM.nb), wait: 0, solved: false });
+  function pid(z, mem) {
+    const a2 = z[0] + z[1], w2 = z[2] + z[3];
+    mem.i = Math.max(-0.5, Math.min(0.5, mem.i + z[0] * H));
+    return PID.kp1 * z[0] + PID.kd1 * z[2] + PID.kp2 * a2 + PID.kd2 * w2 + PID.ki1 * mem.i;
+  }
+  const IN = [-1, -0.4, 0, 0.4, 1], OUT = [-1, -0.5, 0, 0.5, 1];
+  function fuzzy(z) {
+    const unit = (v) => Math.max(-1, Math.min(1, v / FZ));
+    const e = unit(-(K[0] * z[0] + K[1] * z[1])), de = unit(-(K[2] * z[2] + K[3] * z[3]));
+    // Two neighbouring triangles are active on each input, so at most 4 of the 25 rules
+    let i = 0, j = 0;
+    while (i < 3 && e > IN[i + 1]) i++;
+    while (j < 3 && de > IN[j + 1]) j++;
+    const f = (e - IN[i]) / (IN[i + 1] - IN[i]), g = (de - IN[j]) / (IN[j + 1] - IN[j]);
+    let num = 0, den = 0;
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      const w = Math.min(a ? f : 1 - f, b ? g : 1 - g);           // min AND
+      num += w * OUT[Math.max(0, Math.min(4, i + a + j + b - 2))];  // rule table: the labels add up, limited to NB and PB
+      den += w;
+    }
+    return FZ * num / den;
+  }
+
+  // ---------- NMPC: nmpc_predict.m, nmpc_solve.m ----------
+  const NB = NM.nb, NR = 5 * NB * NM.per + 4, HJ = NM.h;
+  const wq = Q.map((q) => Math.sqrt(HJ * q)), wr = Math.sqrt(HJ * R);
+  const rx = new Float64Array(4), rz = [0, 0, 0, 0];
+  // Weighted residuals r and average LQR torque per block for the plan v. Returns the cost, sum(r^2).
+  function predict(z, v, r, base) {
+    rx[0] = z[0]; rx[1] = z[1]; rx[2] = z[2]; rx[3] = z[3];
+    let n = 0, J = 0;
+    for (let b = 0; b < NB; b++) {
+      let sum = 0;
+      for (let s = 0; s < NM.per; s++) {
+        err(rx, rz);
+        const ub = clampU(lqrU(rz)), u = clampU(ub + v[b]);
+        sum += ub / NM.per;
+        for (let i = 0; i < 4; i++) { const w = wq[i] * rz[i]; r[n++] = w; J += w * w; }
+        const w = wr * u; r[n++] = w; J += w * w;
+        rk4(rx, u, HJ, NOM);
+      }
+      base[b] = sum;
+    }
+    err(rx, rz);
+    for (let i = 0; i < 4; i++) {
+      let w = 0;
+      for (let j = i; j < 4; j++) w += PC[i][j] * rz[j];
+      r[n++] = w; J += w * w;
+    }
+    return J;
+  }
+  const cand = () => ({ v: new Float64Array(NB), r: new Float64Array(NR), b: new Float64Array(NB), J: 0 });
+  let best = cand(), trial = cand();
+  const JAC = Array.from({ length: NB }, () => new Float64Array(NR)), scratch = new Float64Array(NB);
+  const HES = Array.from({ length: NB }, () => new Float64Array(NB)), step8 = new Float64Array(NB);
+  const LINE = [1, 0.5, 0.25, 0.1, 0.03];
+  const evaluate = (z, c) => { c.J = predict(z, c.v, c.r, c.b); };
+  const swap = () => { const t = best; best = trial; trial = t; };
+  // Gauss-Newton with a line search on the full nonlinear model. Changes plan in place.
+  function solve(z, plan) {
+    best.v.set(plan); evaluate(z, best);                          // old plan
+    trial.v.fill(0); evaluate(z, trial);                          // and plain LQR
+    if (trial.J < best.J) swap();
+    const v = new Float64Array(NB);
+    for (let it = 0; it < NM.iters; it++) {
+      v.set(best.v);
+      const Jv = best.J;
+      for (let k = 0; k < NB; k++) {                              // numerical Jacobian
+        const e = best.b[k] + v[k] >= 0 ? -1e-2 : 1e-2, g = JAC[k];
+        v[k] += e; predict(z, v, g, scratch); v[k] = best.v[k];
+        for (let n = 0; n < NR; n++) g[n] = (g[n] - best.r[n]) / e;
+      }
+      let tr = 0;
+      for (let a = 0; a < NB; a++) {
+        const ga = JAC[a];
+        for (let b = 0; b <= a; b++) { const gb = JAC[b]; let s = 0; for (let n = 0; n < NR; n++) s += ga[n] * gb[n]; HES[a][b] = s; }
+        let s = 0; for (let n = 0; n < NR; n++) s += ga[n] * best.r[n];
+        step8[a] = -s; tr += HES[a][a];
+      }
+      const reg = 1e-3 * Math.max(1e-6, tr / NB);
+      for (let a = 0; a < NB; a++) {                              // Cholesky solve
+        for (let b = 0; b <= a; b++) {
+          let s = HES[a][b] + (a === b ? reg : 0);
+          for (let k = 0; k < b; k++) s -= HES[a][k] * HES[b][k];
+          HES[a][b] = a === b ? Math.sqrt(s) : s / HES[b][b];
+        }
+        let s = step8[a]; for (let k = 0; k < a; k++) s -= HES[a][k] * step8[k];
+        step8[a] = s / HES[a][a];
+      }
+      for (let a = NB - 1; a >= 0; a--) {
+        let s = step8[a]; for (let k = a + 1; k < NB; k++) s -= HES[k][a] * step8[k];
+        step8[a] = s / HES[a][a];
+      }
+      best.J = Infinity;                                          // the best of the five steps, better or not
+      for (const l of LINE) {
+        for (let k = 0; k < NB; k++) trial.v[k] = Math.max(-2 * UMAX, Math.min(2 * UMAX, v[k] + l * step8[k]));
+        evaluate(z, trial);
+        if (trial.J < best.J) swap();
+      }
+      if (best.J >= Jv * (1 - 1e-6)) { plan.set(v); return; }     // no more improvement: keep the previous plan
+    }
+    plan.set(best.v);
+  }
+  function nmpc(z, mem, every) {
+    mem.solved = mem.wait <= 0;
+    if (mem.solved) { solve(z, mem.plan); mem.wait = every; }
+    mem.wait--;
+    return clampU(lqrU(z)) + mem.plan[0];
+  }
+  const balance = (kind, z, mem, every = NM.every) =>
+    (kind === 'pid' ? pid(z, mem) : kind === 'fuzzy' ? fuzzy(z) : kind === 'nmpc' ? nmpc(z, mem, every) : lqrU(z));
+
+  // ---------- switching: can_balance.m, hybrid_controller.m ----------
+  // Would this controller hold the arm from here? Simulates 0.4 s ahead. LQR stands in for NMPC, which would be too slow.
+  function canBalance(kind, z) {
+    const x = Float64Array.from(z), e = [0, 0, 0, 0], mem = newMem(), k = kind === 'nmpc' ? 'lqr' : kind;
+    for (let n = 0; n < AHEAD; n++) {
+      if (cost(err(x, e)) > LOSE) return false;
+      rk4(x, clampU(balance(k, e, mem)), AHEAD_H, NOM);
+    }
+    return cost(err(x, e)) <= cost(z);
+  }
+  // One control step. s: { mode: 'swing' | 'balance', mem }. hold: true while the arm is held, so it can't be caught.
+  function control(kind, x, s, { hold = false, lose = LOSE, every = NM.every } = {}) {
+    const z = err(x), V = cost(z);
+    if (s.mode === 'swing' && !hold && V < CATCH && canBalance(kind, z)) { s.mode = 'balance'; s.mem = newMem(); }
+    else if (s.mode === 'balance' && V > lose) s.mode = 'swing';
+    s.mem.solved = false;
+    return clampU(s.mode === 'balance' ? balance(kind, z, s.mem, every) : swingup(x));
+  }
+
+  if (testing) { module.exports = { plant, control, rk4, newMem, wrap, H }; return; }
+
+  // ---------- state ----------
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rad = Math.PI / 180;
+  const START = { up: 0, down: Math.PI, lean: 32 * rad };        // link 1 start angles
+  let x = Float64Array.from([reduce ? START.up : START.down, 0, 0, 0]);   // start hanging down: watch it swing up
+  const sup = { mode: reduce ? 'balance' : 'swing', mem: newMem() };
+  let u = 0, kind = 'lqr', solveUs = 0, grab = null;
+  let tip = 0, real = plant();          // extra mass on the tip (kg), and the arm that carries it
+  let pushLeft = 0, pushGlow = 0;       // control steps left of the push on joint 2
+  const PUSH = 0.05, PUSH_STEPS = 100;  // N·m for 0.1 s, the push test in the MATLAB project
+  let nmEvery = NM.every;               // steps between NMPC plans: 10 ms, or 20 ms on a slow device
+  let running = true;                   // false after a reset: the arm is frozen and the motor is off until started
+  const N = 600;                        // 10 s of history at 60 Hz
+  const hist = { q1: new Float32Array(N), q2: new Float32Array(N), u: new Float32Array(N), e: new Float32Array(N) };
+  let head = 0;
+
+  // Times how long the arm takes to get, and stay, within 2 deg of upright
+  const watch = { on: false, what: '', t: 0, last: 0 };
+  const startWatch = (what) => { watch.on = !!what; watch.what = what; watch.t = 0; watch.last = 0; };
+  if (!reduce) startWatch('Swing-up');
+  const changed = () => { if (running) { startWatch(''); say(IDLE); } };   // a time from two different setups means nothing
+
+  // ---------- controller picker ----------
+  const NAMES = { pid: 'PID', lqr: 'LQR', nmpc: 'NMPC', fuzzy: 'Fuzzy' };
+  const NOTES = {
+    pid: 'Two PID loops, on the link 1 angle and the absolute link 2 angle, summed into one torque.',
+    lqr: 'Full-state feedback from the Riccati solution on the linearized model.',
+    nmpc: 'Plans torque 0.4 s ahead on the full nonlinear model, with a new plan every 10 ms.',
+    fuzzy: '25 rules on the angle error and rate error, built from the LQR gains.',
+  };
+  const picker = document.querySelectorAll('[data-ctl]');
+  const ctlNote = document.getElementById('ctl-note');
+  const showNote = () => {
+    if (ctlNote) ctlNote.textContent = kind === 'nmpc' && nmEvery > NM.every
+      ? 'Plans torque 0.4 s ahead on the full nonlinear model. Planning every 20 ms instead of 10 to keep up on this device.' : NOTES[kind];
+  };
+  picker.forEach((btn) => btn.addEventListener('click', () => {
+    if (kind === btn.dataset.ctl) return;
+    kind = btn.dataset.ctl; sup.mem = newMem(); solveUs = 0; slow = 0; changed();
+    picker.forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
+    showNote();
+  }));
+
+  // ---------- reset and start ----------
+  // A reset puts the arm in a known position with the motor off and time frozen
+  // (upright would otherwise fall straight away). Start motor, or the same reset
+  // button again, releases it.
+  const resetBtns = document.querySelectorAll('[data-reset]');
+  const startBtn = document.querySelector('[data-start]');
+  const pushBtn = document.querySelector('[data-push]');
+  const rigNote = document.getElementById('rig-status');
+  const IDLE = 'Drag link 1, or press Push link 2.';
+  let armed = null;
+  const say = (text) => { if (rigNote && rigNote.textContent !== text) rigNote.textContent = text; };
+  function setButtons() {
+    resetBtns.forEach((b) => b.setAttribute('aria-pressed', String(!running && armed === b.dataset.reset)));
+    if (startBtn) startBtn.disabled = running;
+    if (pushBtn) pushBtn.disabled = !running;
+    say(running ? IDLE : 'Motor off. Press Start motor, or the same position again.');
+  }
+  function resetTo(where) {
+    x = Float64Array.from([START[where], 0, 0, 0]);
+    u = 0; grab = null; pushLeft = 0; pushGlow = 0; solveUs = 0; startWatch('');
+    sup.mode = where === 'down' ? 'swing' : 'balance'; sup.mem = newMem();
+    hist.q1.fill(x[0] / rad); hist.q2.fill(0); hist.u.fill(0); hist.e.fill(energy(x, real) - real.etop);
+    running = false; armed = where; setButtons();
+  }
+  function startMotor() {
+    if (running) return;
+    running = true; startWatch({ down: 'Swing-up', lean: '32° lean' }[armed] || ''); armed = null;
+    last = performance.now(); setButtons();
+  }
+  resetBtns.forEach((b) => b.addEventListener('click', () => {
+    if (!running && armed === b.dataset.reset) startMotor(); else resetTo(b.dataset.reset);
+  }));
+  if (startBtn) startBtn.addEventListener('click', startMotor);
+
+  // ---------- push on joint 2, and extra mass on the tip ----------
+  if (pushBtn) pushBtn.addEventListener('click', () => {
+    if (!running) return;
+    pushLeft = PUSH_STEPS; pushGlow = 0.45; startWatch('Push'); say(IDLE);
+  });
+  const massBtns = document.querySelectorAll('[data-mass]');
+  massBtns.forEach((btn) => btn.addEventListener('click', () => {
+    if (tip === Number(btn.dataset.mass)) return;
+    tip = Number(btn.dataset.mass); real = plant(tip); changed();
+    massBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    if (!running) hist.e.fill(energy(x, real) - real.etop);
+  }));
+
+  // ---------- drawing setup ----------
+  const sA = document.getElementById('scope-a'), sB = document.getElementById('scope-b');
+  const ctx = cv.getContext('2d'), cA = sA.getContext('2d'), cB = sB.getContext('2d');
+  const css = (n) => getComputedStyle(cv).getPropertyValue(n).trim();  // read on the canvas: the rig sets its own palette
+  const col = {};
+  const readColors = () => { ['ink', 'steel', 'rule', 'link', 'ch1', 'ch2', 'signal', 'plate'].forEach((k) => { col[k] = css('--' + k); }); };
+  readColors();
+  document.addEventListener('themechange', readColors);
+
+  let W = 0, Hh = 0, dpr = 1;
+  const dims = new Map();
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [cv, sA, sB].forEach((c) => {
+      const r = c.getBoundingClientRect();
+      c.width = r.width * dpr; c.height = r.height * dpr; dims.set(c, [r.width, r.height]);
+    });
+    [W, Hh] = dims.get(cv);
+  }
+  new ResizeObserver(size).observe(cv);
+  size();
+
+  const geom = () => {
+    const scale = Hh * 0.44 / (L1 + L2), bx = W / 2, by = Hh * 0.5;
+    const p1 = [bx + L1 * scale * Math.sin(x[0]), by - L1 * scale * Math.cos(x[0])];
+    const a2 = x[0] + x[1];
+    const p2 = [p1[0] + L2 * scale * Math.sin(a2), p1[1] - L2 * scale * Math.cos(a2)];
+    return { scale, bx, by, p1, p2 };
+  };
+
+  // ---------- shove link 1 ----------
+  // Only link 1 can be grabbed. A force on link 1 enters the equations as a torque on the shoulder
+  // alone, so the free elbow still only feels gravity and the motion of link 1.
+  const toLocal = (ev) => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  let grabS = 0;   // where on link 1 it was grabbed, metres from the shoulder
+  cv.addEventListener('pointerdown', (ev) => {
+    const [mx, my] = toLocal(ev), { bx, by, p1 } = geom();
+    const dx = p1[0] - bx, dy = p1[1] - by, len2 = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, ((mx - bx) * dx + (my - by) * dy) / len2));
+    const cx = bx + t * dx, cy = by + t * dy;
+    if (!running || Math.hypot(mx - cx, my - cy) > 36) return;
+    grabS = Math.max(0.25, t) * L1;
+    grab = [mx, my]; startWatch(''); say(IDLE); cv.setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  cv.addEventListener('pointermove', (ev) => { if (grab) grab = toLocal(ev); });
+  const release = () => { if (grab) startWatch('Shove'); grab = null; };
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+
+  // Spring from the pointer to the grabbed point on link 1, mapped to a shoulder torque: tau = J^T F.
+  function external() {
+    if (!grab) return 0;
+    const { scale, bx, by } = geom();
+    const tx = (grab[0] - bx) / scale, ty = (by - grab[1]) / scale;   // pointer in metres, y up
+    const px = grabS * Math.sin(x[0]), py = grabS * Math.cos(x[0]);
+    const jx = grabS * Math.cos(x[0]), jy = -grabS * Math.sin(x[0]);
+    let Fx = 60 * (tx - px) - 2 * jx * x[2], Fy = 60 * (ty - py) - 2 * jy * x[2];
+    const Fm = Math.hypot(Fx, Fy); if (Fm > 30) { Fx *= 30 / Fm; Fy *= 30 / Fm; }
+    return jx * Fx + jy * Fy;
+  }
+
+  // ---------- step ----------
+  let owed = 0;   // simulated time still to run, so no fraction of a step is lost between frames
+  function step(dt) {
+    owed += dt;
+    while (owed >= H) {
+      owed -= H;
+      const c0 = performance.now();
+      u = control(kind, x, sup, { hold: !!grab, every: nmEvery });
+      const us = (performance.now() - c0) * 1000;
+      // NMPC only plans every 10 ms, so time its plans; time every update for the others
+      if (!(sup.mode === 'balance' && kind === 'nmpc')) solveUs = 0.98 * solveUs + 0.02 * us;
+      else if (sup.mem.solved) solveUs = 0.9 * solveUs + 0.1 * us;
+      const pushing = pushLeft > 0;
+      rk4(x, u, H, real, external(), pushing ? PUSH : 0);
+      if (pushing) { pushLeft--; continue; }                      // the clock starts when the push ends
+      if (watch.on) {
+        watch.t += H;
+        if (Math.max(Math.abs(wrap(x[0])), Math.abs(wrap(x[1]))) > 2 * rad) watch.last = watch.t;
+        else if (watch.t - watch.last >= 1) {                     // stayed there for a second
+          say(watch.last ? `${watch.what}: within 2° after ${(watch.last + H).toFixed(2)} s with ${NAMES[kind]}.` : `${watch.what}: never left 2° with ${NAMES[kind]}.`);
+          watch.on = false;
+        }
+      }
+    }
+  }
+
+  // ---------- draw ----------
+  function drawRig() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, Hh);
+    const { scale, bx, by, p1, p2 } = geom();
+    ctx.fillStyle = col.rule; ctx.fillRect(bx - 70, by + 18, 140, 8);
+    ctx.fillStyle = col.steel; ctx.fillRect(bx - 9, by, 18, 22);
+    ctx.setLineDash([4, 6]); ctx.strokeStyle = col.rule; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, by, (L1 + L2) * scale, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    if (grab) {
+      const gx = bx + grabS * scale * Math.sin(x[0]), gy = by - grabS * scale * Math.cos(x[0]);
+      ctx.strokeStyle = col.signal; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(grab[0], grab[1]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col.signal; ctx.beginPath(); ctx.arc(grab[0], grab[1], 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = col.ink; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+    ctx.strokeStyle = col.link; ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    if (tip > 0) {                                                // extra mass, area in proportion
+      ctx.fillStyle = col.ch2; ctx.beginPath(); ctx.arc(p2[0], p2[1], 30 * Math.sqrt(tip), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = col.signal; ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col.plate; ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col.plate; ctx.strokeStyle = col.ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p1[0], p1[1], 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (Math.abs(u) > 0.02) {
+      ctx.strokeStyle = col.ch1; ctx.lineWidth = 3;
+      const span = Math.min(Math.abs(u) / UMAX, 1) * Math.PI * 0.9;
+      ctx.beginPath(); ctx.arc(bx, by, 21, -Math.PI / 2, -Math.PI / 2 + Math.sign(u) * span, u < 0); ctx.stroke();
+    }
+    if (pushGlow > 0) {                                           // clockwise arrow around the elbow
+      const r = 20, a = 0.9;
+      ctx.globalAlpha = Math.min(1, pushGlow / 0.25); ctx.strokeStyle = ctx.fillStyle = col.ch2; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p1[0], p1[1], r, -Math.PI * 0.8, a - 0.25); ctx.stroke();
+      const ax = p1[0] + r * Math.cos(a), ay = p1[1] + r * Math.sin(a), tx = -Math.sin(a), ty = Math.cos(a);
+      ctx.beginPath(); ctx.moveTo(ax + 5 * tx, ay + 5 * ty);
+      ctx.lineTo(ax - 7 * tx + 7 * ty, ay - 7 * ty - 7 * tx); ctx.lineTo(ax - 7 * tx - 7 * ty, ay - 7 * ty + 7 * tx);
+      ctx.fill(); ctx.globalAlpha = 1;
+    }
+  }
+  function drawScope(c, el, series) {
+    const [w, h] = dims.get(el);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(255,247,232,.1)'; c.lineWidth = 1;
+    for (let i = 1; i < 10; i++) { const gx = w * i / 10; c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke(); }
+    for (let i = 1; i < 4; i++) { const gy = h * i / 4; c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke(); }
+    series.forEach(([arr, color, sc]) => {
+      c.strokeStyle = color; c.lineWidth = 1.6; c.beginPath();
+      for (let i = 0; i < N; i++) {
+        const v = arr[(head + i) % N], px = w * i / (N - 1), py = h / 2 - Math.max(-1, Math.min(1, v / sc)) * (h / 2 - 5);
+        i ? c.lineTo(px, py) : c.moveTo(px, py);
+      }
+      c.stroke();
+    });
+  }
+
+  // ---------- telemetry ----------
+  const T = {};
+  ['mode', 'q1', 'q2', 'w1', 'w2', 'u', 'e', 'solve'].forEach((k) => { T[k] = document.getElementById('t-' + k); });
+  const fx = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+  const deg = (r) => fx(r / rad, 1) + '°';
+  const MODE = { swing: 'Swinging up', balance: 'Balancing' };
+  setButtons();
+
+  let last = performance.now(), acc60 = 0, visible = true, tick = 0, slow = 0;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
+  function frame(now) {
+    const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 20)); last = now;
+    if (visible && !document.hidden) {
+      if (running) {
+        const c0 = performance.now();
+        step(dt);
+        // If NMPC planning takes over 60% of real time for about half a second, plan half as often
+        if (kind === 'nmpc' && sup.mode === 'balance' && nmEvery === NM.every) {
+          slow = performance.now() - c0 > 600 * dt ? slow + dt : Math.max(0, slow - dt);
+          if (slow > 0.5) { nmEvery = 2 * NM.every; showNote(); }
+        }
+      }
+      pushGlow = Math.max(0, pushGlow - dt);
+      acc60 += dt;
+      while (acc60 >= 1 / 60) {
+        acc60 -= 1 / 60;
+        hist.q1[head] = wrap(x[0]) / rad; hist.q2[head] = wrap(x[1]) / rad;
+        hist.u[head] = u; hist.e[head] = energy(x, real) - real.etop; head = (head + 1) % N;
+      }
+      drawRig();
+      drawScope(cA, sA, [[hist.q1, col.ch1, 180], [hist.q2, col.ch2, 180]]);
+      drawScope(cB, sB, [[hist.u, col.ch1, UMAX], [hist.e, col.ch2, 1.5]]);
+      if (++tick % 6 === 0) {
+        T.mode.textContent = !running ? 'Motor off' : grab ? 'Held' : MODE[sup.mode];
+        T.mode.dataset.mode = !running ? 'off' : grab ? 'held' : sup.mode;
+        T.q1.textContent = deg(wrap(x[0])); T.q2.textContent = deg(wrap(x[1]));
+        T.w1.textContent = fx(x[2], 2); T.w2.textContent = fx(x[3], 2);
+        T.u.textContent = fx(u, 2); T.e.textContent = fx(energy(x, real) - real.etop, 3);
+        T.solve.textContent = solveUs < 1 ? '< 1' : solveUs < 10 ? solveUs.toFixed(1) : Math.round(solveUs).toString();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script></body></html>

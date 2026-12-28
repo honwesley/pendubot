@@ -1,0 +1,5 @@
+.rig-label { flex: none; font-family: var(--sans); font-size: .85rem; line-height: 1.4; color: var(--on-dark-muted); }
+.rig > .rig-status { padding: var(--s3) var(--s4); border-top: 1px solid var(--dark-line); }
+.push-btn { background: transparent; color: var(--on-dark); border-color: var(--on-dark-muted); }
+.push-btn:hover:not(:disabled) { background: rgba(244, 239, 228, .08); border-color: var(--on-dark-muted); }
+.rig figcaption a { color: var(--on-dark); }
