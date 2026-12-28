@@ -1,6 +1,15 @@
 # Unfinished drafts for 11.1 (Simscape model) and 11.2 (link stress check)
 
-**Status: drafts, not results.** Work stopped here on 2026-12-27. Nothing in this folder has been run in MATLAB. The `.m` files ran in Octave and the `.py` files ran in Python. Every load comes from the simulated motion and every part size is assumed. Nothing was measured or built.
+**Finished on 2026-12-28. This folder only keeps the old drafts, and its numbers are out of date.** The final files:
+- 11.1: `simulink/build_simscape_model.m`, `simulink/test_simscape.m`, `simulink/simscape_video.m`, `cad/export_simscape.py`
+- 11.2: `matlab/link_loads.m`, `matlab/joint_forces.m`, `matlab/params_cad.m`, `cad/link_fea.py`
+- Results: `simscape_*`, `link_loads*` and `link_fea*` in `results/`
+
+The final stress check includes a fall with the motor off, which the draft below left out. Its peak is 11.3 MPa, not 3.4 MPa.
+
+---
+
+**Old status: drafts, not results.** Work stopped here on 2026-12-27. Nothing in this folder has been run in MATLAB. The `.m` files ran in Octave and the `.py` files ran in Python. Every load comes from the simulated motion and every part size is assumed. Nothing was measured or built.
 
 ## 11.2 Stress check: nearly done
 **Files**

@@ -1,0 +1,10 @@
+check,value,limit
+"Fall, solid bar masses: largest angle difference [rad]",4.967e-07,0.0001
+"Fall, CAD estimate masses: largest angle difference [rad]",2.764e-06,0.0001
+"Swing-up: final angle error [deg]",1.182e-11,0.1
+"Swing-up: torque over the limit [N*m]",0,1e-09
+"Swing-up: final mode is balance (0 = yes)",0,0.5
+"Swing-up: Simscape vs MATLAB, first 1 s [rad]",2.133e-07,0.001
+"Swing-up: difference in time to stay within 2 deg [s]",0,0.02
+"Swing-up: time to stay within 2 deg, Simscape [s]",2.284,
+"Swing-up: time to stay within 2 deg, plain MATLAB [s]",2.284,

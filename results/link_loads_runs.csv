@@ -1,0 +1,8 @@
+masses,run,elbow_N,shoulder_N,axial_N,in_plane_Nm,out_of_plane_Nm,twist_Nm,torque_balance_error_Nm
+solid bar,lqr,17.35,23.21,18.16,3.014,0.2452,0.1554,4.219e-15
+solid bar,pid,17.35,23.21,18.16,3.014,0.2452,0.1554,4.219e-15
+solid bar,fuzzy,15.43,21.86,18.16,3.011,0.1992,0.1342,2.887e-15
+solid bar,nmpc,17.33,22.84,18.16,3.009,0.2452,0.1554,2.887e-15
+solid bar,fall,67.49,83.07,83.07,0.5123,0.9685,0.1322,3.109e-14
+CAD estimate,lqr,12.3,20.94,17.22,2.946,0.1433,0.1118,2.665e-15
+CAD estimate,fall,37.97,45.95,45.94,0.8656,0.5449,0.1502,3.02e-14

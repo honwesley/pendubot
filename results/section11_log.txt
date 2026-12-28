@@ -1,0 +1,53 @@
+MATLAB 26.2.0.3386108 (R2026b)
+
+===== link_loads =====
+
+Masses: ASSUMPTION: solid-bar estimate, not measured
+  Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
+  lqr         17.4        23.2      18.2         3.014           0.245     0.155
+  pid         17.4        23.2      18.2         3.014           0.245     0.155
+  fuzzy       15.4        21.9      18.2         3.011           0.199     0.134
+  nmpc        17.3        22.8      18.2         3.009           0.245     0.155
+  fall        67.5        83.1      83.1         0.512           0.968     0.132
+  Largest of each, and the stress in the plain bar:
+  Pull or push              83.07 N       0.26 MPa
+  Bending, in plane         3.014 N*m     1.10 MPa
+  Bending, out of plane     0.968 N*m     2.84 MPa
+  Twist                     0.155 N*m     0.25 MPa (shear)
+  Combined, no holes      4.22 MPa, yield / stress = 57
+
+Masses: ESTIMATE from draft CAD with assumed parts, not measured
+  Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
+  lqr         12.3        20.9      17.2         2.946           0.143     0.112
+  fall        38.0        46.0      45.9         0.866           0.545     0.150
+  Largest of each, and the stress in the plain bar:
+  Pull or push              45.94 N       0.14 MPa
+  Bending, in plane         2.946 N*m     1.08 MPa
+  Bending, out of plane     0.545 N*m     1.60 MPa
+  Twist                     0.150 N*m     0.24 MPa (shear)
+  Combined, no holes      2.85 MPa, yield / stress = 84
+
+Saved link_loads.png, link_loads.csv and link_loads_runs.csv in results
+Finished in 5 s
+
+===== build_simscape_model =====
+STOPPED: Error using build_simscape_model/add (line 131)
+Controller: cannot set FunctionName = sfun_pendubot_controller
+Error evaluating the initialization for MATLAB S-Function 'sfun_pendubot_controller'. The following
+is the MATLAB call stack (file names and line numbers) that produced this error:
+ ['/Users/wesleyhon/Documents/Pendubot/simulink/sfun_pendubot_controller.m'] [27]
+ ['/Users/wesleyhon/Documents/Pendubot/simulink/sfun_pendubot_controller.m'] [8]
+ ['/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m'] [123]
+ ['/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m'] [81]
+ ['/Users/wesleyhon/Documents/Pendubot/matlab/run_section11.m'] [14]
+Choices:
+Parameters: FunctionName, Parameters
+
+Error in build_simscape_model (line 81)
+ctl = add('simulink/User-Defined Functions/Level-2 MATLAB S-Function', 'Controller', [1060 150 1160 190], ...
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_section11 (line 14)
+        t0 = tic;  evalin('base', steps{i});
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+Section 11 run finished. Log: results/section11_log.txt
