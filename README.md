@@ -31,9 +31,11 @@ Each controller swings the arm up, balances it, then takes a push on link 2.
 | Automatic tests | Done. The quick checks run [on GitHub](https://github.com/honwesley/pendubot/actions/workflows/tests.yml) when the code changes |
 | Controller schematic and PCB | Done, see [`pcb/`](pcb/README.md). Designed and rule-checked, not built or tested |
 | Realistic simulation: sensor noise, encoders, motor, delay, dry friction, all at once, wrong parameters, recovery map | Done |
-| C code, 3D model, MuJoCo and more | Next, see sections 9 to 13 of `OUTLINE.md` |
-| Web demo | Ready in `web/`, not on the portfolio site yet |
-| Reinforcement learning controller, poster and slides | Planned, see sections 14 and 16 of `OUTLINE.md` |
+| MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. The video is next |
+| C code, 3D model and stress check | Next, see sections 9 and 11 of `OUTLINE.md` |
+| Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
+| Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
+| Reinforcement learning controller | Planned, see section 14 of `OUTLINE.md` |
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
 | Final check and version 1.0 | Planned |
 | Launch video | Last step |
@@ -88,9 +90,20 @@ open_system('pendubot_closed_loop')
 
 Run `init_pendubot` before opening a model by hand.
 
+The MuJoCo checks need Python and a C compiler, not MATLAB. From the repo folder:
+
+```bash
+pip install mujoco numpy
+gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
+python3 mujoco/check_plant.py         # the arm against MATLAB
+python3 mujoco/check_lqr.py           # LQR balance
+python3 mujoco/run_controllers.py     # all four swing-ups
+python3 mujoco/check_disturbance.py   # all four push tests
+```
+
 ## Results
 
-Simulation only, from MATLAB R2026b with the solid-bar masses.
+Simulation only, with the solid-bar masses. Everything is from MATLAB R2026b except the MuJoCo table.
 
 | Check | Result |
 |---|---|
@@ -206,6 +219,17 @@ Balancing from 5 deg is much easier and works for at least 98 of 100 arms even a
 | 43.8% | 46.0% | 43.3% | 50.6% |
 
 ![Recovery map](results/recovery_map.png)
+
+**The same arm in MuJoCo.** MuJoCo is a separate physics engine that works out the motion from the bodies and joints. Its accelerations match the MATLAB equations in all 1000 random test cases. The four controllers then ran in it, using the draft C code. Time to get back within 2 deg:
+
+| Test | | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| Swing-up from hanging | MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| | MATLAB | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Push on link 2, after it ends | MuJoCo | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+| | MATLAB | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+
+The MuJoCo times come from a run on a cloud computer with MuJoCo 4.2.0. They match because both use the same assumed masses, friction and torque limit, so this checks the equations and the code, not a real arm.
 
 **NMPC against LQR from larger leans.** For small leans they behave almost the same. NMPC recovers from larger ones, because it plans around the torque limit:
 

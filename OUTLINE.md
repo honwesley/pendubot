@@ -4,11 +4,11 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Done:** sections 2 to 8, 10, 12 and 15.1. **Left:** the rest of sections 9 to 19.
+**Done:** sections 2 to 8, 10, 12, 13.1 to 13.3 and 15. **Left:** 9, 11, 13.4, 14 and 16 to 19.
 
 **Who does what now**
-- **Joyce:** section 13 first, then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** section 8, then 15 to 19
+- **Joyce:** 13.4 and three small fixes (section 13 of `HANDOFF.md`), then 9, 11 and 14. If you haven't done section 1 on your computer yet, do that first.
+- **Wesley:** sections 16 to 19
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -74,9 +74,9 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 12.2 MATLAB app with sliders (`pendubot_app`)
 
 **13. MuJoCo simulation** (Joyce)
-- 13.1 Build the arm in MuJoCo
-- 13.2 Check it against the MATLAB plant
-- 13.3 Run the controllers in it
+- ✅ 13.1 Build the arm in MuJoCo
+- ✅ 13.2 Check it against the MATLAB plant
+- ✅ 13.3 Run the controllers in it (repeat after 9.1)
 - 13.4 Record a video
 
 **14. Reinforcement learning controller** (Joyce, needs 13)
@@ -84,16 +84,16 @@ Sections 8 to 13 are all required and all done on a computer.
 - 14.2 Train it to balance, then to swing up
 - 14.3 Compare it with the other four
 
-**15. Web demo** (Wesley, on the portfolio site)
+**15. Web demo** (Wesley, [live here](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html))
 - ✅ 15.1 Match it to the final controllers (`web/`)
-- 15.2 Test it and publish
+- ✅ 15.2 Test it and publish
 
 **16. Poster and slides** (Wesley, started with placeholders)
 - 16.1 One-page poster (`poster/`)
 - 16.2 Slides (`slides/`)
 
-**17. Report** (Wesley, `report/` already covers sections 2 to 7 and 10)
-- 17.1 Add the results from sections 8, 9 and 11 to 14
+**17. Report** (Wesley, `report/` already covers sections 2 to 8, 10 and 12)
+- 17.1 Add the results from sections 9, 11, 13 and 14
 - 17.2 Update the summary, limits and open items
 - 17.3 Final read-through and PDF
 

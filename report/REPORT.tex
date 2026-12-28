@@ -106,6 +106,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & 49\
 \item \textbf{Swing-up needs a fairly accurate model.} With every arm parameter wrong by up to 10 percent, at least 93 of 100 swing-ups work. At 30 percent it is 65 to 83, while balancing hardly changes (\cref{sec:real}).
 \item \textbf{Estimating the speeds well matters.} The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
 \item \textbf{The model passed all its checks.} It conserves energy, and Simulink matches \texttt{ode45} to \SI{3.98e-6}{\radian} over a \SI{2}{\s} fall.
+\item \textbf{A second simulator agrees with MATLAB.} In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with a draft C version of the controllers (\cref{sec:mujoco}).
 \end{itemize}
 
 Unless a section says otherwise, every result comes from Wesley's own runs in MATLAB and Simulink R2026b on December 27 and 28, 2026.
@@ -1852,9 +1853,120 @@ Balance with changed settings & 1.63~s & 3.83~s & 1.66~s & 1.62~s\\
 
 The second test starts at a 10~deg lean and pushes joint 2 with 0.05~\ensuremath{\mathrm{N{\cdot}m}} at 1~s. It also adds 0.1~kg to the tip without telling the controller, and lowers the torque limit to 2~\ensuremath{\mathrm{N{\cdot}m}}.
 
+\section{MuJoCo simulation}
+\label{sec:mujoco}
+
+\textbf{MuJoCo gives the same motion as MATLAB, and all four controllers work in it.} MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks. The video is still to be made.
+
+\textbf{These numbers come from a cloud run of Joyce's code} on December 28, 2026, with MuJoCo 4.2.0, not from Wesley's computer. The MATLAB values next to them are the ones from the earlier sections.
+
+\subsection{The model}
+
+The file \repofile{mujoco/pendubot.xml} has two links on two hinges, with the motor on the shoulder only. It uses the same angles and the same numbers as \repofile{matlab/params.m}. The masses, inertias, friction and torque limit are still assumptions.
+
+\begin{table}[H]
+\centering
+\caption{Settings of the MuJoCo model.}
+\label{tab:mjmodel}
+\small
+\begin{tabular}{ll}
+\toprule
+Setting & Value\\
+\midrule
+Length of each link & 0.2794 m\\
+Mass of each link & 0.2433~kg\\
+Inertia of each link about its center & 0.001583~\ensuremath{\mathrm{kg{\cdot}m^2}}\\
+Shoulder friction & 0.002~\ensuremath{\mathrm{N{\cdot}m}}·s/rad\\
+Elbow friction & None\\
+Torque limit & 3~\ensuremath{\mathrm{N{\cdot}m}}\\
+Time step & 1~ms, fourth-order Runge-Kutta\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{mujoco_arm.png}
+\caption{The arm in MuJoCo: hanging, leaning and upright. Link 1 is blue and link 2 is orange.}
+\label{fig:mjarm}
+\end{figure}
+
+
+\subsection{Check against the MATLAB plant}
+
+\textbf{Both checks passed.} Joyce exported the reference values from the MATLAB plant, and \repofile{mujoco/check_plant.py} compares MuJoCo with them.
+
+\begin{table}[H]
+\centering
+\caption{MuJoCo against the MATLAB plant.}
+\label{tab:mjplant}
+\small
+\begin{tabular}{lll}
+\toprule
+Check & Largest difference & Limit\\
+\midrule
+Accelerations in 1,000 random states & \num{7.9e-10}, relative & \num{1e-6}\\
+Final state after a 2~s fall with no torque & \num{7.8e-8} rad or rad/s & \num{1e-5}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The random states cover all angles, speeds up to 5~rad/s and torques up to 3~\ensuremath{\mathrm{N{\cdot}m}}. Over the whole fall, no angle or speed differs by more than \num{2.6e-7} rad or rad/s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{mujoco_free_fall.png}
+\caption{The same fall in MATLAB and MuJoCo, from 0.3~rad and 0.2~rad. The curves lie on top of each other. Link 2 is measured from link 1.}
+\label{fig:mjfall}
+\end{figure}
+
+
+\textbf{The check also catches small mistakes.} With both masses changed by only 0.01 percent, all 1,000 acceleration cases failed. With the friction 5 percent too high, 997 failed.
+
+\subsection{Controllers}
+
+\textbf{All four controllers swing up, balance and recover from the push, with the same times as MATLAB.} These runs use the C version of the controllers from \repofile{firmware/}, which is \textbf{still a draft}. It runs here in double precision, with gains made in Octave.
+
+\begin{table}[H]
+\centering
+\caption{Time to stay within 2~deg of upright. The push time counts from the end of the push.}
+\label{tab:mjres}
+\small
+\begin{tabular}{lllll}
+\toprule
+Test & LQR & PID & Fuzzy & NMPC\\
+\midrule
+Swing-up, MuJoCo & 2.28~s & 5.39~s & 1.32~s & 2.01~s\\
+Swing-up, MATLAB & 2.28~s & 5.39~s & 1.32~s & 2.01~s\\
+Push, MuJoCo & 0.75~s & 2.04~s & 0.77~s & 0.75~s\\
+Push, MATLAB & 0.75~s & 2.04~s & 0.77~s & 0.75~s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A separate LQR test uses the gain from MATLAB instead of the C code. From a 5~deg lean it settles in 0.87~s, also the same as in MATLAB.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{mujoco_swingup.png}
+\caption{Swing-up in MuJoCo with each controller. The dashed line marks when both links stay within 2~deg. Link 2 is measured from link 1, and its line breaks where the angle passes 180~deg.}
+\label{fig:mjswing}
+\end{figure}
+
+
+\textbf{Matching times do not show how a real arm would behave.} MuJoCo was given the same assumed masses, friction and time step as MATLAB. The match supports the equations and the code, not the assumed values.
+
+\subsection{Still to do}
+
+\begin{itemize}
+\item \textbf{The video is pending} (outline section 13.4). It should show swing-up, balance and a push.
+\item \textbf{The controller runs should be repeated} when the C code is finished and checked against MATLAB (outline section 9.1).
+\item \textbf{Two scripts need a small fix.} \repofile{run_controllers.py} and \repofile{check_disturbance.py} print FAIL but do not stop with an error, so an automatic test would miss a failure.
+\end{itemize}
+
 \section{What is still open}
 
-\textbf{Sections 9, 11 and 13 to 19 of} \repofile{OUTLINE.md} \textbf{are the remaining work.} They have no results in this report yet. All of it stays on the computer.
+\textbf{Sections 9, 11, 14 and 16 to 19 of} \repofile{OUTLINE.md} \textbf{and the MuJoCo video are the remaining work.} All of it stays on the computer. The web demo, outline section 15, is finished and \href{https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html}{live on the portfolio site}.
 
 \begin{table}[H]
 \centering
@@ -1867,9 +1979,8 @@ Section & Work & Who\\
 2.3 & Optional: rerun with the CAD draft masses, to see how much they matter & Not assigned\\
 9 & The controller in C, tested against MATLAB and on a simulated microcontroller & Joyce\\
 11 & 3D model in Simscape Multibody and a stress check of the links & Joyce\\
-13 & The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed & Joyce\\
-14 & Reinforcement learning controller, trained in the MuJoCo model and compared with the other four. Needs outline section 13 & Joyce\\
-15 & Web demo on the portfolio site, matched to the final controllers & Wesley\\
+13.4 & Video of the MuJoCo simulation. The model, the check and the controller runs are done & Joyce\\
+14 & Reinforcement learning controller, trained in the MuJoCo model and compared with the other four & Joyce\\
 16 & One-page poster and slides & Wesley\\
 17 & This report: add the new results, update the summary and limits, final read-through & Wesley\\
 18 & Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub & Wesley\\
@@ -1974,6 +2085,30 @@ File & Contents\\
 \texttt{\detokenize{pcb/pendubot_controller.kicad_pro}} & The KiCad 10 project\\
 \texttt{\detokenize{pcb/pendubot_controller_schematic.pdf}} & Schematic, six pages\\
 \texttt{\detokenize{pcb/exports/}} & Layout PDF, pictures, 3D model, board files\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MuJoCo files}
+
+Install the Python packages \texttt{mujoco} and \texttt{numpy} first. The two controller scripts also need the C code built as a library, with the command in section 13.3 of \repofile{HANDOFF.md}.
+
+\begin{table}[H]
+\centering
+\caption{MuJoCo files.}
+\label{tab:mjfiles}
+\small
+\begin{tabular}{ll}
+\toprule
+File & Contents\\
+\midrule
+\texttt{\detokenize{mujoco/pendubot.xml}} & The arm\\
+\texttt{\detokenize{mujoco/check_plant.py}} & Accelerations and free fall against MATLAB\\
+\texttt{\detokenize{mujoco/check_lqr.py}} & LQR from a 5~deg lean\\
+\texttt{\detokenize{mujoco/run_controllers.py}} & Swing-up with all four controllers\\
+\texttt{\detokenize{mujoco/check_disturbance.py}} & Push test with all four controllers\\
+\texttt{\detokenize{mujoco/view_model.py}} & Opens the arm in a window\\
+\texttt{\detokenize{matlab/export_mujoco_reference.m}} & Exports the MATLAB reference values\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -22,6 +22,7 @@ This project is simulation and modeling only. Last updated: December 28, 2026. C
 - **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 93 of 100 swing-ups work. At 30 percent it is 65 to 83, while balancing hardly changes (section 12).
 - **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 3.98e-06 rad over a 2 s fall.
+- **A second simulator agrees with MATLAB.** In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with a draft C version of the controllers (section 14).
 
 **These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
 
@@ -1304,18 +1305,89 @@ The longer tests, such as the 150-start comparison and the app check, only run i
 
 The second test starts at a 10 deg lean and pushes joint 2 with 0.05 N·m at 1 s. It also adds 0.1 kg to the tip without telling the controller, and lowers the torque limit to 2 N·m.
 
-## 14. What is still open
+## 14. MuJoCo simulation
 
-**Sections 9, 11 and 13 to 19 of [the outline](../OUTLINE.md) are the remaining work.** They have no results in this report yet. All of it stays on the computer.
+**MuJoCo gives the same motion as MATLAB, and all four controllers work in it.** MuJoCo is a separate physics simulator. It works out the motion from the masses and joints in a model file, so it checks the equations in this report without using them. Joyce built the model and wrote the checks. The video is still to be made.
+
+**These numbers come from a cloud run of Joyce's code** on December 28, 2026, with MuJoCo 4.2.0, not from Wesley's computer. The MATLAB values next to them are the ones from the earlier sections.
+
+### The model
+
+The file `mujoco/pendubot.xml` has two links on two hinges, with the motor on the shoulder only. It uses the same angles and the same numbers as `matlab/params.m`. The masses, inertias, friction and torque limit are still assumptions.
+
+**Settings of the MuJoCo model:**
+
+| Setting | Value |
+|---|---|
+| Length of each link | 0.2794 m |
+| Mass of each link | 0.2433 kg |
+| Inertia of each link about its center | 0.001583 kg·m² |
+| Shoulder friction | 0.002 N·m·s/rad |
+| Elbow friction | None |
+| Torque limit | 3 N·m |
+| Time step | 1 ms, fourth-order Runge-Kutta |
+
+![The arm in MuJoCo: hanging, leaning and upright](figures/mujoco_arm.png)
+
+*The arm in MuJoCo: hanging, leaning and upright. Link 1 is blue and link 2 is orange.*
+
+### Check against the MATLAB plant
+
+**Both checks passed.** Joyce exported the reference values from the MATLAB plant, and `mujoco/check_plant.py` compares MuJoCo with them.
+
+**MuJoCo against the MATLAB plant:**
+
+| Check | Largest difference | Limit |
+|---|---|---|
+| Accelerations in 1,000 random states | 7.9e-10, relative | 1e-6 |
+| Final state after a 2 s fall with no torque | 7.8e-8 rad or rad/s | 1e-5 |
+
+The random states cover all angles, speeds up to 5 rad/s and torques up to 3 N·m. Over the whole fall, no angle or speed differs by more than 2.6e-7 rad or rad/s.
+
+![The same fall in MATLAB and MuJoCo, from 0.3 rad and 0.2 rad](figures/mujoco_free_fall.png)
+
+*The same fall in MATLAB and MuJoCo, from 0.3 rad and 0.2 rad. The curves lie on top of each other. Link 2 is measured from link 1.*
+
+**The check also catches small mistakes.** With both masses changed by only 0.01 percent, all 1,000 acceleration cases failed. With the friction 5 percent too high, 997 failed.
+
+### Controllers
+
+**All four controllers swing up, balance and recover from the push, with the same times as MATLAB.** These runs use the C version of the controllers from `firmware/`, which is **still a draft**. It runs here in double precision, with gains made in Octave.
+
+Time to stay within 2 deg of upright. The push time counts from the end of the push.
+
+| Test | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Swing-up, MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Swing-up, MATLAB | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Push, MuJoCo | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+| Push, MATLAB | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+
+A separate LQR test uses the gain from MATLAB instead of the C code. From a 5 deg lean it settles in 0.87 s, also the same as in MATLAB.
+
+![Swing-up in MuJoCo with each controller](figures/mujoco_swingup.png)
+
+*Swing-up in MuJoCo with each controller. The dashed line marks when both links stay within 2 deg. Link 2 is measured from link 1, and its line breaks where the angle passes 180 deg.*
+
+**Matching times do not show how a real arm would behave.** MuJoCo was given the same assumed masses, friction and time step as MATLAB. The match supports the equations and the code, not the assumed values.
+
+### Still to do
+
+- **The video is pending** (outline section 13.4). It should show swing-up, balance and a push.
+- **The controller runs should be repeated** when the C code is finished and checked against MATLAB (outline section 9.1).
+- **Two scripts need a small fix.** `run_controllers.py` and `check_disturbance.py` print FAIL but do not stop with an error, so an automatic test would miss a failure.
+
+## 15. What is still open
+
+**Sections 9, 11, 14 and 16 to 19 of [the outline](../OUTLINE.md) and the MuJoCo video are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 9 | The controller in C, tested against MATLAB and on a simulated microcontroller | Joyce |
 | 11 | 3D model in Simscape Multibody and a stress check of the links | Joyce |
-| 13 | The arm in MuJoCo, a physics simulator: checked against the MATLAB plant, run with the controllers, and filmed | Joyce |
-| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four. Needs outline section 13 | Joyce |
-| 15 | Web demo on the portfolio site, matched to the final controllers | Wesley |
+| 13.4 | Video of the MuJoCo simulation. The model, the check and the controller runs are done | Joyce |
+| 14 | Reinforcement learning controller, trained in the MuJoCo model and compared with the other four | Joyce |
 | 16 | One-page poster and slides | Wesley |
 | 17 | This report: add the new results, update the summary and limits, final read-through | Wesley |
 | 18 | Final check: the same test in every version of the model, a run from a fresh download, and version 1.0 on GitHub | Wesley |
@@ -1394,6 +1466,22 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | `pcb/pendubot_controller_schematic.pdf` | Schematic, six pages |
 | `pcb/exports/` | Layout PDF, pictures, 3D model, board files |
 
+### MuJoCo files
+
+Install the Python packages `mujoco` and `numpy` first. The two controller scripts also need the C code built as a library, with the command in section 13.3 of `HANDOFF.md`.
+
+**MuJoCo files:**
+
+| File | Contents |
+|---|---|
+| `mujoco/pendubot.xml` | The arm |
+| `mujoco/check_plant.py` | Accelerations and free fall against MATLAB |
+| `mujoco/check_lqr.py` | LQR from a 5 deg lean |
+| `mujoco/run_controllers.py` | Swing-up with all four controllers |
+| `mujoco/check_disturbance.py` | Push test with all four controllers |
+| `mujoco/view_model.py` | Opens the arm in a window |
+| `matlab/export_mujoco_reference.m` | Exports the MATLAB reference values |
+
 ### Videos
 
 **Videos in the results folder:**
@@ -1436,3 +1524,4 @@ Run the first group from `matlab/` and the second from `simulink/`. They need MA
 | December 28, 2026 | Results of the realistic simulation: noise, encoder, motor, delay, friction, every effect at once and the recovery map |
 | December 28, 2026 | Results with wrong arm parameters, which completes the realistic simulation |
 | December 28, 2026 | Clearer figures for noise, encoder and wrong parameters, with the same numbers |
+| December 28, 2026 | MuJoCo simulation: the model, the check against MATLAB and the controller runs, with the video still pending |

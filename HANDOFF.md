@@ -56,6 +56,10 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/check_wrong_params.m`, `matlab/vary_params.m`, `matlab/plot_wrong_params.m` | Section 8.5: the test, the changed arms, and the figure |
 | `matlab/recovery_map.m` | Section 8.6: which starting angles each controller can save |
 | `matlab/run_section8.m`, `matlab/count_real_starts.m` | Run 8.3 to 8.6 in a row, and count the starts that worked |
+| `matlab/export_mujoco_reference.m` | Section 13.2: saves the MATLAB data for the MuJoCo checks in `mujoco/reference/` |
+| `mujoco/pendubot.xml`, `mujoco/view_model.py` | Section 13.1: the MuJoCo arm and a viewer |
+| `mujoco/check_plant.py`, `mujoco/check_lqr.py` | Sections 13.2 and 13.3: the arm against MATLAB, and LQR balance in Python |
+| `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the draft C code |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
 | `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
@@ -136,11 +140,11 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Joyce's work. Drafts only |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
-| 13 MuJoCo simulation | **Joyce's work now.** Start at 13.1 |
-| 14 Reinforcement learning controller | Joyce's work. Not started. Needs 13 first |
-| 15 Web demo | Wesley's part. New version ready in `web/`. Wesley still has to put it on the site |
-| 16 Poster and slides | Wesley's part. Started, with placeholders |
-| 17 Report | Wesley's part. In `report/`, covers sections 2 to 7 and 10. The remaining results still have to be added |
+| 13 MuJoCo simulation | Joyce's work. 13.1 to 13.3 done, checked in the cloud. **Next: the three small fixes in section 13, then 13.4** |
+| 14 Reinforcement learning controller | Joyce's work. Not started. 13.1 and 13.2, which it needs, are done |
+| 15 Web demo | Wesley's part. Done: live on the portfolio site |
+| 16 Poster and slides | Wesley's part. Drafts have the results so far. 9, 11, 13 and 14 are placeholders |
+| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8, 10 and 12. The remaining results still have to be added |
 | 18 Final check and release | Wesley's part. Not started |
 | 19 Launch video | Wesley's part. Planned only. Always the last step |
 
@@ -979,43 +983,32 @@ After every push that changes code, look at the Actions tab. If the run is red, 
 
 ## 13. MuJoCo simulation
 
-Build the same arm in MuJoCo, a free physics engine, and run the project's controllers in it. MuJoCo works out the motion from the bodies and joints, so it checks the MATLAB equations independently. This is separate from the Simscape model in 11.1, and both are required.
+The same arm in MuJoCo, a free physics engine, with the project's controllers running in it. MuJoCo works out the motion from the bodies and joints, so it checks the MATLAB equations independently. This is separate from the Simscape model in 11.1, and both are required.
 
-Put everything in a new `mujoco/` folder. Use Python with `pip install mujoco numpy imageio imageio-ffmpeg`. MATLAB is only needed to export the comparison data.
+**Joyce wrote 13.1 to 13.3, and they are done.** All the checks passed on a fresh copy in the cloud with MuJoCo 4.2.0. The numbers below come from that cloud run, not from Wesley's or Joyce's computer. Only the video, 13.4, is left.
 
-**Nothing is built yet.** The model and the reference numbers below were tried once in Python with MuJoCo 4.2.0 while writing this plan. They are a starting point, not results. A related check with a different frame layout is in `drafts/simscape_and_stress/frame_check_mujoco.py`.
+Setup, from the repo folder. MATLAB is only needed to export new comparison data.
+
+```bash
+pip install mujoco numpy imageio imageio-ffmpeg
+# on a Mac, clang works the same way
+gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
+python3 mujoco/check_plant.py
+python3 mujoco/check_lqr.py
+python3 mujoco/run_controllers.py
+python3 mujoco/check_disturbance.py
+```
+
+**Three small fixes, open for Joyce:**
+1. `run_controllers.py` and `check_disturbance.py` print FAIL but still exit normally, so an automatic test would miss it. End both with `if passed < len(CONTROLLERS): raise SystemExit(1)`. In `run_controllers.py`, keep that line inside the `if __name__ == "__main__":` block.
+2. `mujoco/` has no setup steps, and the controller scripts crash until the C library is built. Add `mujoco/README.md` with the commands above.
+3. `export_mujoco_reference.m` does not save the LQR gain, so `mujoco/reference/lqr_gain.csv` goes out of date if the parameters change. Get `K` from `controller_params(p)` and save it there too, in the same one-row format. Use `writematrix` with all its digits.
 
 ### 13.1 Build the arm in MuJoCo
-1. Save this as `mujoco/pendubot.xml`:
+**Done.** The model is `mujoco/pendubot.xml`. Its lengths, masses, inertias, friction and torque limit are the same as in `params.m`, and they are still assumed values. `mujoco/view_model.py` shows the upright, hanging and leaning poses.
 
-```xml
-<mujoco model="pendubot">
-  <!-- Convention: q1 from straight up, q2 relative to link 1, positive toward +x.
-       ASSUMPTION: solid-bar masses, shoulder friction and the 3 N*m limit, same as params.m -->
-  <option timestep="0.001" integrator="RK4" gravity="0 0 -9.81"/>
-  <visual><global offwidth="1280" offheight="720"/></visual>
-  <default><geom type="box" contype="0" conaffinity="0"/></default>
-  <worldbody>
-    <light pos="0 -2 2" dir="0 1 -1"/>
-    <camera name="front" pos="0 -1.7 0" xyaxes="1 0 0 0 0 1"/>
-    <body name="link1">
-      <joint name="q1" type="hinge" axis="0 1 0" damping="0.002"/>
-      <inertial pos="0 0 0.1397" mass="0.2433479004" diaginertia="0.00158306651 0.00158306651 0.0001"/>
-      <geom pos="0 0 0.1397" size="0.0254 0.003175 0.1397" rgba="0 .45 .74 1"/>
-      <body name="link2" pos="0 0 0.2794">
-        <joint name="q2" type="hinge" axis="0 1 0"/>
-        <inertial pos="0 0 0.1397" mass="0.2433479004" diaginertia="0.00158306651 0.00158306651 0.0001"/>
-        <geom pos="0 -0.0064 0.1397" size="0.0254 0.003175 0.1397" rgba=".85 .33 .1 1"/>
-      </body>
-    </body>
-  </worldbody>
-  <actuator>
-    <motor joint="q1" gear="1" ctrllimited="true" ctrlrange="-3 3"/>
-  </actuator>
-</mujoco>
-```
-2. Check that the numbers match `params()` in MATLAB: `l1`, `r1`, `m1`, `I1`, `b1` and `tauMax`. MuJoCo uses exactly what is typed, so do not round the masses further.
-3. Look at it. On a Mac, `mujoco.viewer.launch_passive` only works when the script is started with `mjpython` instead of `python`.
+- MuJoCo uses exactly what is typed, so do not round the masses. If `params.m` changes, change the XML file too.
+- On a Mac, start the viewer with `mjpython mujoco/view_model.py`, not `python`.
 
 **How it matches the convention in 1.2**
 - MuJoCo's z axis is up. Each link points along +z when its angle is zero.
@@ -1024,56 +1017,33 @@ Put everything in a new `mujoco/` folder. Use Python with `pip install mujoco nu
 - The third inertia value, `0.0001`, is a filler. It does not affect motion in the plane.
 - The boxes are only for looks. Contacts are off, as in the MATLAB plant, so the links can pass each other.
 
-**Done when:** the arm shows upright at `qpos = [0, 0]`, hanging at `[pi, 0]`, and leaning toward +x at `[0.3, 0]`.
-
 ### 13.2 Check it against the MATLAB plant
-1. **Accelerations:** for 1000 random states and torques within ±3 N·m, compare `qacc` after `mj_forward` with the last two outputs of `pendubot_dynamics.m`.
-2. **Free fall:** start at `[0.3; 0.2; 0; 0]` with no torque and compare the state after 2 s. Use the same method in MATLAB as `run_case.m`: Runge-Kutta 4 with 1 ms steps.
-3. Export the MATLAB side to `mujoco/reference/` as CSV files with `writematrix`, so the Python check runs without MATLAB. Print PASS or FAIL for each check.
+**Done.** `matlab/export_mujoco_reference.m` saves the MATLAB data in `mujoco/reference/`, and `check_plant.py` compares MuJoCo with it:
 
-**Reference**, against a Python copy of the equations: accelerations agreed within 3e-8 relative, and the 2 s fall within 1e-7 rad and rad/s.
+| Check | Result, cloud run | Limit |
+|---|---|---|
+| Accelerations, 1000 random states and torques | Largest relative error 7.9e-10 | 1e-6 |
+| 2 s free fall from `[0.3; 0.2; 0; 0]`, final state | Largest error 7.8e-8 rad or rad/s | 1e-5 |
 
-**Done when:** accelerations agree within 1e-6 relative and the 2 s fall within 1e-5. If not, check the rounding of the masses first. A mass that was wrong in the sixth digit already caused errors of about 1e-3 in the fall.
+The check also fails when it should: a mass that is wrong by 0.01% is caught.
 
 ### 13.3 Run the controllers in it
-Each 1 ms step: read `x` from `qpos` and `qvel`, compute the torque, set `data.ctrl[0]`, then call `mj_step` once.
+**Done with the draft C code. Repeat it after 9.1 is finished.** The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built above. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
 
-1. **Start with LQR balance** from 5 deg in Python. Export `K` from MATLAB, wrap both angles to ±pi, and use `tau = -K*z`.
-2. **Then run all four controllers with swing-up** by reusing the C code in `firmware/src/`, instead of writing them again in Python. Build it as a library and call it with `ctypes`:
+Each 1 ms step reads `x` from `qpos` and `qvel`, gets the torque from the C code, sets `data.ctrl[0]` and calls `mj_step` once. The push is `data.qfrc_applied[1] = 0.05` for 0.1 s, the same joint 2 torque as in `run_case.m`.
 
-```bash
-# from the repo folder; on a Mac, clang works the same way
-gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
-```
-```python
-import ctypes, mujoco, numpy as np
-lib = ctypes.CDLL('mujoco/libpendubot.so')
-lib.pendubot_step.restype = ctypes.c_double          # because of -DPB_DOUBLE
-mem = ctypes.create_string_buffer(4096)              # bigger than pendubot_state
-lib.pendubot_init(mem, 0)                            # 0 LQR, 1 PID, 2 fuzzy, 3 NMPC
-model = mujoco.MjModel.from_xml_path('mujoco/pendubot.xml')
-data = mujoco.MjData(model)
-data.qpos[:] = [np.pi, 0]                            # hanging
-for k in range(10000):                               # 10 s
-    x = (ctypes.c_double * 4)(*data.qpos, *data.qvel)
-    data.ctrl[0] = lib.pendubot_step(x, mem)
-    mujoco.mj_step(model, data)
-```
-   The C code is a draft until 9.1 is finished. It's fine to use it now, but say that the draft was used, and run this step again after 9.1. Add the library file to `.gitignore`, because it only works on the computer that built it.
-
-3. **Push test:** set `data.qfrc_applied[1] = 0.05` for 0.1 s, then back to 0. That is the same joint 2 torque as in `run_case.m`.
-4. Compare the settling times with the README, using the same rule: both angles within 2 deg until the end.
-
-**Reference** swing-up times, with the draft C code:
+Time to stay within 2 deg. MuJoCo is the cloud run, MATLAB is from the README:
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
-| MATLAB, from the README | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Swing-up, MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Swing-up, MATLAB | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
+| Push, MuJoCo | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+| Push, MATLAB | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
 
-These times match because MuJoCo was given the same masses, friction and step as MATLAB. That supports the equations and the code. It does not show how a real arm would behave.
-
-**Done when:** all four swing up and balance in MuJoCo, settle within 0.05 s of the README, and recover from the push.
+- `check_lqr.py` runs LQR from a 5 deg start in plain Python. It settled in 0.868 s, and the README says 0.87 s.
+- A check passes if the time is within 0.05 s of MATLAB, the controller ends in balance mode and the torque stays within 3 N·m.
+- The times match because MuJoCo was given the same masses, friction and step as MATLAB. That supports the equations and the code. It does not show how a real arm would behave.
 
 ### 13.4 Record a video
 1. Draw frames with `mujoco.Renderer(model, 720, 1280)` and the `front` camera, and save every 33rd step or so with `imageio` at 30 frames per second. Playback should be real time.
@@ -1087,7 +1057,7 @@ These times match because MuJoCo was given the same masses, friction and step as
 
 ## 14. Reinforcement learning controller
 
-**Joyce's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2 first. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
+**Joyce's part.** A fifth controller that learns by trial and error in the MuJoCo model. It needs 13.1 and 13.2, which are done. This is the biggest job in the outline, and training may take several tries. **Nothing has been tried yet.**
 
 Put it in `rl/`. A common choice is `pip install gymnasium stable-baselines3`. Check their current docs for supported Python versions.
 
@@ -1117,7 +1087,7 @@ Put it in `rl/`. A common choice is `pip install gymnasium stable-baselines3`. C
 
 ## 15. Web demo
 
-Wesley's portfolio site already has a live Pendubot demo with older controllers. The new version is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
+**Done.** The new version is live in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
 
 ### 15.1 Match it to the final controllers
 **Done.** `web/pendubot.js` is a JavaScript version of the controllers and the switching rule in `matlab/`. New controls: a push on link 2 (0.05 N·m for 0.1 s), a 32 deg lean, and an extra tip mass of 0, 0.05, 0.1 or 0.2 kg.
@@ -1131,18 +1101,15 @@ node web/tests/check.cjs --all    # also the many-start tests
 - If a controller in `matlab/` changes, change `web/pendubot.js` too and run the check again.
 
 ### 15.2 Test it and publish
-1. `web/PROMPT.md` has the installation steps for an LLM working in the portfolio repo. `web/preview.html` shows how it should look.
-2. Try it on a phone and a laptop, in light and dark mode. The animation should stay smooth.
-3. Say on the page that it is a simulation with assumed masses and friction, and link this repo.
-4. Wesley publishes it.
+**Done.** Wesley published it, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as the README: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
 
-**Done when:** the new demo is live and Wesley approves it.
+If the demo changes, `web/PROMPT.md` has the installation steps for an LLM working in the portfolio repo, and `web/preview.html` shows how it should look. Wesley publishes it.
 
 ---
 
 ## 16. Poster and slides
 
-**Wesley's part, started.** Drafts with placeholders are being made in `poster/` and `slides/`. If those folders exist in the repo, continue from the files there.
+**Wesley's part, started.** Drafts are in `poster/` and `slides/`, with the results up to sections 8, 10 and 12. Sections 9, 11, 13 and 14 are still placeholders. Continue from these files.
 
 For both:
 - Use only final numbers from the README and the report files. Every placeholder must be replaced or removed before they are shown to anyone.
@@ -1162,17 +1129,15 @@ A simple order: the problem, the model, the controllers, the comparison, what ha
 
 ## 17. Report
 
-The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 7 and 10, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
+The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8, 10 and 12, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
 
 ### 17.1 Add the remaining results
 Add each part when it is finished and checked, not before:
 
 | From | What to add |
 |---|---|
-| 8 | How much sensor noise, encoder rounding, motor lag, friction and delay each controller can take, the test with everything on, the wrong-parameter test and the recovery map |
 | 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
 | 11 | How the Simscape model compares with the equations, and the stress check |
-| 12 | What the automatic tests cover, and a picture of the app |
 | 13 | How MuJoCo compares with MATLAB, and the four controllers in it |
 | 14 | How the learned controller was trained, and how it compares with the other four |
 
