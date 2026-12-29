@@ -103,7 +103,7 @@ Balanced, 50 starts near hanging & \textbf{50} & \textbf{50} & \textbf{50} & \te
 \item \textbf{NMPC finished every plan on time in the newest runs, but not in all earlier ones.} Its median solve takes 1.3~ms against a 10~ms deadline. The slowest was 5.4~ms in the newest runs and 46.6~ms in an earlier one.
 \item \textbf{The CAD draft is heavier than the simulated arm.} It estimates \SI{0.58}{\kg} and \SI{0.34}{\kg} for the two links, against \SI{0.24}{\kg} each in the simulation.
 \item \textbf{A controller board has been designed, but not built or tested.} It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. \Cref{sec:pcb} lists what those checks do not show.
-\item \textbf{The main checks run automatically.} All 21 passed in Wesley's MATLAB and on GitHub on December 28. They will run again with the new model. A MATLAB app with sliders gives exactly the same results as the scripts (\cref{sec:tools}).
+\item \textbf{The main checks run automatically.} All 21 pass in Wesley's MATLAB with the new model. They also passed on GitHub before the change, and will run there again after the next push. A MATLAB app with sliders gives exactly the same results as the scripts (\cref{sec:tools}).
 \item \textbf{All four controllers still work in a more realistic simulation.} With noise, encoder steps, a motor model, delay and friction all on, NMPC balances from 71 of 100 starts, PID 70, and LQR and fuzzy 66 each. Of the 200 swing-ups, 199 work. One fuzzy run stays up but does not settle (\cref{sec:real}).
 \item \textbf{Swing-up needs a fairly accurate model.} With every arm parameter wrong by up to 10 percent, at least 90 of 100 swing-ups work. At 30 percent it is 76 to 91, while balancing hardly changes (\cref{sec:real}).
 \item \textbf{Estimating the speeds well matters.} The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
@@ -1126,7 +1126,7 @@ Back within \SI{2}{\degree} after the push [s] & 0.76 & 2.00 & 0.79 & 0.77\\
 
 \textbf{From a \SI{30}{\degree} lean, only NMPC recovers.} LQR, PID and fuzzy all fall, which the half-speed video shows side by side. The videos are listed in \cref{sec:files}.
 
-\textbf{The results repeat.} The separate swing-up tests, the comparison runs and the final videos all give the same swing-up times to 0.01~s. A one-minute script, \repofile{quick_check}, compares the main results with their known values. It passed 10 of 10 before the change and will run again with the new values.
+\textbf{The results repeat.} The separate swing-up tests, the comparison runs and the final videos all give the same swing-up times to 0.01~s. A one-minute script, \repofile{quick_check}, reran the 5~deg and swing-up tests for all four controllers, the energy check and the Simulink swing-up. All 10 checks passed.
 
 \subsection{Limits of this comparison}
 
@@ -1842,7 +1842,7 @@ Link 1 mass, link 2 length, both inertias, friction & 40 & 40 & 40 & 40\\
 
 \subsection{Automatic tests}
 
-\textbf{One command runs the main checks and stops with an error if any of them fails.} On December 28, \repofile{run_all_checks} passed 3 of 3~in Wesley's MATLAB, with 21 PASS lines in total. \textbf{That was before the friction and the swing-up changed.} The expected values have been updated, and the command will be run again.
+\textbf{One command runs the main checks and stops with an error if any of them fails.} On December 29, with the new friction and swing-up gains, \repofile{run_all_checks} passed 3 of 3~in Wesley's MATLAB, with 21 PASS lines in total.
 
 \begin{table}[H]
 \centering
@@ -1860,9 +1860,9 @@ Check & What it covers & Passed\\
 \end{tabular}
 \end{table}
 
-It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The separate plant, LQR and Simulink checks in this report have already passed with the new values.
+It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The results are the same as the earlier ones in this report.
 
-\textbf{The same checks also pass on GitHub.} They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, \href{https://github.com/honwesley/pendubot/actions/runs/52252998122}{on December 28}, passed all 21 checks in about 3 minutes, with MATLAB R2026b. The new model will be tested there after the next push.
+\textbf{The same checks also pass on GitHub.} They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, \href{https://github.com/honwesley/pendubot/actions/runs/52252998122}{on December 28}, passed all 21 checks in about 3 minutes, with MATLAB R2026b. That was before the change. The new model will be tested there after the next push.
 
 \textbf{The tests also catch a mistake.} On a separate test branch, the LQR gain was cut to 30 percent on purpose, and \href{https://github.com/honwesley/pendubot/actions/runs/52253657785}{the GitHub run failed as it should}. Three of the 21 checks failed, all of them LQR settling times. The arm settled sooner than expected in those runs, but the tests compare with the known results, so any change counts as a failure. Two starts are not enough to call the weaker gain better.
 
@@ -2577,8 +2577,8 @@ Section & Work & Who\\
 2.3 & Optional: rerun with the CAD draft masses, to see how much they matter & Not assigned\\
 9 & Put the new gains into the C code and run its tests again. The code itself is done & Joyce\\
 16 & One-page poster and slides & Wesley\\
-17 & This report: add the last checks and the final C code tests & Wesley\\
-18 & Final check: rerun the main checks with the new model, run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub & Wesley\\
+17 & This report: add the GitHub test of the new model and the final C code tests & Wesley\\
+18 & Final check: run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub & Wesley\\
 19 & Launch video & Wesley\\
 20 & Publish: the portfolio page with the video and final write-up, and a LinkedIn post & Wesley\\
 \bottomrule
@@ -2592,7 +2592,7 @@ Section & Work & Who\\
 
 \subsection{Scripts}
 
-Run the first group from \repofile{matlab/}, the second from \repofile{simulink/}, and \texttt{\detokenize{compare_rl}} from \repofile{rl/}. They need MATLAB with Simulink and Control System Toolbox, and \texttt{\detokenize{test_simscape}} also needs Simscape Multibody. Every PASS line passed on Wesley's computer. The runs of \texttt{\detokenize{quick_check}} and \texttt{\detokenize{run_all_checks}} are from before the change, and the ones with the new model are still to come. The first run of \texttt{\detokenize{check_friction}} with the new model showed one FAIL, because its own energy check left out the elbow friction. That was fixed, and the second run passed with the same results.
+Run the first group from \repofile{matlab/}, the second from \repofile{simulink/}, and \texttt{\detokenize{compare_rl}} from \repofile{rl/}. They need MATLAB with Simulink and Control System Toolbox, and \texttt{\detokenize{test_simscape}} also needs Simscape Multibody. Every PASS line passed on Wesley's computer. The first run of \texttt{\detokenize{check_friction}} with the new model showed one FAIL, because its own energy check left out the elbow friction. That was fixed, and the second run passed with the same results.
 
 \begin{table}[H]
 \centering

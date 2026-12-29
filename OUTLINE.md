@@ -60,7 +60,7 @@ Sections 8 to 13 are all required and all done on a computer.
 **9. Embedded code** (Joyce)
 - ✅ 9.1 Controller in C, tested against MATLAB
 - ✅ 9.2 C code on a simulated microcontroller
-- **Left:** repeat 9.1 and 9.2 with the new constants, steps in `HANDOFF.md` 9.1
+- **Left:** Joyce's results used the old constants. Run `export_gains`, then repeat the tests. Steps are in `HANDOFF.md` 9.1
 - **Constants:** all in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md). Final. The C headers, one per controller, are in `firmware/tuned/`.
 
 **10. Electronics** (Wesley)

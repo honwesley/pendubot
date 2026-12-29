@@ -157,7 +157,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | Done by Joyce with the old constants. **Left:** repeat it with the new constants, see "What is left" in 9.1 |
+| 9 Embedded code | Done by Joyce with the old constants, except that NMPC is too slow for the chip's 1 ms step. **Left:** run `export_gains` and repeat the tests with the new constants, see "What is left" in 9.1 |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
@@ -891,6 +891,8 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 | Random swing-ups with one-step NMPC | 20 of 20 |
 | NMPC push recovery | 0.754 s |
 
+**First look with the new gains**, from another cloud run (gcc and Octave, not MATLAB), with the gains exported there: the `double` code gives exactly the MATLAB swing-up times, 2.271, 5.320, 1.876 and 1.412 s for LQR, PID, fuzzy and NMPC. The official tests still have to be repeated.
+
 **Main files:** `src/pendubot_control.c` has the controllers. In `matlab/`, `check_c_controllers.m`, `check_c_swingup.m`, `check_fast_swingup.m`, `check_fast_random_starts.m` and `check_nmpc_iterations.m` are the tests, and `host/check_push.py` is the push test.
 
 - **`float` swings up the other way:** single precision rounds pi to just past straight down, so the wrapped angle reads -180 deg instead of +180 deg. The swing-up then pulls the other way, but its start-from-rest push (`c.kick`) keeps its sign. So the path is not an exact mirror image, and the time can differ too, by an amount that depends on the swing-up gains. This is not a translation mistake. When checking `float` code, start MATLAB from `double(single(pi))`, not `pi`. `versions/check_versions.m` does this in the column "MATLAB, float pi".
@@ -907,8 +909,8 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 - If a value changes later, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4.
 
 **What is left**
-1. Pull first, so Joyce's code and the new constants are together. Run `export_gains` in MATLAB.
-2. Update the expected times typed into `check_c_swingup.m` and `check_fast_swingup.m`. They are from the old model. The new MATLAB times are 2.27 s for LQR, 5.32 s for PID, 1.88 s for fuzzy and 1.41 s for NMPC. In the check, fuzzy with the faster look-ahead was about 0.16 s off MATLAB, and the limit is 0.05 s. If that is still so, explain it instead of raising the limit quietly.
+1. Run `export_gains` in MATLAB, from `firmware/matlab`. The controller code itself doesn't need to change.
+2. Update the expected times typed into `check_c_swingup.m` and `check_fast_swingup.m`. They are from the old model. The new MATLAB times are 2.27 s for LQR, 5.32 s for PID, 1.88 s for fuzzy and 1.41 s for NMPC. With the new gains, fuzzy with the faster look-ahead settles about 0.16 s sooner than MATLAB, so it misses the 0.05 s limit. That is because the faster look-ahead changes when the arm switches. Give that test its own limit and write the reason next to it.
 3. Run `make_reference.m`, then all the tests in 9.1 and 9.2 again.
 4. Fix `firmware/README.md`. It still says "unfinished draft", and it doesn't say that the `.bin` reference files, the host programs and the swing-up files in `/tmp` must be made first.
 5. If the new header differs from the values in `docs/CONTROLLER_CONSTANTS.md`, rebuild the MuJoCo library and repeat 13.3 and 13.4. They were already run with those values.
@@ -949,7 +951,10 @@ Needs 9.1. Run the same C code on an emulated STM32F407 with Renode, which is fr
 | States sent over serial, all four controllers | 42 of 42 | 0.0014 N·m in the cloud, 0.022 N·m on Joyce's Mac |
 | Controller called from a 1 kHz timer, without NMPC | 36 of 36 | 6e-7 N·m in the cloud, 8e-7 N·m on Joyce's Mac |
 
-This replays recorded states. The chip doesn't control a simulated arm in a loop.
+**Limits:**
+- NMPC is left out of the timer test, because one solve is about 8 times too long for a 1 ms step.
+- This replays recorded states. The chip doesn't control a simulated arm in a loop.
+- The serial test is built with `-ffp-contract=off`, so rounding is the same on the chip and the computer.
 
 There is no encoder, speed estimate, motor, emergency stop or serial command code yet. Use `pcb/PIN_MAP.md` when writing any.
 
@@ -1398,7 +1403,7 @@ The steps, for a later tuning:
 **Done when:** one table shows the default and tuned results for all four controllers, with the tuning goal, the starts and the effort described next to it.
 
 ### 18.2 Same test in every version
-**Scripts written, not run in Wesley's MATLAB yet.** `check_versions` in `versions/` runs every version and saves `versions.csv`, `versions.png` and `versions_log.txt` in `results/`. It calls `run_mujoco.py` for the MuJoCo part, or uses the saved MuJoCo results if Python doesn't have the packages. Run it after `rerun_all`, once `export_gains` has written the new gains to the C header. After 9.1, run it again as `check_versions('C, final')`.
+**Scripts written, not run in Wesley's MATLAB yet.** `check_versions` in `versions/` runs every version and saves `versions.csv`, `versions.png` and `versions_log.txt` in `results/`. It calls `run_mujoco.py` for the MuJoCo part, or uses the saved MuJoCo results if Python doesn't have the packages. It makes its own temporary C gains from the MATLAB values, so it doesn't have to wait for `export_gains`.
 
 What it has to cover:
 1. Run the hanging swing-up with LQR for 10 s in MATLAB, Simulink, Simscape, MuJoCo and the C code. Use the same start, masses and 1 ms step.
@@ -3113,28 +3118,3 @@ for j = 1:3
 end
 c.kind = 'lqr';  x0 = p.x0_balance;  d2 = 0;              % back to the defaults
 ```
-
-
-## Section 9 completion update
-
-Completed simulation and emulator validation:
-- MATLAB gain export and C controller comparison.
-- All eight host comparison tests passed on macOS.
-- All four nominal closed-loop swing-up tests passed.
-- All 240 randomized look-ahead simulations passed.
-- NMPC prefix reuse and reduced-iteration optimization.
-- NMPC capture workload reduced by approximately 71.9%.
-- One-iteration NMPC passed 20/20 randomized starts.
-- NMPC disturbance recovery: 0.754 s for both versions.
-- UART replay: 42/42 frames passed.
-- Timer replay: 36/36 frames passed.
-- Maximum serial torque error: 0.021939516 Nm.
-- Maximum timer torque error: 8.3446503e-7 Nm.
-- Maximum timer emulated count: 80472.
-- Serial validation uses -ffp-contract=off.
-
-Remaining limitations:
-- NMPC excluded from synchronous 1 kHz timer execution.
-- Emulator counts are not physical hardware cycle measurements.
-- Continuous real-time control, physical motor and encoder
-  integration, and hardware timing remain unverified.

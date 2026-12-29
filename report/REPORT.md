@@ -19,7 +19,7 @@ This project is simulation and modeling only. Last updated: December 29, 2026. C
 - **NMPC finished every plan on time in the newest runs, but not in all earlier ones.** Its median solve takes 1.3 ms against a 10 ms deadline. The slowest was 5.4 ms in the newest runs and 46.6 ms in an earlier one.
 - **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **A controller board has been designed, but not built or tested.** It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. Section 11 lists what those checks do not show.
-- **The main checks run automatically.** All 21 passed in Wesley's MATLAB and on GitHub on December 28. They will run again with the new model. A MATLAB app with sliders gives exactly the same results as the scripts (section 13).
+- **The main checks run automatically.** All 21 pass in Wesley's MATLAB with the new model. They also passed on GitHub before the change, and will run there again after the next push. A MATLAB app with sliders gives exactly the same results as the scripts (section 13).
 - **All four controllers still work in a more realistic simulation.** With noise, encoder steps, a motor model, delay and friction all on, NMPC balances from 71 of 100 starts, PID 70, and LQR and fuzzy 66 each. Of the 200 swing-ups, 199 work. One fuzzy run stays up but does not settle (section 12).
 - **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 90 of 100 swing-ups work. At 30 percent it is 76 to 91, while balancing hardly changes (section 12).
 - **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
@@ -804,7 +804,7 @@ Each controller swings the arm up from hanging, balances it, and then takes a pu
 
 **From a 30 deg lean, only NMPC recovers.** LQR, PID and fuzzy all fall, which the half-speed video shows side by side. The videos are listed in appendix A.
 
-**The results repeat.** The separate swing-up tests, the comparison runs and the final videos all give the same swing-up times to 0.01 s. A one-minute script, `quick_check`, compares the main results with their known values. It passed 10 of 10 before the change and will run again with the new values.
+**The results repeat.** The separate swing-up tests, the comparison runs and the final videos all give the same swing-up times to 0.01 s. A one-minute script, `quick_check`, reran the 5 deg and swing-up tests for all four controllers, the energy check and the Simulink swing-up. All 10 checks passed.
 
 ### Limits of this comparison
 
@@ -1301,7 +1301,7 @@ One parameter was also changed at a time, with 40 values from 30 percent too low
 
 ### Automatic tests
 
-**One command runs the main checks and stops with an error if any of them fails.** On December 28, `run_all_checks` passed 3 of 3 in Wesley's MATLAB, with 21 PASS lines in total. **That was before the friction and the swing-up changed.** The expected values have been updated, and the command will be run again.
+**One command runs the main checks and stops with an error if any of them fails.** On December 29, with the new friction and swing-up gains, `run_all_checks` passed 3 of 3 in Wesley's MATLAB, with 21 PASS lines in total.
 
 **Results of the automatic tests in Wesley's MATLAB:**
 
@@ -1311,9 +1311,9 @@ One parameter was also changed at a time, with 40 values from 30 percent too low
 | `validate_plant` | Equations, energy and stability of the plant | 6 of 6 |
 | `check_lqr` | Linear model, balance and push | 5 of 5 |
 
-It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The separate plant, LQR and Simulink checks in this report have already passed with the new values.
+It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The results are the same as the earlier ones in this report.
 
-**The same checks also pass on GitHub.** They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, [on December 28](https://github.com/honwesley/pendubot/actions/runs/52252998122), passed all 21 checks in about 3 minutes, with MATLAB R2026b. The new model will be tested there after the next push.
+**The same checks also pass on GitHub.** They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, [on December 28](https://github.com/honwesley/pendubot/actions/runs/52252998122), passed all 21 checks in about 3 minutes, with MATLAB R2026b. That was before the change. The new model will be tested there after the next push.
 
 **The tests also catch a mistake.** On a separate test branch, the LQR gain was cut to 30 percent on purpose, and [the GitHub run failed as it should](https://github.com/honwesley/pendubot/actions/runs/52253657785). Three of the 21 checks failed, all of them LQR settling times. The arm settled sooner than expected in those runs, but the tests compare with the known results, so any change counts as a failure. Two starts are not enough to call the weaker gain better.
 
@@ -1781,8 +1781,8 @@ At 168 MHz, the chip has 168,000 clock cycles for each 1 ms step. The emulator c
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 9 | Put the new gains into the C code and run its tests again. The code itself is done | Joyce |
 | 16 | One-page poster and slides | Wesley |
-| 17 | This report: add the last checks and the final C code tests | Wesley |
-| 18 | Final check: rerun the main checks with the new model, run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub | Wesley |
+| 17 | This report: add the GitHub test of the new model and the final C code tests | Wesley |
+| 18 | Final check: run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub | Wesley |
 | 19 | Launch video | Wesley |
 | 20 | Publish: the portfolio page with the video and final write-up, and a LinkedIn post | Wesley |
 
@@ -1790,7 +1790,7 @@ At 168 MHz, the chip has 168,000 clock cycles for each 1 ms step. The emulator c
 
 ### Scripts
 
-Run the first group from `matlab/`, the second from `simulink/`, and `compare_rl` from `rl/`. They need MATLAB with Simulink and Control System Toolbox, and `test_simscape` also needs Simscape Multibody. Every PASS line passed on Wesley's computer. The runs of `quick_check` and `run_all_checks` are from before the change, and the ones with the new model are still to come. The first run of `check_friction` with the new model showed one FAIL, because its own energy check left out the elbow friction. That was fixed, and the second run passed with the same results.
+Run the first group from `matlab/`, the second from `simulink/`, and `compare_rl` from `rl/`. They need MATLAB with Simulink and Control System Toolbox, and `test_simscape` also needs Simscape Multibody. Every PASS line passed on Wesley's computer. The first run of `check_friction` with the new model showed one FAIL, because its own energy check left out the elbow friction. That was fixed, and the second run passed with the same results.
 
 **Test scripts and what they check:**
 
@@ -1939,3 +1939,4 @@ Eight older clips in the same folder still show the arm before the change: `swin
 | December 28, 2026 | Remaining work matched to the new outline, with sections 14.4 and 20 |
 | December 29, 2026 | New elbow friction and gentler swing-up, with every result run again. Added the tuned gains, the controller constants, and the learned controller in the realistic tests |
 | December 29, 2026 | Controllers in C and on the emulated chip, and the MuJoCo runs repeated with that code |
+| December 29, 2026 | The main checks passed in MATLAB with the new model |

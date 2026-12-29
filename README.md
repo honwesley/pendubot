@@ -38,7 +38,7 @@ All videos are simulations with assumed masses, friction and torque limit.
 | MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. |
 | 3D model in Simscape Multibody | Done, matches the equations |
 | Stress check of link 1 | Done, about 1/30 of the yield strength |
-| C code | Written and checked, also on an emulated microcontroller, with the older constants. To be repeated with the new ones. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), final since 2026-12-29 |
+| C code | Written and checked, also on an emulated microcontroller, with the older constants. NMPC is too slow for the chip's 1 ms step. The tests still have to be repeated with the new constants. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), final since 2026-12-29 |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
 | Reinforcement learning controller | Done, in ideal and realistic conditions |

@@ -2,8 +2,9 @@
 
     pip install mujoco numpy gymnasium      # and a C compiler
     python versions/run_mujoco.py           # from the repo folder
+    python versions/run_mujoco.py <folder>  # C code and gains from another folder than firmware/src
 
-Builds the C controllers fresh, so it always uses the current firmware/src. Writes
+Builds the C controllers fresh, so it always uses the current code. Writes
 results/versions_mujoco.csv (times) and results/versions_mujoco_angles.csv (angles every 10 ms).
 check_versions.m calls this if Python has the packages. Otherwise it reads the saved files.
 
@@ -23,7 +24,7 @@ import mujoco
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "firmware" / "src"
+SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "firmware" / "src"
 # check_versions.m repeats both sums, to see if the saved files are out of date.
 INPUTS = [SRC / "pendubot_control.c", SRC / "pendubot_control.h",
           ROOT / "mujoco" / "pendubot.xml"] + [ROOT / "rl" / "networks" / f"swingup_seed{i}.csv" for i in (1, 2, 3)]
