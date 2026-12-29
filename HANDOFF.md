@@ -164,12 +164,12 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
 | 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeated on 2026-12-29 with the new model and gains |
 | 14 Reinforcement learning controller | Wesley's part. Done, in ideal and realistic conditions, in Wesley's MATLAB |
-| 15 Web demo | Wesley's part. Done: live on the portfolio site |
-| 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
-| 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. 18.1 to 18.3 are done in Wesley's MATLAB. 18.4 is left |
-| 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
-| 20 Publish | Wesley's part. Not started. Always the last step |
+| 15 Web demo | Wesley's part. Live on the portfolio site with the older model. The new version is ready in `web/`, but it is not confirmed live yet |
+| 16 Poster and slides | Wesley's part. Done, with the final results. Slides 23 and 24 get a small update once the new web demo is live |
+| 17 Report | Wesley's part. 17.1 and 17.2 are done and the PDF is made. Only Wesley's read-through (17.3) is left |
+| 18 Final check and release | Wesley's part. 18.1 to 18.3 are done in Wesley's MATLAB, 18.1 with the faster tuned gains. 18.4 is left |
+| 19 Launch video | Wesley's part. Done: a 15 second video, on Wesley's Mac |
+| 20 Publish | Wesley's part. Only 20.1, the portfolio, and it is still left. Always the last step |
 
 **New default model.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default, because link 2 could spin more than 20 turns before. The values are in `params.m` and `controller_params.m`.
 - The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8. They were 6, 4, 80, 8 and 8.
@@ -638,7 +638,7 @@ These videos in `results/` are from the older model, so don't use them as curren
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley does sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14, 15 and 18.1. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4, 14, 16, 17.1, 17.2, 18.1 to 18.3 and 19. Wesley still has the new web demo install (15.2), reading the report (17.3), the version tag (18.4) and the portfolio (20.1). Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
@@ -1277,7 +1277,7 @@ Files in `results/`: `rl_section8.csv`, `rl_section8_log.txt`, `rl_section8.png`
 
 ## 15. Web demo
 
-**Done, but the live site needs an update.** `web/` has the new friction, swing-up gains and a 30 deg lean. The live site still has the older model until Wesley installs the new version. The demo is in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
+**Done, but the live site needs an update.** `web/` has the new friction, swing-up gains and a 30 deg lean. It uses the default gains, not the tuned ones. The new version is not confirmed live yet, so the site may still show the older model until Wesley installs it. The demo is in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
 
 ### 15.1 Match it to the final controllers
 **Done.** `web/pendubot.js` is a JavaScript version of the controllers and the switching rule in `matlab/`. New controls: a push on link 2 (0.05 N·m for 0.1 s), a 30 deg lean, and an extra tip mass of 0, 0.05, 0.1 or 0.2 kg.
@@ -1291,7 +1291,7 @@ node web/tests/check.cjs --all    # also the many-start tests
 - If a controller in `matlab/` changes, change `web/pendubot.js` too and run the check again.
 
 ### 15.2 Test it and publish
-**Done.** Wesley published it, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as MATLAB with the older model: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
+**Done for the older model. Left: install the new version from `web/` and test it again.** Wesley published the older version, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as MATLAB with the older model: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
 
 If the demo changes, `web/PROMPT.md` has the installation steps for an LLM working in the portfolio repo, and `web/preview.html` shows how it should look. Wesley publishes it.
 
@@ -1299,19 +1299,17 @@ If the demo changes, `web/PROMPT.md` has the installation steps for an LLM worki
 
 ## 16. Poster and slides
 
-**Wesley's part, started.** Drafts are in `poster/` and `slides/`, with the results so far. Sections 9 and 14 are still missing. Continue from these files.
+**Wesley's part. Done.** Both have the final results, including section 9, 14.4 and the faster tuned gains.
 
-For both:
-- Use only final numbers from the README and the report files. Every placeholder must be replaced or removed before they are shown to anyone.
-- Use one figure per point, mostly from `results/`, with little text.
+If a result changes, update both:
+- Use only numbers from the README and the report files.
 - Keep the wording: simulation only, with assumed masses, friction and torque limit. The board is "designed and rule-checked, not built or tested".
-- Save the source file and a PDF.
 
 ### 16.1 One-page poster
-Show the problem, the model, the four controllers, the comparison and the main conclusion on one page. Put it in `poster/`. Print a small test page to check that the text is readable.
+**Done.** `poster/Pendubot_poster.pdf`, with the source in `poster/source/`. It is for Wesley's own use, and no talk is planned.
 
 ### 16.2 Slides
-A simple order: the problem, the model, the controllers, the comparison, what happens in realistic conditions, the board, and what comes next. Put them in `slides/`. Test the videos on the computer that will be used to present.
+**Done.** `slides/Pendubot_slides.pdf`. **Small update later:** slides 23 and 24 still say the new web demo is to come. Change them once it is live, see 15.2.
 
 **Done when:** no placeholders are left, every number matches the README, and Wesley approves both.
 
@@ -1319,38 +1317,32 @@ A simple order: the problem, the model, the controllers, the comparison, what ha
 
 ## 17. Report
 
-The report already exists: `report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. It covers sections 2 to 8 and 10 to 14.3, and the first CAD draft. Add to it instead of starting a new one, and always change the `.tex` and `.md` files together.
+`report/REPORT.tex` builds `report/REPORT.pdf`, and `report/REPORT.md` has the same content. Always change the `.tex` and `.md` files together. The report has its own section numbers.
 
 ### 17.1 Add the remaining results
-Add each part when it is finished and checked, not before:
+**Done.** Where the last results are in the report:
 
-| From | What to add |
+| From here | Section in the report |
 |---|---|
-| 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
-| 14.4 | How the learned controller does in the section 8 tests |
-| 18.1 | How the controllers were tuned, with the default and tuned results next to each other |
-
-- Use only numbers from finished runs. Do not copy the ones marked **reference** or draft in this file.
-- Say where each number came from: MATLAB, Python, the C code or the emulated chip.
+| 9, C code and the emulated chip | 18 |
+| 14.4, learned controller in the section 8 tests | 16 |
+| 18.1, default and faster tuned gains | 17 |
+| 18.2, same test in every version | 19 |
+| 18.3, fresh download | 13 |
 
 ### 17.2 Update the summary, limits and open items
-1. Rewrite the summary so it includes the new results.
-2. Update "Limits of this comparison" and "What is still open".
-3. Add the new scripts, figures and videos to the file guide, and a line to the update log.
-4. Keep the wording: simulation only, with assumed masses, friction and torque limit. The board is "designed and rule-checked, not built or tested".
+**Done.** If a result changes later, update the summary, "What is still open", the file guide and the update log too. Use only numbers from finished runs, and say if they came from MATLAB, Python, the C code or the emulated chip.
 
 ### 17.3 Final read-through and PDF
-1. Check every number against the README and the result files.
-2. Rebuild the PDF, then look at every page for cut-off tables, missing figures and broken references.
-3. Have Wesley and Joyce both read it.
+**The PDF is made. Only Wesley's read-through is left.** After any change, rebuild the PDF and look at every page for cut-off tables, missing figures and broken references.
 
-**Done when:** the PDF matches the README, nothing finished is missing, and Wesley and Joyce approve it.
+**Done when:** Wesley has read it and approves it.
 
 ---
 
 ## 18. Final check and release
 
-Do 18.1 before finishing the poster, slides and report, because they need its results. 18.2 to 18.4 come after everything except sections 19 and 20.
+18.1 to 18.3 are done. If a gain or result changes, update the poster, slides and report too.
 
 ### 18.1 Tune the controllers and rerun the comparison
 **Done in Wesley's MATLAB** with `compare_tuned`, about 35 minutes. Wesley wanted every controller to settle as fast as possible, so on 2026-12-29 these faster gains replaced an earlier tuned set. The default gains did not change. Default to tuned:
@@ -1469,20 +1461,22 @@ Then make a release from the tag on GitHub, with a short summary, the report PDF
 
 ## 19. Launch video
 
-A short product-launch style video of the project. Make it after section 18, because it uses the final numbers and footage. A script draft is in `video/SCRIPT.md`.
+**Wesley's part. Done.** The final video is 15 seconds long, for the portfolio.
 
 ### 19.1 Script and shot list
-1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
-2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 30 deg lean where LQR falls, results, then the repo link.
-3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 16.
-4. Get the user's approval of the script before making anything.
+**Done.** `video/SCRIPT.md` has the shots, the words on screen and the facts behind them.
 
 ### 19.2 Make the video
-- Use only numbers from the README. Say clearly that this is a simulation, and do not suggest that hardware exists or is for sale.
-- Only use music the user has the rights to use.
-- Watch the whole video before handing it over.
+**Done.** `video/make_zoom.py` makes it from the 3D pictures that `scene.py` renders in Blender. `video/README.md` explains how.
 
-**Done when:** the user approves the video and it is linked in the README.
+- **File:** `video/render/final/pendubot_launch_15s.mp4` on Wesley's Mac. `video/render/` is in `.gitignore`, so it is not on GitHub.
+- **Look:** one continuous zoom with a few big words and no small captions.
+- **Music:** "All The Fight Left" by HoliznaCC0. The license is CC0, so no credit is needed. See `video/MUSIC.md`.
+- **The video itself does not say it is a simulation.** Say so in the text next to it on the portfolio page.
+- It uses the default gains, not the tuned ones. "199 of 200 stand" is the real count from `export_video_motions`.
+- There are also 60 and 30 second versions. Their music, "Voltaic", needs a credit if they are ever published.
+
+**Next:** put it on the portfolio page, see 20.1.
 
 ---
 
