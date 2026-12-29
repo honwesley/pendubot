@@ -38,7 +38,7 @@ python mujoco/record_video.py
 
 This saves [`results/mujoco_swingup.mp4`](../results/mujoco_swingup.mp4): all four controllers swing up, balance and take a push on link 2, in real time. It first checks the swing-up times against MATLAB and saves nothing if they don't match. It needs the C library. On Linux without a screen, put `MUJOCO_GL=egl` in front of the command.
 
-The video is a simulation with assumed masses, friction and torque limit, and the controllers are the draft C code.
+The video is a simulation with assumed masses, friction and torque limit, and the controllers are the C code in `firmware/`.
 
 ## Update the MATLAB numbers
 
@@ -50,4 +50,4 @@ export_mujoco_reference
 
 It rewrites the three files in `reference/`: `accelerations.csv`, `free_fall.csv` and `lqr_gain.csv`. The masses, friction and torque limit in `pendubot.xml`, the gains in `firmware/src/pendubot_gains.h` and the expected times in the Python scripts do not update by themselves.
 
-The controllers come from the draft C code in `firmware/`, so run the checks again after section 9.1 is finished.
+The controllers come from the C code in `firmware/`. Build the library and run the checks again whenever that code or its gains change.

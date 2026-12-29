@@ -7,7 +7,7 @@ q1: absolute angle from vertically UP. q2: angle relative to link 1.
 Positive turns toward +x. x = [q1, q2, q1dot, q2dot].
 
 The masses, friction and 3 N*m limit are assumptions, same as params.m.
-The controllers are the draft C code in firmware/.
+The controllers are the C code in firmware/.
 """
 import ctypes
 
@@ -110,7 +110,7 @@ with imageio.get_writer(out, fps=FPS, codec="libx264", quality=8, macro_block_si
                 d.text((mx, y + 52), "Within 2 deg", font=small, fill=(0, 120, 60), anchor="mm")
         d.text((W / 2, H - 50), "Simulation. Masses, friction and the 3 N·m limit are assumed.",
                font=small, fill=(70, 70, 70), anchor="mm")
-        d.text((W / 2, H - 24), "Controllers: draft C code. Playback in real time.",
+        d.text((W / 2, H - 24), "Controllers: C code. Playback in real time.",
                font=small, fill=(70, 70, 70), anchor="mm")
         video.append_data(np.asarray(frame))
 print(f"Saved {out}")

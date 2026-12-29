@@ -4,13 +4,13 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
-**Being rerun:** the model now has elbow friction and a gentler swing-up. Results from before 2026-12-29 will change, and checks may fail until then.
+**New since 2026-12-29:** the model has elbow friction and a gentler swing-up. All MATLAB results are redone. MuJoCo is redone too.
 
-**Done:** sections 2 to 8, 10 to 13, 14.1 to 14.3 and 15. **Left:** 9, 14.4 and 16 to 20.
+**Done:** sections 2 to 8, 10 to 15 and 18.1. 9 is done with the old constants. **Left:** repeat 9 with the new ones, 16, 17, 18.2 to 18.4, 19 and 20.
 
 **Who does what now**
-- **Joyce:** section 9. If you haven't done section 1 on your computer yet, do that first.
-- **Wesley:** 14.4, then 16 to 20
+- **Joyce:** repeat 9 with the new constants. If you haven't done section 1 on your computer yet, do that first.
+- **Wesley:** 16 to 20
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -58,9 +58,10 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 8.6 Recovery map: which starting angles each controller can save
 
 **9. Embedded code** (Joyce)
-- 9.1 Controller in C, tested against MATLAB
-- 9.2 C code on a simulated microcontroller
-- **Constants:** all in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md). Not final until Wesley's rerun is done. Run `export_tuned_gains` in MATLAB to write them as C headers, one per controller.
+- ✅ 9.1 Controller in C, tested against MATLAB
+- ✅ 9.2 C code on a simulated microcontroller
+- **Left:** repeat 9.1 and 9.2 with the new constants, steps in `HANDOFF.md` 9.1
+- **Constants:** all in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md). Final. The C headers, one per controller, are in `firmware/tuned/`.
 
 **10. Electronics** (Wesley)
 - ✅ 10.1 Parts and requirements
@@ -81,13 +82,12 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 13.2 Check it against the MATLAB plant
 - ✅ 13.3 Run the controllers in it
 - ✅ 13.4 Record a video (`results/mujoco_swingup.mp4`)
-- After 9.1: repeat 13.3 and 13.4 with the final C code
 
 **14. Reinforcement learning controller** (Wesley)
 - ✅ 14.1 Training setup in the MuJoCo model
 - ✅ 14.2 Train it to balance, then to swing up
 - ✅ 14.3 Compare it with the other four (ideal conditions)
-- 14.4 Run it through the section 8 tests
+- ✅ 14.4 Run it through the section 8 tests
 
 **15. Web demo** (Wesley, [live here](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html))
 - ✅ 15.1 Match it to the final controllers (`web/`)
@@ -98,12 +98,12 @@ Sections 8 to 13 are all required and all done on a computer.
 - 16.2 Slides (`slides/`)
 
 **17. Report** (Wesley, `report/` already covers sections 2 to 8 and 10 to 14.3)
-- 17.1 Add the results from 9, 14.4 and 18.1
+- 17.1 Add the results from 9, 14.4, 18.1 and the rerun
 - 17.2 Update the summary, limits and open items
 - 17.3 Final read-through and PDF
 
 **18. Final check and release** (Wesley)
-- 18.1 Tune the controllers and rerun the comparison
+- ✅ 18.1 Tune the controllers and rerun the comparison
 - 18.2 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
 - 18.3 Run everything from a fresh download
 - 18.4 Tag version 1.0 on GitHub

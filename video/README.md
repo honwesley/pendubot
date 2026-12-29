@@ -33,9 +33,9 @@ cd ~/Documents/Pendubot/matlab
 export_video_motions
 ```
 
-It ends with four PASS or FAIL lines that say whether the words on screen are still true. The last one says FAIL when fewer than 200 of the 200 realistic swing-ups work. That's fine: the words layer takes the real count from `motion/check.csv`. Until that file exists, shot 10 says "XXX of 200 stand." Run it again after any change to the gains, friction or network. `mujoco.csv` comes from `python video/mujoco_motion.py` instead.
+It ends with four PASS or FAIL lines that say whether the words on screen are still true. The last one says FAIL when fewer than 200 of the 200 realistic swing-ups work. That's fine: the words layer takes the real count from `motion/check.csv`. The run of 2026-12-29 gave 199. Without that file, shot 10 says "XXX of 200 stand." Run it again after any change to the gains, friction or network. `mujoco.csv` comes from `python video/mujoco_motion.py` instead.
 
-Before the final render, check that `scene.py` prints `motion:` paths in `motion/`, not `motion_sample/`.
+Before the final render, check that `scene.py` prints `motion:` paths in `motion/`, not `motion_sample/`. Only `mujoco.csv` may come from `motion_sample/`: that MuJoCo run used the final gains and matches the final MATLAB swing-ups to all 4 saved decimals.
 
 ## Files
 | File | What it is | Made by |

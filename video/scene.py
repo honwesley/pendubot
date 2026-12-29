@@ -320,7 +320,9 @@ def _():
 @shot("10", 42, 48)
 def _():
     world((.01, .013, .02)); floor(rough=.5); names = sorted(motion("field.csv")[1]); random.Random(4).shuffle(names); n = len(names)
-    for i in range(200): Arm(((i % 10-4.5)*12.6+(i//10 % 2)*3, (i//10)*11, 0), "lite").play("field.csv", names[i % n], lambda t: min(9.99, 2*t))
+    # twice the real speed for 3 s, then real time while the words are up. Ends at 9.2 s, before the 9.5 s limit of the test, so arms that miss it are still seen missing
+    def sim(t): u = max(0, t-3); return 2*min(t, 3)+(2*u-u*u/.8 if u < .4 else .2+u)
+    for i in range(200): Arm(((i % 10-4.5)*12.6+(i//10 % 2)*3, (i//10)*11, 0), "lite").play("field.csv", names[i % n], sim)
     light((-90, 230, 70), (0, 90, 0), 40, 900000, (.55, .75, 1), 90); light((95, 240, 60), (0, 90, 0), 40, 800000, (1, .75, .5), 90); light((0, -70, 90), (0, 60, 0), 60, 420000)
     def view(t): u = ease(t, 0, 5.6); return V((lerp(6, 0, u), lerp(-30, -128, u), lerp(1, 92, u**1.3))), V((0, lerp(6, 78, u), lerp(-1, -6, u))), lerp(20, 128, u)
     camera(view)
@@ -393,7 +395,7 @@ WORDS = [
     (52.2, 55.95, "Try it yourself.", 3.95, .9, "Bold"),
     (56.3, 59.9, "Pendubot", -1.35, 1.25, "Bold"), (56.9, 59.9, "It exists only in simulation.", -2.25, .46, "SemiBold"),
     (57.4, 59.9, "Wesley Hon and Joyce Xu", -3.15, .38, "Medium"), (57.4, 59.9, "honwesley.github.io/honwesley-portfolio", -3.68, .29, "Medium")]
-SMALL = [(0, 4, MADE), (4, 14, SIM), (14, 18, MADE), (18, 20, "Finite element result, assumed masses"), (20, 24, MADE), (24, 37, SIM), (37, 42, SIM+". Shown at half speed"), (42, 48, SIM+". Shown at 2x speed"),
+SMALL = [(0, 4, MADE), (4, 14, SIM), (14, 18, MADE), (18, 20, "Finite element result, assumed masses"), (20, 24, MADE), (24, 37, SIM), (37, 42, SIM+". Shown at half speed"), (42, 45.2, SIM+". Shown at 2x speed"), (45.2, 48, SIM),
          (48, 50, SIM+". MuJoCo: cloud run"), (50, 52, SIM+". Trained in MuJoCo"), (52, 56, "Web demo, simulated"), (56, 60, SIM+"\nMusic: Voltaic by Kevin MacLeod, CC BY 4.0, edited")]
 DARK_ON_WHITE = (14, 18)
 def words_layer(frs, out):

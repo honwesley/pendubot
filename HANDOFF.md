@@ -60,7 +60,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/check_wrong_params.m`, `matlab/vary_params.m`, `matlab/plot_wrong_params.m` | Section 8.5: the test, the changed arms, and the figure |
 | `matlab/recovery_map.m` | Section 8.6: which starting angles each controller can save |
 | `matlab/run_section8.m`, `matlab/count_real_starts.m` | Run 8.3 to 8.6 in a row, and count the starts that worked |
-| `matlab/rerun_all.m` | Runs every MATLAB and Simulink test again after a change to the model or gains, about 3 hours |
+| `matlab/rerun_all.m` | Runs every MATLAB and Simulink test again after a change to the model or gains, a little over 2 hours |
 | `matlab/run_section11.m` | Section 11: runs `link_loads`, `build_simscape_model` and `test_simscape` |
 | `simulink/build_simscape_model.m`, `simulink/pendubot_simscape.slx` | Section 11.1: the script and the 3D model it builds |
 | `simulink/test_simscape.m`, `simulink/simscape_video.m` | Section 11.1: 7 checks against the equations, and the video |
@@ -71,7 +71,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `mujoco/README.md` | Section 13: setup, build and run steps |
 | `mujoco/pendubot.xml`, `mujoco/view_model.py` | Section 13.1: the MuJoCo arm and a viewer |
 | `mujoco/check_plant.py`, `mujoco/check_lqr.py` | Sections 13.2 and 13.3: the arm against MATLAB, and LQR balance in Python |
-| `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the draft C code |
+| `mujoco/run_controllers.py`, `mujoco/check_disturbance.py` | Section 13.3: all four controllers, swing-up and push test, using the C code |
 | `mujoco/record_video.py` | Section 13.4: records `results/mujoco_swingup.mp4` |
 | `rl/README.md` | Section 14: training setup, reward and commands |
 | `rl/plant.py`, `rl/pendubot_env.py`, `rl/train.py` | Section 14: the arm for training, the learning environment and the training script |
@@ -157,26 +157,27 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | **Joyce's work now.** Start at 9.1. The constants are in `docs/CONTROLLER_CONSTANTS.md`, not final until 18.1 is done. Draft C code in `firmware/`, not checked in MATLAB |
+| 9 Embedded code | Done by Joyce with the old constants. **Left:** repeat it with the new constants, see "What is left" in 9.1 |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
-| 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeat 13.3 and 13.4 after 9.1 |
-| 14 Reinforcement learning controller | Wesley's part. 14.1 to 14.3 done, compared in Wesley's MATLAB. **Next: 14.4** |
+| 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeated on 2026-12-29 with the new model and gains |
+| 14 Reinforcement learning controller | Wesley's part. Done, in ideal and realistic conditions, in Wesley's MATLAB |
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
 | 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. 18.1: tuned gains found, `compare_tuned` not run in MATLAB yet. Elbow friction and a gentler swing-up are the new default, and all results are being rerun |
+| 18 Final check and release | Wesley's part. 18.1 done: tuned gains compared in Wesley's MATLAB. 18.2 to 18.4 are left |
 | 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
 | 20 Publish | Wesley's part. Not started. Always the last step |
 
-**Results are being rerun.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default. The change is in `params.m` and `controller_params.m`. What that means until the reruns are in:
-- Results, times and reference numbers in this file and in the README are from the old model: `b2` = 0, swing-up `kp` 6, `kd` 4, `ke` 80, `kx` 8. Commit `c03003b` has that model and its results.
-- The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8, the last one unchanged.
-- **To rerun everything:** `rerun_all` in the `matlab` folder, about 3 hours (an estimate). It carries on if a part fails, and skips finished parts if started again. Don't edit code in `matlab/`, `simulink/` or `rl/` while it runs. Check `results/rerun_status.csv` before using any number, because a failed part can leave old files behind.
-- The lean test moves from 32 to 30 deg. `make_videos` now saves `final_lean30.mp4`.
-- Checks that compare with stored times, such as `quick_check`, can fail. That is expected, so don't "fix" the model or the gains.
-- The Simulink, Simscape, MuJoCo, learning, web demo and C versions need the same values. Don't compare two versions until both have them.
+**New default model.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default, because link 2 could spin more than 20 turns before. The values are in `params.m` and `controller_params.m`.
+- The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8. They were 6, 4, 80, 8 and 8.
+- **All MATLAB and Simulink results are redone** with `rerun_all`, which took 135 minutes on Wesley's Mac. Commit `c03003b` has the old model and its results.
+- **Still old:** the section 9 results, `firmware/src/pendubot_gains.h` until `export_gains` runs again, the live web demo, and numbers marked reference or older model.
+- **The cost:** swing-up copes worse with an unknown heavy weight on the tip, see 6.3.
+- **In normal swing-ups** from near hanging, link 2 turns at most about 2 times. From fast random starts it can still spin up to 19 times.
+- **To rerun everything:** `rerun_all` in the `matlab` folder. It carries on if a part fails, and skips finished parts if started again. Don't edit code in `matlab/`, `simulink/` or `rl/` while it runs. Check `results/rerun_status.csv` before using any number, because a failed part can leave old files behind.
+- **One part always says CHECK:** `export_video_motions`, because one realistic fuzzy swing-up of 50 fails, so 199 of 200 work. That is a real result, not an error.
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -283,10 +284,10 @@ check_swingup
 - `controller_params.m` holds every gain. The LQR gain is recomputed from `params.m`.
 - `hybrid_controller.m` switches between the two using `V = z'*P*z`, a measure of distance from upright. It starts balancing when `V` is below `Vcatch = 40` **and** `can_balance.m` predicts that LQR will hold. It gives up above `Vlose = 120`.
 
-**Confirmed in Wesley's MATLAB:** from hanging, both links stay within 2 deg from 2.28 s, with 1 mode switch and torque hitting the 3 N·m limit.
+**Confirmed in Wesley's MATLAB:** from hanging, both links stay within 2 deg from 2.27 s, with 1 mode switch and torque hitting the 3 N·m limit.
 
 ### 3.2 Build it in Simulink
-These files are in `simulink/`. All four checks passed in Wesley's Simulink with the current switching rule: upright to 6.92e-10 deg, inside 2 deg from 2.28 s, 1 mode switch, and an exact match with plain MATLAB over the first second.
+These files are in `simulink/`. All four checks passed in Wesley's Simulink with the current switching rule: upright to 6.64e-10 deg, inside 2 deg from 2.27 s, 1 mode switch, and an exact match with plain MATLAB over the first second.
 
 - `sfun_pendubot_controller.m`: Level-2 S-function at 1 kHz. Input `x`, output `[tau; mode]`, parameters `p, c`. It stores `mode` and the controller memory in a Dwork and calls `hybrid_controller.m`.
 - `build_closed_loop_model.m`: copies `pendubot_plant.slx` to `pendubot_closed_loop.slx`, replaces the constant torque with the controller, logs `mode_log`, and adds the joint 2 pulse. The pulse size is `d2`, on from 1.0 s to 1.1 s.
@@ -307,15 +308,15 @@ The fix is `can_balance.m`. When `V` drops below `Vcatch`, it simulates LQR 0.4 
 
 ```matlab
 cd matlab
-check_swingup            % 2.28 s and 1 switch
+check_swingup            % 2.27 s and 1 switch
 check_random_starts      % 20 of 20 balanced
 cd ../simulink
 test_closed_loop         % 4 PASS lines
 ```
 
-**Confirmed in Wesley's MATLAB:** 20 of 20 random starts balanced, median 2.35 s, slowest 4.69 s, 1.4 switches on average. The hanging test went from 3.82 s and 13 switches to 2.28 s and 1 switch.
+**Confirmed in Wesley's MATLAB:** 20 of 20 random starts balanced, median 2.03 s, slowest 2.54 s, 1.0 switches on average. When the rule was added, on the older model without elbow friction, the hanging test went from 3.82 s and 13 switches to 2.28 s and 1 switch.
 
-**Reference**, 400 random starts near hanging (link 1 within 17 deg, small speeds), 12 s each, from a separate Python copy of the model:
+**Reference, older model** (no elbow friction, old swing-up gains), 400 random starts near hanging (link 1 within 17 deg, small speeds), 12 s each, from a separate Python copy of the model:
 
 | Rule | Settled in time | Median time inside 2 deg | Slowest 10% take over | Average switches |
 |---|---|---|---|---|
@@ -351,23 +352,23 @@ test_lqr_simulink        % 2 PASS lines, 1 figure
 
 | | Real parts of eigenvalues |
 |---|---|
-| Open loop | -13.675, -5.086, 5.055, 13.525 |
-| With LQR | -172.782, -6.030, -6.030, -3.853 |
+| Open loop | -14.191, -5.088, 5.053, 13.034 |
+| With LQR | -172.786, -6.030, -6.030, -3.853 |
 
 Two positive open-loop values mean the arm falls on its own. All LQR values are negative, so it is stable near upright.
 
 ### 4.2 Choose Q and R
-Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo. They give `K = [-29.311 -25.212 -6.466 -3.422]`, with `tau = -K*z`.
+Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo. They give `K = [-30.296 -26.197 -6.680 -3.503]`, with `tau = -K*z`.
 
 **Confirmed in Wesley's MATLAB** with `check_lqr`:
 
 | Choice | Q diagonal | R | 5 deg settling | Pulse peak, link 2 | RMS torque | Largest start that recovers |
 |---|---|---|---|---|---|---|
-| **Current** | 10, 40, 1, 1 | 2 | 0.87 s | 10.23 deg | 0.088 N·m | 25 deg |
-| Less torque | 10, 40, 1, 1 | 8 | 0.86 s | 10.84 deg | 0.077 N·m | 24 deg |
-| More torque | 10, 40, 1, 1 | 0.5 | 0.87 s | 9.92 deg | 0.102 N·m | 26 deg |
-| Tighter angles | 40, 160, 1, 1 | 2 | 0.69 s | 10.43 deg | 0.110 N·m | 20 deg |
-| More damping | 10, 40, 4, 4 | 2 | 1.23 s | 9.93 deg | 0.095 N·m | 29 deg |
+| **Current** | 10, 40, 1, 1 | 2 | 0.88 s | 10.57 deg | 0.091 N·m | 24 deg |
+| Less torque | 10, 40, 1, 1 | 8 | 0.88 s | 11.18 deg | 0.079 N·m | 23 deg |
+| More torque | 10, 40, 1, 1 | 0.5 | 0.88 s | 10.25 deg | 0.104 N·m | 24 deg |
+| Tighter angles | 40, 160, 1, 1 | 2 | 0.70 s | 10.77 deg | 0.113 N·m | 19 deg |
+| More damping | 10, 40, 4, 4 | 2 | 1.25 s | 10.26 deg | 0.098 N·m | 27 deg |
 
 **Recommendation:** keep the current values. They sit in the middle. Tighter angles settle faster but recover from smaller starts, and more damping does the opposite. Changing `Q` or `R` also changes `P`, so `Vcatch` and the swing-up checks would need repeating.
 
@@ -376,12 +377,12 @@ Current values are `Q = diag([10 40 1 1])` and `R = 2`, from the portfolio demo.
 - **Pulse:** start upright, then 0.05 N·m on joint 2 from 1.0 s to 1.1 s. In Simulink, set `d2 = 0.05`.
 - `test_lqr_simulink` repeats both in Simulink and compares with plain MATLAB.
 
-**Confirmed in Wesley's MATLAB and Simulink.** Simulink differs from plain MATLAB by 0 deg on the 5 deg start and 0.0151 deg on the pulse:
+**Confirmed in Wesley's MATLAB and Simulink.** Simulink differs from plain MATLAB by 0 deg on the 5 deg start and 0.0156 deg on the pulse:
 
 | Test | Settling or recovery | Peak, link 1 / link 2 | Peak torque | RMS torque, 5 s |
 |---|---|---|---|---|
-| 5 deg start | 0.87 s | 10.40 / 12.55 deg | 2.56 N·m | 0.088 N·m |
-| Pulse | 0.75 s after it ends | 6.95 / 10.23 deg | 0.27 N·m | 0.057 N·m |
+| 5 deg start | 0.88 s | 10.68 / 12.96 deg | 2.64 N·m | 0.091 N·m |
+| Pulse | 0.76 s after it ends | 7.19 / 10.57 deg | 0.27 N·m | 0.059 N·m |
 
 **Done.**
 
@@ -410,13 +411,13 @@ c.kind = 'pid';  x0 = p.x0_hang;
 out = sim('pendubot_closed_loop', 'StopTime', '10');
 ```
 
-**Confirmed in Wesley's MATLAB and Simulink.** All 18 checks passed, and Simulink differs from plain MATLAB by at most 0.0151 deg:
+**Confirmed in Wesley's MATLAB and Simulink.** All 18 checks passed, and Simulink differs from plain MATLAB by at most 0.0156 deg:
 
 | Test | LQR | PID | Fuzzy |
 |---|---|---|---|
-| 5 deg start: settling time | 0.87 s | 2.53 s | 0.91 s |
-| Pulse: recovery time | 0.75 s | 2.04 s | 0.77 s |
-| Swing-up from hanging: settling time | 2.28 s | 5.39 s | 1.32 s |
+| 5 deg start: settling time | 0.88 s | 2.47 s | 0.92 s |
+| Pulse: recovery time | 0.76 s | 2.04 s | 0.79 s |
+| Swing-up from hanging: settling time | 2.27 s | 5.32 s | 1.88 s |
 
 **Done.**
 
@@ -426,7 +427,7 @@ A PID on link 1 alone cannot hold up link 2. This one adds two loops into one to
 - The signs look reversed for a normal PID. They are right for this plant, because pushing link 1 one way whips link 2 the other way.
 - The integral is limited to ±0.5 rad·s and resets to 0 at each capture.
 - It is slower than LQR because the integral decays slowly.
-- **Retune if the masses change**, because these gains are fixed numbers. Start from the LQR gain: `kp2 = -K(2)`, `kd2 = -K(4)`, `kp1 = -0.8*(K(1)-K(2))` and `kd1 = -0.85*(K(3)-K(4))`. That reproduces the current values.
+- **Retune if the masses change**, because these gains are fixed numbers. Start from the LQR gain: `kp2 = -K(2)`, `kd2 = -K(4)`, `kp1 = -0.8*(K(1)-K(2))` and `kd1 = -0.85*(K(3)-K(4))`. That gives the default values for the older model without elbow friction, which are still in use.
 - Then check that every closed-loop eigenvalue has a negative real part, including the integral state.
 
 ### 5.2 Fuzzy
@@ -467,26 +468,26 @@ The LQR part runs at 1 kHz between solves. It keeps the prediction stable, becau
 
 **What to expect.** For small motions, LQR is already the best answer for this cost, so NMPC gives almost the same result. The difference shows when the torque limit matters.
 
-**Confirmed in Wesley's MATLAB and Simulink.** All 7 checks passed, and Simulink differs from plain MATLAB by at most 0.0153 deg:
+**Confirmed in Wesley's MATLAB and Simulink.** All 7 checks passed, and Simulink differs from plain MATLAB by at most 0.0157 deg:
 
 | Test | LQR | NMPC |
 |---|---|---|
-| 5 deg start: settling time | 0.87 s | 0.87 s |
-| Pulse: recovery time | 0.75 s | 0.75 s |
-| Swing-up from hanging: settling time | 2.28 s | 2.01 s |
-| 20 deg start: settling time | 1.19 s | 1.15 s |
-| 25 deg start: settling time | 1.31 s | 1.04 s |
-| 28 deg start: settling time | Falls | 1.08 s |
-| 32 deg start: settling time | Falls | 0.85 s |
-| 36 deg start | Falls | Did not settle in 2.5 s |
+| 5 deg start: settling time | 0.88 s | 0.88 s |
+| Pulse: recovery time | 0.76 s | 0.77 s |
+| Swing-up from hanging: settling time | 2.27 s | 1.41 s |
+| 20 deg start: settling time | 1.15 s | 1.16 s |
+| 25 deg start: settling time | Did not settle in 2.5 s | 1.15 s |
+| 28 deg start: settling time | Did not settle in 2.5 s | 1.10 s |
+| 30 deg start: settling time | Did not settle in 2.5 s | 0.96 s |
+| 32 and 36 deg start | Did not settle in 2.5 s | Did not settle in 2.5 s |
 
-**About the LQR fall from 32 deg.** The first version of this test kept the motor on after the fall, so it spun the arm up to over 20 turns per second and the plot turned into stripes. `run_case.m` now switches the motor off once link 1 passes 90 deg, and the figure stops there. LQR passes 90 deg at 0.13 s. The arm still tumbles afterwards, because it is already moving fast.
+**About the fall in the figure.** The first version of this test kept the motor on after the fall, so it spun the arm up to over 20 turns per second and the plot turned into stripes. `run_case.m` now switches the motor off once link 1 passes 90 deg, and the figure stops there. From 30 deg, LQR passes 90 deg at 0.13 s. The arm still tumbles afterwards, because it is already moving fast.
 
 **Things to know**
-- **Solve time** on Wesley's Mac was 1.3 ms median, with a new plan due every 10 ms. The worst solve was 46.6, 10.5 and 6.2 ms in three runs. The simulation waits for each solve, so the motion is not affected.
+- **Solve time** on Wesley's Mac was 1.3 ms median, with a new plan due every 10 ms. The worst solve was 46.6, 10.5 and 6.2 ms in three earlier runs, and 5.4 ms in the 2026-12-29 comparison. The simulation waits for each solve, so the motion is not affected.
 - `nmpc_predict.m` has its own many-at-once copy of the dynamics for speed. `check_nmpc` compares it with `pendubot_dynamics.m`. Change both together.
 - The capture check predicts with LQR for NMPC, because solving inside it would be far too slow.
-- It is a local optimizer, so it can miss a better plan for large starts. In the C++ copy it recovers from every lean up to 28 deg, then only from 30 and 32 deg, not 29 or 31. Do not claim it works everywhere up to 32 deg.
+- It is a local optimizer, so it can miss a better plan for large starts. In MATLAB it recovers from 20, 25, 28 and 30 deg, but not 32. Other leans were not tried with elbow friction, so do not claim it works everywhere up to 30 deg.
 - Do not try 0.5 s with 5 blocks and 20 ms between solves. In early tests that failed from 28 deg.
 
 **Done.**
@@ -518,17 +519,14 @@ It saves `comparison_standard.csv`, `comparison_starts.csv`, `comparison.mat`, `
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Balance starts that worked | 72 of 100 | 75 of 100 | 72 of 100 | 80 of 100 |
-| Median / slowest time | 1.06 / 1.35 s | 3.30 / 4.42 s | 1.08 / 1.27 s | 1.05 / 1.48 s |
-| Swing-ups that worked | 50 of 50 | 50 of 50 | 50 of 50 | 49 of 50 |
-| Median / slowest time | 2.32 / 5.55 s | 5.06 / 8.23 s | 2.70 / 6.35 s | 2.53 / 5.19 s |
+| Balance starts that worked | 67 of 100 | 70 of 100 | 68 of 100 | 76 of 100 |
+| Median / slowest time | 1.04 / 1.31 s | 3.14 / 4.27 s | 1.04 / 1.24 s | 1.07 / 1.72 s |
+| Swing-ups that worked | 50 of 50 | 50 of 50 | 50 of 50 | 50 of 50 |
+| Median / slowest time | 2.12 / 2.67 s | 5.34 / 5.65 s | 1.84 / 2.66 s | 1.44 / 1.85 s |
 
-**The one NMPC swing-up miss** is start 14. A C++ copy of the simulation shows why:
-- NMPC catches the arm very early, at 0.19 s, and loses it at 0.31 s. The capture check predicts with LQR, so it can approve a catch that NMPC then plays differently.
-- The next good approach only comes at 8.88 s. NMPC then balances and stays within 2 deg from 9.77 s, less than 0.5 s before the run ends, so the rule doesn't count it.
-- So it is a late success, not an arm that never gets up. Keep it as 49 of 50, because the rule was set before the run.
+Every swing-up switches to balance once and stays there.
 
-**The 90 deg cutoff changes the NMPC result.** In the C++ copy without it, NMPC balanced 99 of 100 starts, because it could swing the arm down and around and still catch it within 5 s. The other three did not change. The cutoff is kept because this test is about balancing, not swinging up again. State it next to the result.
+**The 90 deg cutoff changes the NMPC result.** In the C++ copy without it, on the older model without elbow friction, NMPC balanced 99 of 100 starts, because it could swing the arm down and around and still catch it within 5 s. The other three did not change. The cutoff is kept because this test is about balancing, not swinging up again. State it next to the result.
 
 Times only include the starts that worked, so always show them with the success count.
 
@@ -555,15 +553,15 @@ Pass `tPulseEnd = 1.1` for the pulse test and 0 otherwise. Overshoot only makes 
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| 5 deg: settling time | 0.87 s | 2.53 s | 0.91 s | 0.87 s |
-| 5 deg: peak, link 1 / link 2 | 10.40 / 12.55 deg | 10.70 / 12.71 deg | 10.28 / 12.24 deg | 10.43 / 12.57 deg |
-| 5 deg: overshoot, link 1 | 0 deg | 2.86 deg | 0 deg | 0 deg |
-| 5 deg: mean error in the last 1 s | 3.9e-06 deg | 0.48 deg | 1.6e-05 deg | 3.8e-06 deg |
-| 5 deg: peak / RMS torque | 2.56 / 0.088 N·m | 2.49 / 0.090 N·m | 3.00 / 0.091 N·m | 2.34 / 0.085 N·m |
-| Pulse: peak, link 1 / link 2 | 6.95 / 10.23 deg | 7.67 / 10.41 deg | 6.87 / 10.10 deg | 6.99 / 10.26 deg |
-| Pulse: recovery time | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
-| Swing-up from hanging: settling time | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
-| Swing-up: RMS torque | 0.528 N·m | 0.533 N·m | 0.385 N·m | 0.513 N·m |
+| 5 deg: settling time | 0.88 s | 2.47 s | 0.92 s | 0.88 s |
+| 5 deg: peak, link 1 / link 2 | 10.68 / 12.96 deg | 11.10 / 13.30 deg | 10.60 / 12.75 deg | 10.70 / 12.98 deg |
+| 5 deg: overshoot, link 1 | 0 deg | 3.07 deg | 0 deg | 0 deg |
+| 5 deg: mean error in the last 1 s | 4.1e-06 deg | 0.47 deg | 1.7e-05 deg | 4.0e-06 deg |
+| 5 deg: peak / RMS torque | 2.64 / 0.091 N·m | 2.49 / 0.092 N·m | 3.00 / 0.094 N·m | 2.42 / 0.088 N·m |
+| Pulse: peak, link 1 / link 2 | 7.19 / 10.57 deg | 8.05 / 10.91 deg | 7.11 / 10.43 deg | 7.22 / 10.58 deg |
+| Pulse: recovery time | 0.76 s | 2.04 s | 0.79 s | 0.77 s |
+| Swing-up from hanging: settling time | 2.27 s | 5.32 s | 1.88 s | 1.41 s |
+| Swing-up: RMS torque | 0.527 N·m | 0.516 N·m | 0.366 N·m | 0.318 N·m |
 
 ### 6.3 Added-mass sweep
 A mass `m` goes on the tip of link 2, but the controllers keep the original `p`. The swing-up energy target, the capture check and the NMPC predictions are then all slightly wrong.
@@ -582,35 +580,25 @@ check_added_mass         % 1 PASS line, then a table. Takes about 5 to 10 minute
 
 | Added mass | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| 0 kg | 35 of 50 | 36 of 50 | 35 of 50 | 39 of 50 |
-| 0.05 kg | 30 of 50 | 32 of 50 | 29 of 50 | 35 of 50 |
-| 0.1 kg | 26 of 50 | 30 of 50 | 26 of 50 | 29 of 50 |
-| 0.2 kg | 22 of 50 | 26 of 50 | 22 of 50 | 25 of 50 |
+| 0 kg | 33 of 50 | 34 of 50 | 33 of 50 | 38 of 50 |
+| 0.05 kg | 28 of 50 | 31 of 50 | 28 of 50 | 32 of 50 |
+| 0.1 kg | 26 of 50 | 29 of 50 | 26 of 50 | 31 of 50 |
+| 0.2 kg | 22 of 50 | 26 of 50 | 22 of 50 | 23 of 50 |
 | 0.4 kg | 16 of 50 | 22 of 50 | 16 of 50 | 16 of 50 |
 
 Swing-ups that worked, of 20, and the pulse test:
 
 | Added mass | LQR | PID | Fuzzy | NMPC | Pulse recovery, LQR | Pulse peak on link 2, LQR |
 |---|---|---|---|---|---|---|
-| 0 kg | 20 | 20 | 20 | 19 | 0.75 s | 10.23 deg |
-| 0.05 kg | 20 | 18 | 20 | 20 | 0.62 s | 7.54 deg |
-| 0.1 kg | 17 | 19 | 18 | 17 | 0.51 s | 6.07 deg |
-| 0.2 kg | 9 | 12 | 5 | 11 | 0.38 s | 4.51 deg |
-| 0.4 kg | 6 | 14 | 5 | 17 | 0.22 s | 3.22 deg |
+| 0 kg | 20 | 20 | 20 | 20 | 0.76 s | 10.57 deg |
+| 0.05 kg | 17 | 17 | 18 | 20 | 0.63 s | 7.68 deg |
+| 0.1 kg | 20 | 19 | 17 | 12 | 0.52 s | 6.13 deg |
+| 0.2 kg | 6 | 1 | 4 | 1 | 0.38 s | 4.54 deg |
+| 0.4 kg | 1 | 0 | 0 | 0 | 0.21 s | 3.22 deg |
+
+With 0.2 kg or more, swing-up mostly fails. The older, stronger swing-up did better there, with 5 to 12 of 20 at 0.2 kg.
 
 **Why pulse recovery gets faster with more mass.** The push is the same 0.05 N·m, so it moves a heavier arm less. The arm has less to recover from. It does not mean the controllers handle a heavy arm better.
-
-**Why NMPC swing-ups go back up at 0.4 kg.** The C++ copy with 200 starts shows the bump is real, but it is luck in the swing path, not a trend:
-
-| Added mass | NMPC swing-ups, of 200 | Held the first catch |
-|---|---|---|
-| 0.1 kg | 159 | 42 |
-| 0.2 kg | 117 | 12 |
-| 0.3 kg | 122 | 58 |
-| 0.4 kg | 162 | 133 |
-| 0.5 kg | 123 | 48 |
-
-At 0.4 kg the first swing happens to arrive in a state that NMPC can hold. LQR gets the same arrivals but holds only 10 of 200. At 0.5 kg the effect is mostly gone. The capture check uses the wrong mass in all these runs, so it approves many catches that fail.
 
 **Done.**
 
@@ -627,7 +615,7 @@ make_videos              % 4 PASS lines, 6 videos, several minutes
 |---|---|
 | `final_lqr.mp4`, `final_pid.mp4`, `final_fuzzy.mp4`, `final_nmpc.mp4` | Swing-up, balance, then a push on link 2 at 8 s |
 | `final_compare.mp4` | The same four runs side by side |
-| `final_lean32.mp4` | All four from a 32 deg lean, half speed. Only NMPC recovers |
+| `final_lean30.mp4` | All four from a 30 deg lean, half speed. Only NMPC recovers |
 
 - Each controller video joins two runs. The second starts from the exact state where the first ended, but the controller memory is reset at the join, at 7 s.
 - Every video says on screen that the masses, friction and torque limit are assumed.
@@ -640,7 +628,7 @@ For any other run:
 r = run_case('pid', p.x0_upright, 4, 0.05, p, p, c, false);     % push at 1 s
 animate_pendubot(r.t, r.x, r.tau, p, 'pid_push')
 ```
-Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4` are still in `results/`.
+These videos in `results/` are from the older model, so don't use them as current results: `final_lean32`, `lqr_lean`, `lqr_lean20`, `lqr_lean32`, `lqr_push`, `nmpc_lean32`, `nmpc_swingup` and `swingup_simulink`.
 
 ### 7.2 README results
 **Done.** The README has the videos, the assumptions, how to run it, the block diagram, the comparison plots and the results tables. Every number is from Wesley's MATLAB with the solid-bar masses, which are labeled as placeholders. If anything is rerun with other values, redo all of it together.
@@ -649,7 +637,7 @@ Older test videos such as `lqr_push.mp4`, `lqr_lean32.mp4` and `nmpc_swingup.mp4
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) does section 9, and has finished 13.1 to 13.3. Wesley does 14.4 and sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14.1 to 14.3 and 15. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) has finished section 9, except repeating it with the new constants, and 13.1 to 13.3. Wesley does sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14, 15 and 18.1. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
@@ -734,8 +722,8 @@ So far the controllers get perfect angles and speeds. Real encoders only give an
 
 | Speeds from | Most noise where every run works | One level higher |
 |---|---|---|
-| Simple filter | 0.1 deg, all four controllers | 0.2 deg: 2 of 120 runs work |
-| Kalman filter | 0.2 deg, all four controllers | 0.5 deg: 9 or 10 of 10 per test, except the PID pulse test, 5 of 10 |
+| Simple filter | 0.1 deg, all four controllers | 0.2 deg: 0 of 120 runs work |
+| Kalman filter | 0.2 deg, all four controllers | 0.5 deg: 9 or 10 of 10 per test, except the PID pulse test, 6 of 10 |
 
 - The Kalman filter gets the exact torque and the exact arm model, so these are best-case numbers.
 - Only 0.05, 0.1, 0.2, 0.5 and 1 deg were tried.
@@ -767,20 +755,20 @@ A simple motor model treats the motor as one winding: `L*di/dt = V - R*i - ke*q1
 
 | Speeds from | Counts per turn | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|---|
-| Kalman filter | 512 | 8 / 10 | 6 / 7 | 7 / 5 | 9 / 8 |
-| Kalman filter | 1024 | 9 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| Kalman filter | 512 | 8 / 8 | 6 / 8 | 2 / 4 | 10 / 9 |
+| Kalman filter | 1024 | 10 / 9 | 10 / 10 | 10 / 10 | 10 / 10 |
 | Kalman filter | 8000 | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
-| Simple filter | 512 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| Simple filter | 1024 | 9 / 10 | 10 / 10 | 9 / 9 | 10 / 10 |
-| Simple filter | 8000 | 10 / 8 | 10 / 9 | 10 / 10 | 10 / 10 |
+| Simple filter | 512 | 0 / 0 | 0 / 0 | 0 / 1 | 0 / 0 |
+| Simple filter | 1024 | 8 / 10 | 10 / 8 | 8 / 10 | 10 / 7 |
+| Simple filter | 8000 | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
 
 Nothing between 1024 and 8000 was tried. At 256 counts and below, almost nothing works.
 
 `check_motor_seeds` uses the motor model with rotor inertia, 0.1 deg of noise, 8000 counts and the Kalman filter, with 20 noise patterns per case:
 
 - All 320 runs with the motor worked, for both back-EMF values, on the 5 deg start and the swing-up.
-- The highest voltage was 8.96 V of 24 V, with 0.320 V·s/rad. The highest current was 9.38 A, at the 3 N·m limit.
-- Swing-up time changes a lot with the noise pattern. LQR took 1.54 to 6.22 s, so don't draw conclusions from one run.
+- The highest voltage was 7.41 V of 24 V, with 0.320 V·s/rad. The highest current was 9.38 A, at the 3 N·m limit.
+- Fuzzy swing-up time changes a lot with the noise pattern, 1.48 to 8.25 s, so don't draw conclusions from one run. The other three stay within 0.3 s.
 - The Kalman filter gets the exact torque and arm model here too, so these are best-case numbers.
 
 Files in `results/`: `encoder_limit.csv`, `encoder_limit.png`, `motor_seeds.csv` and `motor_seeds.png`.
@@ -793,9 +781,9 @@ Files in `results/`: `encoder_limit.csv`, `encoder_limit.png`, `motor_seeds.csv`
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
 | 5 deg start, longest delay that settles within 2 deg | 9 ms | 8 ms | 8 ms | 9 ms |
-| 5 deg start, longest delay that stays up | 23 ms | 24 ms | 23 ms | 22 ms |
-| Balance starts settled at 5 ms, of 50 | 34 | 35 | 33 | 39 |
-| Balance starts still up at 10 ms, none settled | 34 | 35 | 34 | 40 |
+| 5 deg start, longest delay that stays up | 24 ms | 22 ms | 23 ms | 22 ms |
+| Balance starts settled at 5 ms, of 50 | 33 | 34 | 32 | 35 |
+| Balance starts still up at 10 ms, none settled | 33 | 34 | 33 | 36 |
 
 At 25 ms, nothing stays up.
 
@@ -803,13 +791,13 @@ At 25 ms, nothing stays up.
 
 | Balance starts settled, of 50 | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| 0 mN·m | 35 | 36 | 35 | 39 |
-| 1 mN·m | 35 | 18 | 35 | 39 |
-| 2 mN·m | 35 | 6 | 35 | 39 |
+| 0 mN·m | 33 | 34 | 33 | 38 |
+| 1 mN·m | 33 | 19 | 33 | 37 |
+| 2 mN·m | 33 | 12 | 32 | 37 |
 | 3 mN·m | 0 | 0 | 0 | 0 |
-| 3 mN·m, still up | 34 | 36 | 35 | 38 |
+| 3 mN·m, still up | 33 | 34 | 32 | 37 |
 
-- The elbow is the cause. With 3 mN·m at the elbow only, the average error is about 2 deg. With 20 mN·m at the shoulder only, it stays below 0.1 deg for LQR, fuzzy and NMPC, and PID stays at about 0.5 deg.
+- The elbow is the cause. With 3 mN·m at the elbow only, the average error is 2.0 to 2.6 deg. With 20 mN·m at the shoulder only, it stays below 0.1 deg for LQR, fuzzy and NMPC, and PID stays at about 0.5 deg.
 - The smooth formula cannot hold the arm perfectly still, so real sticking is not modeled.
 
 Files in `results/`: `delay.csv`, `delay_limits.csv`, `friction.csv`, `friction_joints.csv`, `delay.png` and `friction.png`.
@@ -829,13 +817,15 @@ The values were chosen before running:
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Balance starts, ideal / realistic, of 100 | 72 / 68 | 75 / 73 | 72 / 70 | 80 / 79 |
-| Swing-ups, ideal / realistic, of 50 | 50 / 50 | 50 / 50 | 50 / 50 | 49 / 50 |
-| 5 deg start, time | 0.87 / 0.79 s | 2.53 / 2.23 s | 0.91 / 0.83 s | 0.87 / 0.79 s |
-| 5 deg start, RMS torque | 0.088 / 0.233 N·m | 0.090 / 0.228 N·m | 0.091 / 0.332 N·m | 0.085 / 0.217 N·m |
-| One hanging swing-up | 2.28 / 2.85 s | 5.39 / 4.00 s | 1.32 / 4.12 s | 2.01 / 2.99 s |
+| Balance starts, ideal / realistic, of 100 | 67 / 66 | 70 / 70 | 68 / 66 | 76 / 71 |
+| Swing-ups, ideal / realistic, of 50 | 50 / 50 | 50 / 50 | 50 / 49 | 50 / 50 |
+| 5 deg start, time | 0.88 / 0.81 s | 2.47 / 2.20 s | 0.92 / 0.85 s | 0.88 / 0.80 s |
+| 5 deg start, RMS torque | 0.091 / 0.237 N·m | 0.092 / 0.226 N·m | 0.094 / 0.342 N·m | 0.088 / 0.221 N·m |
+| One hanging swing-up | 2.27 / 2.12 s | 5.32 / 5.46 s | 1.88 / 4.48 s | 1.41 / 1.46 s |
 
-- Do not call the realistic runs better where they are faster or have one more success. Small changes shift when the arm comes close to upright.
+The fuzzy swing-up that doesn't settle is still up at the end.
+
+- Do not call the realistic runs better where they are faster. Small changes shift when the arm comes close to upright.
 - Runs are judged by the true angles. Start number `k` uses random seed `k`, so every controller gets the same noise.
 - The controllers know the rotor inertia, and the Kalman filter knows the exact arm. 8.5 looks at wrong parameters.
 
@@ -844,7 +834,7 @@ Files in `results/`: `comparison_real_standard.csv`, `comparison_real_starts.csv
 ### 8.5 Wrong parameters
 **Done in Wesley's MATLAB.** Every mass, length and friction value here is assumed, so `check_wrong_params` tests how much the results depend on them. It takes about 25 minutes.
 
-- `vary_params.m` returns a true arm with `l1`, `l2`, `m1`, `m2`, `r1`, `r2`, `I1`, `I2` and friction changed. Since 2026-12-29 the ninth multiplier changes `b1` and `b2` together. The results below are from when only `b1` changed. It also recalculates `a`, `d`, `h`, `p`, `s` and `Etop`, because the dynamics use those. Changing only `m1` in `p` does nothing.
+- `vary_params.m` returns a true arm with `l1`, `l2`, `m1`, `m2`, `r1`, `r2`, `I1`, `I2` and friction changed. The ninth multiplier changes `b1` and `b2` together. It also recalculates `a`, `d`, `h`, `p`, `s` and `Etop`, because the dynamics use those. Changing only `m1` in `p` does nothing.
 - The controllers keep the original `p`. Sensors and motor are ideal.
 - The changes come from a fixed formula, so every controller gets the same 100 arms. Both model checks pass.
 
@@ -852,24 +842,23 @@ All nine parameters wrong at once, runs that worked of 100, 5 deg balance / swin
 
 | Largest change | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| ±5% | 100 / 99 | 100 / 96 | 100 / 99 | 100 / 99 |
-| ±10% | 100 / 97 | 100 / 93 | 100 / 98 | 100 / 97 |
-| ±20% | 100 / 93 | 100 / 91 | 100 / 85 | 100 / 90 |
-| ±30% | 98 / 83 | 100 / 81 | 99 / 65 | 98 / 72 |
+| ±5% | 100 / 100 | 100 / 95 | 100 / 99 | 100 / 100 |
+| ±10% | 100 / 97 | 100 / 90 | 100 / 97 | 100 / 100 |
+| ±20% | 100 / 92 | 100 / 89 | 100 / 83 | 100 / 99 |
+| ±30% | 98 / 87 | 100 / 88 | 98 / 76 | 98 / 91 |
 
 One parameter wrong at a time, 40 values from -30% to +30%, swing-ups that worked of 40:
 
 | Parameter | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| `l1` | 37 | 39 | 33 | 33 |
-| `m1` | 40 | 36 | 40 | 40 |
-| `m2` | 39 | 39 | 36 | 38 |
-| `r2` | 40 | 40 | 27 | 40 |
-| `I2` | 39 | 37 | 40 | 40 |
-| `l2`, `r1`, `I1`, `b1` | 40 | 40 | 40 | 40 |
+| `l1` | 36 | 38 | 34 | 40 |
+| `m2` | 40 | 40 | 37 | 40 |
+| `r1` | 39 | 38 | 40 | 40 |
+| `r2` | 40 | 40 | 38 | 40 |
+| `l2`, `m1`, `I1`, `I2`, friction | 40 | 40 | 40 | 40 |
 
-- `l1` hurts most overall, with 18 failed runs across the four controllers.
-- The largest single drop is fuzzy with a wrong `r2`, the center of mass of link 2.
+- `l1` hurts most overall, with 12 failed runs across the four controllers. The largest single drop is fuzzy with a wrong `l1`.
+- NMPC works for every single change.
 - Changing `l2` alone does nothing, because the center of mass and inertia are separate parameters here.
 
 Files in `results/`: `wrong_params.csv`, `wrong_params_single.csv` and `wrong_params.png`. `plot_wrong_params` redraws the figure without rerunning the test.
@@ -879,8 +868,8 @@ Files in `results/`: `wrong_params.csv`, `wrong_params_single.csv` and `wrong_pa
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Starts saved, of 441 | 193 (43.8%) | 203 (46.0%) | 191 (43.3%) | 223 (50.6%) |
-| Median time | 1.06 s | 3.60 s | 1.09 s | 1.09 s |
+| Starts saved, of 441 | 179 (40.6%) | 191 (43.3%) | 181 (41.0%) | 201 (45.6%) |
+| Median time | 1.08 s | 3.31 s | 1.08 s | 1.08 s |
 
 Mirrored starts always gave the same result, as they should. The percentages depend on the size of the grid, so state the angle ranges with them. The figure is `results/recovery_map.png`.
 
@@ -891,14 +880,23 @@ Mirrored starts always gave the same result, as they should. The percentages dep
 ### 9.1 Controller in C
 The controller in plain C, as it would run on a microcontroller, tested against MATLAB.
 
-**Draft written, not checked in MATLAB.** Read `firmware/README.md` first. It lists every file, the build commands, and what was and wasn't checked. Continue from the draft instead of starting over.
-- **There now:** the swing-up and all four controllers in C, `export_gains.m`, which writes the gains to a C header so nobody types them by hand, and a small program that runs the C code on a computer.
-- **Checked against the `.m` files in Octave, one step from random states:** LQR, PID and fuzzy agree within 6.4e-6 N·m on 1000 states each. NMPC agrees within 0.017 N·m on 240 states in `float`, and 1.6e-11 in `double`. The chosen mode always matched.
-- **C swing-up times:** 2.28 s for LQR, 5.39 s for PID, 1.32 s for fuzzy and 1.99 s for NMPC. The README has 2.28, 5.39, 1.32 and 2.01 s from MATLAB.
+**Done by Joyce (`bdc0f6e`), with the old constants. Repeat it with the new ones.** `firmware/README.md` lists the files and build commands. Joyce ran the checks in MATLAB on a Mac. The numbers here come from a separate rerun in the cloud with gcc and Octave, not MATLAB, and it also passed.
+
+| Check, old constants | Result |
+|---|---|
+| C against MATLAB code, one step, `float`, 1000 random states each | Largest error 4.8e-6 (LQR), 6.4e-6 (PID) and 4.3e-6 N·m (fuzzy) |
+| The same for NMPC, 240 states | 0.017 N·m, limit 0.03, because rounding shifts its optimizer |
+| Swing-up from hanging | All four controllers work |
+| Random swing-ups with the faster look-ahead | 240 of 240 |
+| Random swing-ups with one-step NMPC | 20 of 20 |
+| NMPC push recovery | 0.754 s |
+
+**Main files:** `src/pendubot_control.c` has the controllers. In `matlab/`, `check_c_controllers.m`, `check_c_swingup.m`, `check_fast_swingup.m`, `check_fast_random_starts.m` and `check_nmpc_iterations.m` are the tests, and `host/check_push.py` is the push test.
+
 - **`float` swings up the other way:** single precision rounds pi to just past straight down, so the wrapped angle reads -180 deg instead of +180 deg. The swing-up then pulls the other way, but its start-from-rest push (`c.kick`) keeps its sign. So the path is not an exact mirror image, and the time can differ too, by an amount that depends on the swing-up gains. This is not a translation mistake. When checking `float` code, start MATLAB from `double(single(pi))`, not `pi`. `versions/check_versions.m` does this in the column "MATLAB, float pi".
 
-**Controller constants: [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).** It lists every constant by its C name, next to the MATLAB name, with the tuned and the default value. **The tuned values are not final** until `compare_tuned` has run in Wesley's MATLAB, as part of `rerun_all` (18.1). What to know:
-- **Don't type them in by hand.** Run `export_tuned_gains` in MATLAB from the `matlab` folder. It writes four headers into `firmware/tuned/`: `pendubot_gains_lqr.h`, `pendubot_gains_pid.h`, `pendubot_gains_fuzzy.h` and `pendubot_gains_nmpc.h`. `rerun_all` runs it too. The folder doesn't exist until then.
+**Controller constants: [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).** It lists every constant by its C name, next to the MATLAB name, with the tuned and the default value. **The values are final** since 2026-12-29 (18.1). What to know:
+- **Don't type them in by hand.** The four headers are already in `firmware/tuned/`, written by `export_tuned_gains` in Wesley's MATLAB: `pendubot_gains_lqr.h`, `pendubot_gains_pid.h`, `pendubot_gains_fuzzy.h` and `pendubot_gains_nmpc.h`.
 - **`export_gains` writes the default gains**, not the tuned ones, to `firmware/src/pendubot_gains.h`. The header there now is from before the friction and swing-up change, so run it again.
 - **One header per controller.** `PB_K`, `PB_P`, `PB_CHOLP`, `PB_Q`, `PB_R`, `PB_VCATCH` and `PB_VLOSE` now differ between controllers. To build one controller, copy its header over `src/pendubot_gains.h`. To switch controllers while running, the C code needs one set per controller, picked by `s->kind`.
 - **No control law changed**, and the names are the same as in `pendubot_gains.h`.
@@ -906,32 +904,34 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 - **The look-ahead goes from 200 to 250 steps**, still 2 ms each, so it takes 25% more time on the chip. See the speed problem below.
 - **`PB_B2` is 0.0014 instead of 0.** This elbow friction is an assumption, set in `params.m` and used with both sets of gains. When comparing C with MATLAB, use `controller_params_tuned` with the tuned headers and `controller_params` with the default one.
 - Keep gains, friction and masses out of `pendubot_control.c`. If a value has to move to the header, add it to both `export_gains.m` and `export_tuned_gains.m`.
-- When the values are final, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4. `mujoco/pendubot.xml` needs the same elbow friction for that.
+- If a value changes later, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4.
 
-The code itself, the tests and the speed work don't depend on the final values, so start now.
+**What is left**
+1. Pull first, so Joyce's code and the new constants are together. Run `export_gains` in MATLAB.
+2. Update the expected times typed into `check_c_swingup.m` and `check_fast_swingup.m`. They are from the old model. The new MATLAB times are 2.27 s for LQR, 5.32 s for PID, 1.88 s for fuzzy and 1.41 s for NMPC. In the check, fuzzy with the faster look-ahead was about 0.16 s off MATLAB, and the limit is 0.05 s. If that is still so, explain it instead of raising the limit quietly.
+3. Run `make_reference.m`, then all the tests in 9.1 and 9.2 again.
+4. Fix `firmware/README.md`. It still says "unfinished draft", and it doesn't say that the `.bin` reference files, the host programs and the swing-up files in `/tmp` must be made first.
+5. If the new header differs from the values in `docs/CONTROLLER_CONSTANTS.md`, rebuild the MuJoCo library and repeat 13.3 and 13.4. They were already run with those values.
 
-**Next steps**
-1. Run `export_gains` in MATLAB. The gains file in the draft came from Octave, so check that the numbers match.
-2. Write a MATLAB script that repeats the random-state comparison and prints PASS or FAIL. It can call the compiled program with `system()`, so `mex` and full Xcode are not needed. A C compiler is, such as `clang` from Apple's Command Line Tools. That should work but has not been tried.
-3. Run the C swing-up for all four controllers and compare with the README times.
-4. Solve the speed problem below.
+**Speed.** The chip has 168,000 clock cycles per 1 ms step. These are emulated instruction counts for a few example states. They are not timing, but a real chip usually needs at least one cycle per instruction.
 
-**Speed problem.** The chip has 168,000 clock cycles per 1 ms step. The emulator counted these instructions for a few example states. They are counts, not timing, but a real chip usually needs at least one cycle per instruction.
+| Work | Before | After | Available |
+|---|---|---|---|
+| Normal control step | 500 to 1,500 | Same | 168,000 |
+| Look-ahead in `can_balance` | 275,000 to 384,000 | 56,000 to 78,000 | 168,000 |
+| One NMPC solve | 4.86 million | 1.39 million | 1.68 million per 10 ms |
 
-| Work | Instructions | Available |
+The faster versions are compile options. The normal build still copies MATLAB.
+
+| Option | What it does | Same answer? |
 |---|---|---|
-| Normal control step | 500 to 1,500 | 168,000 |
-| Look-ahead in `can_balance` | 275,000 to 384,000 | 168,000 |
-| One NMPC solve | 4.9 million | 1.68 million per 10 ms |
+| `PB_FAST_LOOKAHEAD` | Looks ahead with 40 steps of 10 ms instead of 200 steps of 2 ms | No, it can change when the arm switches |
+| `PB_NMPC_REUSE_PREFIX` | Doesn't simulate the unchanged start of the plan again | Yes |
+| `PB_NMPC_ONE_ITER` | One optimizer step per solve instead of three | No |
 
-So the look-ahead and NMPC do not fit as written. **These ideas are untested:**
-- **Look-ahead:** try 40 steps of 10 ms instead of 200 steps of 2 ms. That is still 0.4 s, with a fifth of the work. The tuned gains look 0.5 s ahead, so there it would be 50 steps instead of 250. Or spread the work over several control steps. Either can change when the arm switches to balance, so repeat the random-start test from 3.3.
-- **NMPC, same answer:** when testing a change to block `i` of the plan, start the simulation at block `i`, because nothing before it changes. This needs the saved state and cost up to that block. Check that the torques stay the same.
-- **NMPC, different answer:** use one optimizer step per solve instead of three, and a 10 ms prediction step instead of 5 ms. Repeat the swing-up, push and random-start tests after either change.
-- **NMPC timing:** one solve will probably still take longer than 1 ms. It could run in the main loop while the 1 kHz timer runs the controller. Then it should plan from where the arm will be 10 ms later, when the new plan is used.
-- **If NMPC still doesn't fit:** keep it off the chip and say why.
-
-Put these changes behind a compile option, so the normal build still copies MATLAB. Keep the fields of `pendubot_state` the same in the normal build, because `mujoco/run_controllers.py` copies that struct by hand.
+- The look-ahead now fits in a 1 ms step. An NMPC solve doesn't, so it can't run inside the 1 kHz timer. It could run in the main loop, planning from where the arm will be 10 ms later. That is not written.
+- The tuned gains look 0.5 s ahead. The fast look-ahead would then need 50 steps. It is fixed at 40, so change it if the tuned headers are used.
+- Keep the fields of `pendubot_state` the same in the normal build, because `mujoco/run_controllers.py` copies that struct by hand.
 
 Do not change the finished MATLAB controllers, because the README results depend on them.
 
@@ -942,12 +942,14 @@ Hardware code, such as timers and pins, goes in separate files so the controller
 ### 9.2 C code on a simulated microcontroller
 Needs 9.1. Run the same C code on an emulated STM32F407 with Renode, which is free.
 
-**Only a small test exists.** Renode 1.16.1 runs the code on an emulated Cortex-M4 with STM32F407 addresses and prints over an emulated serial port. It uses its own platform file, `firmware/emulator_smoke_test/smoke.repl`. The torques were not compared with anything. The build and run commands are in `firmware/README.md`, and they need the Arm GNU toolchain (`arm-none-eabi-gcc`).
+**Done by Joyce, with the old constants. Repeat it with the new ones.** `firmware/emulator_replay/check.py` sends recorded states to the emulated chip and compares the torques with the C code on the computer. A rerun in the cloud with Renode 1.16.1 also passed. The build needs the Arm GNU toolchain (`arm-none-eabi-gcc`).
 
-**Next steps**
-1. Send recorded states to the emulated chip over serial and read back the torques.
-2. Call the controller from a 1 kHz timer.
-3. Compare the torques with the MATLAB values.
+| Test, old constants | Passed | Largest torque error |
+|---|---|---|
+| States sent over serial, all four controllers | 42 of 42 | 0.0014 N·m in the cloud, 0.022 N·m on Joyce's Mac |
+| Controller called from a 1 kHz timer, without NMPC | 36 of 36 | 6e-7 N·m in the cloud, 8e-7 N·m on Joyce's Mac |
+
+This replays recorded states. The chip doesn't control a simulated arm in a loop.
 
 There is no encoder, speed estimate, motor, emergency stop or serial command code yet. Use `pcb/PIN_MAP.md` when writing any.
 
@@ -995,10 +997,10 @@ simscape_video          % saves results/simscape_swingup.mp4
 
 | Check | Result | Limit |
 |---|---|---|
-| 2 s fall, solid-bar masses, largest angle difference | 5.0e-7 rad | 1e-4 |
-| 2 s fall, CAD masses, largest angle difference | 2.8e-6 rad | 1e-4 |
-| LQR swing-up, first 1 s, largest angle difference | 2.1e-7 rad | 1e-3 |
-| LQR swing-up, time to stay within 2 deg | 2.284 s in both | 0.02 s apart |
+| 2 s fall, solid-bar masses, largest angle difference | 1.1e-6 rad | 1e-4 |
+| 2 s fall, CAD masses, largest angle difference | 2.0e-8 rad | 1e-4 |
+| LQR swing-up, first 1 s, largest angle difference | 1.3e-6 rad | 1e-3 |
+| LQR swing-up, time to stay within 2 deg | 2.271 s in both | 0.02 s apart |
 
 The other three checks are the final angle, the torque limit and the final mode. The limits are test choices.
 
@@ -1021,24 +1023,24 @@ pip install cadquery gmsh scikit-fem meshio scipy matplotlib
 python cad/link_fea.py          # finite elements, link_fea.csv and link_fea.png
 ```
 
-**Loads.** The worst case is a fall from 5 deg with the motor off, not the swing-up. The elbow force is 67.5 N in the fall and at most 17.4 N in a swing-up.
+**Loads.** The worst case is a fall from 5 deg with the motor off, not the swing-up. The elbow force is 47.7 N in the fall and at most 23.8 N in a swing-up.
 
 | Largest load on link 1 | Solid-bar masses | CAD masses |
 |---|---|---|
-| Pull along the link | 83.1 N | 45.9 N |
-| Bending in the plane of motion | 3.01 N·m | 2.95 N·m |
-| Bending out of the plane | 0.97 N·m | 0.54 N·m |
-| Twist | 0.16 N·m | 0.15 N·m |
+| Pull along the link | 57.9 N | 68.4 N |
+| Bending in the plane of motion | 3.02 N·m | 2.91 N·m |
+| Bending out of the plane | 0.68 N·m | 0.68 N·m |
+| Twist | 0.12 N·m | 0.13 N·m |
 
 **Stress at the middle of link 1.** The hand and finite element results agree to every digit shown:
 
 | | Solid-bar masses | CAD masses |
 |---|---|---|
-| Pull | 0.26 MPa | 0.14 MPa |
-| Bending in the plane | 1.10 MPa | 1.08 MPa |
-| Bending out of the plane | 2.84 MPa | 1.60 MPa |
-| **Peak, at a screw hole, finite elements only** | **11.3 MPa** | **6.6 MPa** |
-| Share of the 240 MPa yield strength | About 1/21 | About 1/36 |
+| Pull | 0.18 MPa | 0.21 MPa |
+| Bending in the plane | 1.11 MPa | 1.07 MPa |
+| Bending out of the plane | 2.01 MPa | 2.00 MPa |
+| **Peak, at a screw hole, finite elements only** | **8.1 MPa** | **8.2 MPa** |
+| Share of the 240 MPa yield strength | About 1/30 | About 1/29 |
 
 The last mesh refinement changed the solid-bar peak by about 1%.
 
@@ -1120,48 +1122,41 @@ Build the C library again after every change in `firmware/src/`.
 
 | Check | Result, cloud run | Limit |
 |---|---|---|
-| Accelerations, 1000 random states and torques | Largest relative error 7.9e-10 | 1e-6 |
-| 2 s free fall from `[0.3; 0.2; 0; 0]`, final state | Largest error 7.8e-8 rad or rad/s | 1e-5 |
+| Accelerations, 1000 random states and torques | Largest relative error 7.8e-10 | 1e-6 |
+| 2 s free fall from `[0.3; 0.2; 0; 0]`, final state | Largest error 2.0e-7 rad or rad/s | 1e-5 |
 
 The check also fails when it should: a mass that is wrong by 0.01% is caught.
 
 ### 13.3 Run the controllers in it
-**Done with the draft C code. Repeat it after 9.1 is finished.** The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built in `mujoco/README.md`. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
+**Done, and repeated on 2026-12-29** with Joyce's finished C code and the new default gains. That run used a gains header made in Python, so repeat it once more if `export_gains` in MATLAB gives different numbers. The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built in `mujoco/README.md`. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
 
 Each 1 ms step reads `x` from `qpos` and `qvel`, gets the torque from the C code, sets `data.ctrl[0]` and calls `mj_step` once. The push is `data.qfrc_applied[1] = 0.05` for 0.1 s, the same joint 2 torque as in `run_case.m`.
 
-Time to stay within 2 deg. MuJoCo is the cloud run, MATLAB is from the README:
+Time to stay within 2 deg, MuJoCo from the cloud run:
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Swing-up, MuJoCo | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
-| Swing-up, MATLAB | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
-| Push, MuJoCo | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
-| Push, MATLAB | 0.75 s | 2.04 s | 0.77 s | 0.75 s |
+| Swing-up, MuJoCo | 2.27 s | 5.32 s | 1.88 s | 1.41 s |
+| Swing-up, MATLAB | 2.27 s | 5.32 s | 1.88 s | 1.41 s |
+| Push, MuJoCo | 0.76 s | 2.04 s | 0.79 s | 0.77 s |
+| Push, MATLAB | 0.76 s | 2.04 s | 0.79 s | 0.77 s |
 
-- `check_lqr.py` runs LQR from a 5 deg start in plain Python. It settled in 0.868 s, and the README says 0.87 s.
+- `check_lqr.py` runs LQR from a 5 deg start in plain Python. It settled in 0.88 s, the same as MATLAB.
 - A check passes if the time is within 0.05 s of MATLAB, the controller ends in balance mode and the torque stays within 3 N·m.
 - The times match because MuJoCo was given the same masses, friction and step as MATLAB. That supports the equations and the code. It does not show how a real arm would behave.
 
 ### 13.4 Record a video
-**Done with the draft C code. Record it again after 9.1 is finished.** `python mujoco/record_video.py` saves `results/mujoco_swingup.mp4`. It checks the swing-up times against MATLAB first and saves nothing if they don't match.
+**Done, and recorded again on 2026-12-29** with Joyce's finished C code and the new default gains. `python mujoco/record_video.py` saves `results/mujoco_swingup.mp4`. It checks the swing-up times against MATLAB first and saves nothing if they don't match.
 
-The video is 11.5 s in real time. All four controllers run side by side: swing-up, balance, then a 0.05 N·m push on joint 2 from 8.0 to 8.1 s. The video says that it is a simulation with assumed values and draft C code.
+The video is 11.5 s in real time. All four controllers run side by side: swing-up, balance, then a 0.05 N·m push on joint 2 from 8.0 to 8.1 s. The video says that it is a simulation with assumed values.
 
-Times in the recorded runs, from the cloud:
-
-| | LQR | PID | Fuzzy | NMPC |
-|---|---|---|---|---|
-| Swing-up, within 2 deg from | 2.28 s | 5.39 s | 1.32 s | 2.01 s |
-| After the push ends | 0.75 s | 2.10 s | 0.77 s | 0.75 s |
-
-PID takes 2.10 s instead of the 2.04 s in 13.3, because here the push comes at the end of one continuous run, not from a start at rest.
+The swing-up times are the same as in 13.3. After the push, PID takes 2.08 s instead of the 2.04 s in 13.3, because it is still settling from the swing-up.
 
 ---
 
 ## 14. Reinforcement learning controller
 
-**Wesley's part. 14.1 to 14.3 are done, in ideal conditions. Next: 14.4.** A fifth controller that learned by trial and error in the MuJoCo model. One small network swings the arm up and balances it. It uses no equations, no LQR and no switching rule. `rl/README.md` has the full settings, the reward and the commands.
+**Wesley's part, done.** A fifth controller that learned by trial and error in the MuJoCo model. One small network swings the arm up and balances it. It uses no equations, no LQR and no switching rule. `rl/README.md` has the full settings, the reward and the commands.
 
 ### 14.1 Training setup
 **Done.** `rl/pendubot_env.py` is a Gymnasium environment around `mujoco/pendubot.xml`.
@@ -1215,60 +1210,76 @@ In MATLAB, `load_network('swingup_seed1')` reads a network and `rl_torque(x, net
 
 | | LQR | PID | Fuzzy | NMPC | RL, seeds 1 / 2 / 3 |
 |---|---|---|---|---|---|
-| Starts near upright, of 100 | 72 | 75 | 72 | 80 | 100 / 100 / 100 |
-| Median time | 1.06 s | 3.30 s | 1.08 s | 1.05 s | 0.82 / 0.83 / 0.82 s |
-| Swing-ups, of 50 | 50 | 50 | 50 | 49 | 50 / 50 / 50 |
-| Median time | 2.32 s | 5.06 s | 2.70 s | 2.53 s | 0.93 / 0.94 / 0.99 s |
-| 5 deg start | 0.87 s | 2.53 s | 0.91 s | 0.87 s | 0.51 / 0.57 / 0.40 s |
-| Push, after it ends | 0.75 s | 2.04 s | 0.77 s | 0.75 s | 0.40 / 0.41 / 0.28 s |
-| One hanging swing-up | 2.28 s | 5.39 s | 1.32 s | 2.01 s | 0.98 / 1.05 / 1.00 s |
+| Starts near upright, of 100 | 67 | 70 | 68 | 76 | 100 / 100 / 100 |
+| Median time | 1.04 s | 3.14 s | 1.04 s | 1.07 s | 0.93 / 0.96 / 0.91 s |
+| Swing-ups, of 50 | 50 | 50 | 50 | 50 | 50 / 50 / 50 |
+| Median time | 2.12 s | 5.34 s | 1.84 s | 1.44 s | 0.97 / 0.99 / 1.00 s |
+| 5 deg start | 0.88 s | 2.47 s | 0.92 s | 0.88 s | 0.49 / 0.57 / 0.40 s |
+| Push, after it ends | 0.76 s | 2.04 s | 0.79 s | 0.77 s | 0.39 / 0.40 / 0.27 s |
+| One hanging swing-up | 2.27 s | 5.32 s | 1.88 s | 1.41 s | 0.98 / 1.02 / 0.97 s |
 
-The slowest of the 150 swing-ups took 1.11 s. The Python run in MuJoCo and on the MATLAB equations gave the same numbers, so the network did not only learn MuJoCo.
+The slowest of the 150 swing-ups took 1.14 s.
 
 **State these limits next to the table:**
-- Ideal conditions only. The realistic tests are 14.4.
-- It trained on random starts from the same or slightly wider ranges than this test, though never on the test starts. The other four were not tuned for these starts.
+- It was trained without elbow friction, and not trained again after the friction was added.
+- Ideal conditions only. The realistic tests are in 14.4.
+- It trained on random starts from the same or slightly wider ranges than this test, though never on the test starts. The other four use their default gains.
 - In the starts near upright, the other four may only use their balance controller. The network has one rule for everything, so it can also make swing-up moves, within the same 90 deg cutoff.
-- Its steady error is 0.019 to 0.050 deg. LQR reaches about 4e-6 deg.
+- Its steady error is 0.019 to 0.050 deg. LQR reaches about 4e-6 deg, PID 0.47 deg.
 - Masses, friction and the 3 N·m limit are assumed.
 
 Files in `results/`: `rl_standard.csv`, `rl_starts.csv` and `rl_comparison.png`.
 
 ### 14.4 Run it through the section 8 tests
-**Started, no results yet.** Test all three trained networks, without training again, with the same settings and starts as the other four:
-1. Sensor noise, encoders and the motor model, as in 8.1 and 8.2.
-2. Torque delay and dry friction, as in 8.3.
-3. Everything at once, as in 8.4, and wrong parameters, as in 8.5.
+**Done in Wesley's MATLAB.** `section8_rl`, run from `rl/`, takes 11 minutes. `section8_rl(true)` only checks that it runs. It tests all three networks, without training again, with the same settings, starts and noise seeds as the other four. The network gets the estimated state and holds each torque for 10 ms.
 
-How to connect it:
-- `run_case_real.m` only knows the four controllers, so the network needs its own version or a new option there. Leave the results of the other four unchanged.
-- Give the network the **estimated** state, not the true one, and hold each torque for 10 ms.
-- With every effect off, it must give the same run as `run_case_rl.m`. Test that first.
-- Use the same noise seeds as in section 8, and judge by the true angles.
+"Settled" means within 2 deg for at least the last 0.5 s. "Up" means within 20 deg at the end.
 
-Report every seed, and also where the network does worse than the other four.
+| Test | RL, seeds 1 / 2 / 3 | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| All effects at once, near upright, of 100 | 100 / 100 / 100 | 66 | 70 | 66 | 71 |
+| All effects at once, swing-ups, of 50 | 50 / 50 / 50 | 50 | 50 | 49 | 50 |
+| Median swing-up time then | 0.99 / 1.02 / 1.10 s | 2.16 s | 5.55 s | 1.67 s | 1.51 s |
+| Recovery map, of 441 | 441 / 441 / 441 | 179 | 191 | 181 | 201 |
+| Longest delay that settles | 8 / 7 / 8 ms | 9 ms | 8 ms | 8 ms | 9 ms |
+| Longest delay that stays up | 18 / 16 / 16 ms | 24 ms | 22 ms | 23 ms | 22 ms |
+| Arm up to 20% wrong, balance, of 100 | 97 / 95 / 95 | 100 | 100 | 100 | 100 |
+| Arm up to 20% wrong, swing-up, of 100 | 96 / 96 / 95 | 92 | 89 | 83 | 99 |
+| Arm up to 30% wrong, balance, of 100 | 85 / 79 / 85 | 98 | 100 | 98 | 98 |
+| Arm up to 30% wrong, swing-up, of 100 | 80 / 78 / 82 | 87 | 88 | 76 | 91 |
+| Noise 0.1 deg, simple filter, settled of 30 | 0 / 0 / 0 | 30 | 30 | 30 | 30 |
+| Noise 0.1 deg, Kalman filter, settled of 30 | 30 / 30 / 30 | 30 | 30 | 30 | 30 |
+| Noise 0.2 deg, Kalman filter, settled of 30 | 28 / 28 / 28 | 30 | 30 | 30 | 30 |
+| Noise 0.5 deg, Kalman filter, settled of 30 | 13 / 13 / 13 | 27 | 25 | 27 | 27 |
 
-**Done when:** the section 8 tables have a column for the learned controller, from Wesley's MATLAB.
+- **Better** at big disturbances and with everything at once.
+- **Worse** with late torque, when balancing a very different arm, and with noisy speeds. With the simple filter it stays up in every run at 0.05 and 0.1 deg, but never settles within 2 deg. With 20 ms delay, all 50 balance starts fall.
+- **Dry friction:** it settles in every run up to 2 mN·m per joint. At 3 mN·m, seed 2 settles in 21 of 50 balance starts and the other seeds in none, but all stay up.
+- **Encoders:** all 20 runs settle at 8000 counts with the Kalman filter, and 17 / 20 / 17 of 20 at 1024 counts.
+- **Motor model:** 80 of 80 runs work for every seed.
+- With all effects on, the slowest swing-up is 1.2 / 9.3 / 6.0 s, so a few runs settle late.
+
+Files in `results/`: `rl_section8.csv`, `rl_section8_log.txt`, `rl_section8.png` and `rl_recovery_map.png`.
 
 ---
 
 ## 15. Web demo
 
-**Done.** The new version is live in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
+**Done, but the live site needs an update.** `web/` has the new friction, swing-up gains and a 30 deg lean. The live site still has the older model until Wesley installs the new version. The demo is in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
 
 ### 15.1 Match it to the final controllers
-**Done.** `web/pendubot.js` is a JavaScript version of the controllers and the switching rule in `matlab/`. New controls: a push on link 2 (0.05 N·m for 0.1 s), a 32 deg lean, and an extra tip mass of 0, 0.05, 0.1 or 0.2 kg.
+**Done.** `web/pendubot.js` is a JavaScript version of the controllers and the switching rule in `matlab/`. New controls: a push on link 2 (0.05 N·m for 0.1 s), a 30 deg lean, and an extra tip mass of 0, 0.05, 0.1 or 0.2 kg.
 
 ```bash
 node web/tests/check.cjs          # the standard tests, needs Node.js
 node web/tests/check.cjs --all    # also the many-start tests
 ```
 - **Standard tests:** all four controllers match the MATLAB times to the millisecond.
-- **Many starts:** every count matches except NMPC near upright, with 81 instead of 80 of 100. A few of those starts flip with rounding-size changes. The README keeps 80, the MATLAB number.
+- **Many starts:** every count matches except NMPC with an unknown tip mass, which is one start off at 0.05, 0.1 and 0.2 kg (33, 30 and 24 instead of 32, 31 and 23 of 50). A few starts flip with rounding-size changes. The docs keep the MATLAB numbers.
 - If a controller in `matlab/` changes, change `web/pendubot.js` too and run the check again.
 
 ### 15.2 Test it and publish
-**Done.** Wesley published it, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as the README: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
+**Done.** Wesley published it, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as MATLAB with the older model: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
 
 If the demo changes, `web/PROMPT.md` has the installation steps for an LLM working in the portfolio repo, and `web/preview.html` shows how it should look. Wesley publishes it.
 
@@ -1330,14 +1341,34 @@ Add each part when it is finished and checked, not before:
 Do 18.1 before finishing the poster, slides and report, because they need its results. 18.2 to 18.4 come after everything except sections 19 and 20.
 
 ### 18.1 Tune the controllers and rerun the comparison
-**Tuned gains found, not tested in Wesley's MATLAB yet.** They were found with a fast copy of the MATLAB model, on starts that are not the 150 test starts. So there are no official tuned results yet.
+**Done in Wesley's MATLAB** with `compare_tuned`, about 33 minutes. It ran the default and tuned gains on the same tests. Default to tuned:
 
-- **Next:** `compare_tuned` runs in Wesley's MATLAB as part of `rerun_all`. On its own it takes 15 to 20 minutes. It runs the default gains from `controller_params.m` and the tuned gains on the same tests, plus 100 fast random starts per controller (any angles, up to 10 and 20 rad/s, 15 s), and saves `tuned_standard.csv`, `tuned_starts.csv`, `tuned.mat` and `tuned.png` in `results/`. No older result is changed.
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Balanced, starts near upright, of 100 | 67 to 66 | 70 to 69 | 68 to 66 | 76 to 83 |
+| Median time | 1.04 to 1.00 s | 3.14 to 1.02 s | 1.04 to 0.99 s | 1.07 to 0.92 s |
+| Swing-ups near hanging, median time | 2.12 to 1.70 s | 5.34 to 2.98 s | 1.84 to 1.78 s | 1.44 to 1.42 s |
+| Swing-ups from 100 fast random starts, median time | 2.51 to 2.33 s | 5.21 to 2.78 s | 2.49 to 2.27 s | 2.01 to 1.42 s |
+| Swing-ups with the arm up to 30% different, of 50 | 43 to 48 | 45 to 50 | 36 to 41 | 46 to 46 |
+| Still up with torque 20 ms late, of 50 balance starts | 23 to 24 | 36 to 32 | 23 to 22 | 32 to 17 |
+| All effects on, balanced, of 100 | 66 to 65 | 70 to 69 | 66 to 66 | 71 to 80 |
+| All effects on, swing-ups settled, of 50 | 50 to 50 | 50 to 50 | 49 to 49 | 50 to 50 |
+| All effects on, balance, torque travel | 183 to 111 N·m | 181 to 93 N·m | 307 to 174 N·m | 174 to 132 N·m |
+| Most turns of link 2, 50 swing-ups near hanging | 1.2 to 1.2 | 1.1 to 1.1 | 2.0 to 5.6 | 0.6 to 0.8 |
+
+- All 50 hanging and all 100 fast starts settle with both sets. The fast starts are at any angle, at up to 10 and 20 rad/s, for 15 s.
+- Torque travel is the sum of all torque changes in a run, so smaller means smoother.
+- **What got worse:** LQR, PID and fuzzy balance one or two starts fewer. NMPC copes much worse with 20 ms delay. Fuzzy can spin link 2 more, up to 15 turns with all effects on, and one of its 50 swing-ups there falls instead of staying up.
+- Nothing settles within 2 deg with 20 ms delay, with either set. That row counts arms that are still up.
+- **Method, state it next to the results:** a computer search in a fast copy of the model, on other starts from the same ranges. The 150 test starts were also run twice in that copy before the tuned gains were fixed.
+
+Files in `results/`: `tuned_standard.csv`, `tuned_starts.csv`, `tuned.mat` and `tuned.png`.
+
 - **The tuned gains** are in `controller_params_tuned.m`, a separate set for each controller. All four share one tuned swing-up, which differs from the default one on purpose, because fuzzy with its default balance gains did much worse on it in the fast copy (not a MATLAB result). All values are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).
-- **Elbow friction:** `b2` is 0.0014 N·m·s/rad, an assumption, in both sets. The 6.1 results so far are from before that, with `b2` = 0.
+- **Elbow friction:** `b2` is 0.0014 N·m·s/rad, an assumption, in both sets.
 - **The default gains** are in `controller_params.m`. The balance gains came from the portfolio demo or were a first choice. The swing-up gains were made gentler on 2026-12-29. So 6.1 shows these settings, not the best each controller can do.
 
-The steps, for this tuning or a later one:
+The steps, for a later tuning:
 
 **Choose what to improve**
 1. Decide what "better" means and write it down before tuning. For example: more starts saved, faster settling, or less torque. A faster controller usually needs more torque.
@@ -1405,7 +1436,7 @@ A short product-launch style video of the project. Make it after section 18, bec
 
 ### 19.1 Script and shot list
 1. Ask the user for the length, where it will be shown, and whether they want music or a voiceover.
-2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 32 deg lean where LQR falls, results, then the repo link.
+2. Write a script with one line per shot. A simple order is: the problem, swing-up, the four controllers side by side, NMPC saving a 30 deg lean where LQR falls, results, then the repo link.
 3. Footage to use: videos in `results/`, CAD images in `cad/images/`, and anything from sections 8 to 16.
 4. Get the user's approval of the script before making anything.
 
@@ -2051,7 +2082,7 @@ fprintf('%s  Energy drift %.2g J (limit 1e-06)\n', words{ok+1}, max(abs(E - E(1)
 kinds  = {'lqr', 'pid', 'fuzzy', 'nmpc'};
 tests  = {'5 deg start', 'Swing-up'};
 starts = {p.x0_balance, p.x0_hang};  T = [4 7];
-expect = [0.87 2.53 0.91 0.87; 2.28 5.39 1.32 2.01];        % from the original computer [s]
+expect = [0.88 2.47 0.92 0.88; 2.27 5.32 1.88 1.41];        % from the original computer [s]
 for j = 1:2
     for i = 1:4
         r = run_case(kinds{i}, starts{j}, T(j), 0, p, p, c, j == 2);

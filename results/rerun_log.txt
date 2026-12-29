@@ -868,3 +868,29 @@ PASS  Shot 8: "It recovers." is true for all four
 PASS  Shot 9: "Only NMPC stands." is true
 FAIL  Shot 10: 199 of 200 swing up
 Saved the motions in /Users/wesleyhon/Documents/Pendubot/matlab/../video/motion
+
+===== export_video_motions =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+swing-up     lqr              2.27 s
+swing-up     pid              5.32 s
+swing-up     fuzzy            1.88 s
+swing-up     nmpc             1.41 s
+push         lqr              0.76 s
+push         pid              2.04 s
+push         fuzzy            0.79 s
+push         nmpc             0.77 s
+30 deg lean  lqr               NaN s
+30 deg lean  pid               NaN s
+30 deg lean  fuzzy             NaN s
+30 deg lean  nmpc             0.96 s
+swing-up     learned_seed1    0.98 s
+200 realistic swing-ups. This is the slow part.
+lqr    50 of 50 worked, 0.2 min so far
+pid    50 of 50 worked, 0.4 min so far
+fuzzy  49 of 50 worked, 0.6 min so far
+nmpc   50 of 50 worked, 2.6 min so far
+PASS  Shots 7 and 11: every arm swings up
+PASS  Shot 8: "It recovers." is true for all four
+PASS  Shot 9: "Only NMPC stands." is true
+FAIL  Shot 10: 199 of 200 swing up
+Saved the motions in /Users/wesleyhon/Documents/Pendubot/matlab/../video/motion

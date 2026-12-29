@@ -217,3 +217,36 @@ Friction [mN m]            Balance starts          Swing-ups
                         2 deg       Up     2 deg       Up
      0 mN m  LQR        33/50    33/50     20/20    20/20
      0 mN m  PID        34/50    34/50     20/20    20/20
+     0 mN m  Fuzzy      33/50    33/50     20/20    20/20
+     0 mN m  NMPC       38/50    38/50     20/20    20/20
+   0.5 mN m  LQR        33/50    33/50     20/20    20/20
+   0.5 mN m  PID        34/50    34/50     20/20    20/20
+   0.5 mN m  Fuzzy      33/50    33/50     20/20    20/20
+   0.5 mN m  NMPC       36/50    36/50     20/20    20/20
+     1 mN m  LQR        33/50    33/50     20/20    20/20
+     1 mN m  PID        19/50    34/50     20/20    20/20
+     1 mN m  Fuzzy      33/50    33/50     20/20    20/20
+     1 mN m  NMPC       37/50    37/50     20/20    20/20
+     2 mN m  LQR        33/50    33/50     20/20    20/20
+     2 mN m  PID        12/50    34/50      0/20    20/20
+     2 mN m  Fuzzy      32/50    32/50     20/20    20/20
+     2 mN m  NMPC       37/50    37/50     20/20    20/20
+     3 mN m  LQR         0/50    33/50      0/20    20/20
+     3 mN m  PID         0/50    34/50      0/20    20/20
+     3 mN m  Fuzzy       0/50    32/50      0/20    20/20
+     3 mN m  NMPC        0/50    37/50      0/20    20/20
+     5 mN m  LQR         0/50    33/50      0/20    20/20
+     5 mN m  PID         0/50    34/50      0/20    20/20
+     5 mN m  Fuzzy       0/50    32/50      0/20    20/20
+     5 mN m  NMPC        0/50    35/50      0/20    20/20
+    10 mN m  LQR         0/50    32/50      0/20    20/20
+    10 mN m  PID         0/50    33/50      0/20    20/20
+    10 mN m  Fuzzy       0/50    32/50      0/20    20/20
+    10 mN m  NMPC        0/50    37/50      0/20    20/20
+    20 mN m  LQR         0/50    10/50      0/20     5/20
+    20 mN m  PID         0/50     0/50      0/20     0/20
+    20 mN m  Fuzzy       0/50     7/50      0/20    14/20
+    20 mN m  NMPC        0/50     4/50      0/20     8/20
+
+Saved friction.png, friction.csv and friction.mat in results.
+===== check_friction finished in 11.8 min =====
