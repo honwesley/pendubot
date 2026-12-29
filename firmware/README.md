@@ -94,3 +94,60 @@ It writes `out.txt`: 12 pairs of lines, the instruction count and the torque, bo
 4. Send the recorded states to the emulated chip over serial, step on a 1 kHz timer, and compare the torques.
 
 Match the pin map and motor driver to the board in section 10 before writing any drivers. The board plan is an STM32F407VGT6.
+
+
+## Section 9 validation update
+
+- MATLAB gains regenerated and all eight host comparison tests passed on Mac.
+- All four C controllers passed nominal swing-up validation.
+- All 240 randomized look-ahead simulations passed.
+- Prefix reuse produced bit-identical results on 240 NMPC
+  reference states and the nominal closed-loop trajectory.
+- Reduced NMPC iterations from three to one.
+- One-iteration NMPC passed 20/20 randomized starts.
+
+| NMPC metric | Three iterations | One iteration |
+|---|---:|---:|
+| Nominal settling (s) | 2.003 | 2.027 |
+| Median random settling (s) | 2.251 | 2.195 |
+| Worst random settling (s) | 4.432 | 4.640 |
+| Mean RMS torque (Nm) | 0.738672 | 0.706695 |
+
+Renode NMPC capture instruction-equivalent counts:
+
+| Build | Count |
+|---|---:|
+| Original | 5171523 |
+| Fast look-ahead | 4951296 |
+| Prefix reuse | 3836511 |
+| One iteration | 1453662 |
+
+Total reduction: approximately 71.9%.
+
+Optional optimizations are controlled by PB_FAST_LOOKAHEAD,
+PB_MEDIUM_LOOKAHEAD, PB_NMPC_REUSE_PREFIX and PB_NMPC_ONE_ITER.
+Default controller behavior remains unchanged. The optimized
+look-ahead variants change the effective predicted PID integration rate.
+
+Run final validation:
+
+    python3 host/check_push.py
+    python3 emulator_replay/check.py
+
+UART replay uses 28-byte little-endian input frames and four
+hexadecimal output words: torque, mode, timer tick and DWT count.
+The timer variant uses a 1 kHz SysTick interrupt to process
+available recorded frames. NMPC is excluded from synchronous
+timer execution due to computational cost.
+
+Limitations: emulator counts are not measured hardware cycles.
+This is a recorded-state smoke test, not continuous closed-loop
+hardware control. Physical timing, motor and encoder validation
+remain outstanding. Linux NMPC reference error exceeded the
+provisional 0.03 Nm tolerance; the threshold has not been relaxed.
+UART and timer replay passed local Renode validation on macOS.
+Serial: 42/42 frames, maximum torque error 0.021939516 Nm.
+Timer: 36/36 frames, maximum torque error 8.3446503e-7 Nm.
+Maximum timer emulated count: 80472.
+Single-precision serial validation passed with -ffp-contract=off.
+No tolerance increase or double-precision fallback was required.

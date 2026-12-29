@@ -20,25 +20,25 @@
 #undef  PB_NUM
 #define PB_NUM(x) (x)
 
-static void plant(const double x[4], double tau, double xd[4])
+static void plant(const double x[4], double tau, double disturbance, double xd[4])
 {
     double s2 = sin(x[1]), c2 = cos(x[1]), s12 = sin(x[0] + x[1]);
     double m11 = PB_A + PB_D + 2*PB_H*c2, m12 = PB_D + PB_H*c2, det = m11*PB_D - m12*m12;
     double w1 = tau + PB_H*s2*(2*x[2]*x[3] + x[3]*x[3]) + PB_PG*sin(x[0]) + PB_SG*s12 - PB_B1*x[2];
-    double w2 = -PB_H*s2*x[2]*x[2] + PB_SG*s12 - PB_B2*x[3];
+    double w2 = disturbance - PB_H*s2*x[2]*x[2] + PB_SG*s12 - PB_B2*x[3];
     xd[0] = x[2];
     xd[1] = x[3];
     xd[2] = (PB_D*w1 - m12*w2)/det;
     xd[3] = (m11*w2 - m12*w1)/det;
 }
 
-static void plant_step(double x[4], double tau, double h)
+static void plant_step(double x[4], double tau, double disturbance, double h)
 {
     double k[4][4], y[4];
     static const double a[4] = { 0, 0.5, 0.5, 1 };
     for (int s = 0; s < 4; s++) {
         for (int i = 0; i < 4; i++) y[i] = x[i] + (s ? h*a[s]*k[s-1][i] : 0);
-        plant(y, tau, k[s]);
+        plant(y, tau, disturbance, k[s]);
     }
     for (int i = 0; i < 4; i++) x[i] += h/6*(k[0][i] + 2*k[1][i] + 2*k[2][i] + k[3][i]);
 }
@@ -73,7 +73,10 @@ int main(int argc, char **argv)
         fclose(in);
         return fclose(out) != 0;
     }
-    if (argc == 9 && !strcmp(argv[1], "sim")) {
+    if ((argc == 9 || argc == 12) && !strcmp(argv[1], "sim")) {
+        double push_start = argc == 12 ? atof(argv[9]) : 0;
+        double push_end = argc == 12 ? atof(argv[10]) : 0;
+        double push_tau = argc == 12 ? atof(argv[11]) : 0;
         FILE *out = open_or_die(argv[8], "wb");
         double x[4], row[7];
         long n = lround(atof(argv[3])/PB_TS);
@@ -85,7 +88,8 @@ int main(int argc, char **argv)
             row[5] = control(x, &s);
             row[6] = s.mode;
             fwrite(row, sizeof row[0], 7, out);
-            plant_step(x, row[5], PB_TS);
+            double d = row[0] >= push_start && row[0] < push_end ? push_tau : 0;
+            plant_step(x, row[5], d, PB_TS);
         }
         return fclose(out) != 0;
     }
