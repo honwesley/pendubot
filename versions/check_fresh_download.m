@@ -61,7 +61,7 @@ end
 here = tempname;  mkdir(here);  fresh = fullfile(here, 'pendubot');
 [st, txt] = system(sprintf('git clone --depth 1 https://github.com/honwesley/pendubot.git "%s" 2>&1', fresh));
 if st ~= 0, error('The download failed: %s', txt); end
-[~, commit] = system(sprintf('git -C "%s" log -1 --format="%%h %%s"', fresh));
+[~, commit] = system(sprintf('git --no-pager -C "%s" log -1 --format="%%h %%s"', fresh));
 
 oldPath = path;  oldDir = pwd;
 back = onCleanup(@() restore(oldPath, oldDir));

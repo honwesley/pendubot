@@ -6,7 +6,7 @@ Simulation and modeling only. Nothing gets built or bought.
 
 **New since 2026-12-29:** the model has elbow friction and a gentler swing-up. All MATLAB results are redone. MuJoCo is redone too.
 
-**Done:** sections 2 to 15, 18.1 and 18.2. **Left:** 16, 17, 18.3, 18.4, 19 and 20.
+**Done:** sections 2 to 15 and 18.1 to 18.3. **Left:** 16, 17, 18.4, 19 and 20.
 
 **Who does what now**
 - **Joyce:** all your sections are done. If you haven't done section 1 on your computer yet, do that.
@@ -105,7 +105,7 @@ Sections 8 to 13 are all required and all done on a computer.
 **18. Final check and release** (Wesley)
 - ✅ 18.1 Tune the controllers and rerun the comparison
 - ✅ 18.2 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
-- 18.3 Run everything from a fresh download
+- ✅ 18.3 Run everything from a fresh download
 - 18.4 Tag version 1.0 on GitHub
 
 **19. Launch video** (Wesley)
@@ -114,4 +114,3 @@ Sections 8 to 13 are all required and all done on a computer.
 
 **20. Publish** (Wesley, always last)
 - 20.1 Portfolio: the video and the final write-up
-- 20.2 LinkedIn post with the video

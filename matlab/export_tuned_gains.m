@@ -4,7 +4,7 @@ function export_tuned_gains(outdir)
 %   export_tuned_gains(outdir)  writes somewhere else
 %
 % Each header has the same names and layout as firmware/src/pendubot_gains.h, which stays as it is.
-% There are four because each controller has its own K, P, Q, R, Vcatch, Vlose and look-ahead length.
+% There are four because each controller has its own K, P, Q, R, swing-up gains, Vcatch, Vlose and look-ahead length.
 % Run it again after any change to params.m or controller_params_tuned.m.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)

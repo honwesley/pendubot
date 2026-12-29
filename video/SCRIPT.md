@@ -1,10 +1,31 @@
 # Pendubot launch video script
 
-A 60-second ad in the style of a phone launch film, for LinkedIn and the portfolio. Fully animated in 3D, with music and a few big words. No voiceover. Built in `scene.py`, see [README.md](README.md). Only small test pictures so far.
+An ad in the style of a phone launch film, for the portfolio. Fully animated in 3D, with music and a few big words. No voiceover.
+
+**The final video is the 15-second one.** It's made from the pictures of the 60-second video, which is built in `scene.py`. See [README.md](README.md) for how to make each one.
+
+## The final 15-second video
+
+One continuous zoom with no cuts: every shot grows out of a spot in the one before. No small captions and no credit line. Made by `make_zoom.py`, with the music from `make_music_15s.py`.
+
+| Time | What you see | Big words | Music |
+|---|---|---|---|
+| 0 to 3 s | The arm swings up and stops upright | none | Quiet start |
+| 3 to 5 s | Every part floats apart, on white | **Every part, designed.** | The beat starts |
+| 5 to 7 s | Over the circuit board | **Its own circuit board.** | Same beat |
+| 7 to 10 s | Four arms let go at a steep lean, at half speed. Three fall, one stands up | **30° lean.** / **Only NMPC stands.** | Drops back at 7 s and rises, full beat from 9 s |
+| 10 to 13 s | 200 arms in rows | **Noise. Delay. Friction.** / **199 of 200 stand.** | Full beat |
+| 13 to 15 s | One last arm, balanced | **Pendubot** / Wesley Hon and Joyce Xu / honwesley.github.io/honwesley-portfolio | Last note |
+
+Times are when a shot fills the screen. The zoom into it starts about a second earlier. The facts behind the words are in the table at the end.
+
+There are two longer versions: 60 seconds (the full script below) and a 30-second cut of it, made by `make_short.py`.
+
+## The 60-second video
 
 **The idea:** treat the arm like a product being revealed. First its shape in the dark, then one huge swing, then what's inside it, then what it can survive. No graphs, no screen recordings, no tables.
 
-## Script
+### Shots
 
 | # | Time | What you see | Big words |
 |---|---|---|---|
@@ -22,7 +43,7 @@ A 60-second ad in the style of a phone launch film, for LinkedIn and the portfol
 | 12 | 52 to 56 s | A floating screen with the web demo on it. A cursor shoves the arm, and it stands back up. | **Try it yourself.** |
 | 13 | 56 to 60 s | One last arm, balanced, slow push-in. Final note, fade to black. | **Pendubot** / **It exists only in simulation.** / Wesley Hon and Joyce Xu / honwesley.github.io/honwesley-portfolio |
 
-**Small print:** like in a real ad, one small line sits at the bottom of the shots. "Simulated motion, assumed values" for the arm, and "Design only, not built" for shots 1, 5 and 6. The animation will look real, so this line matters.
+**Small print, 60-second video only:** like in a real ad, one small line sits at the bottom of the shots. "Simulated motion, assumed values" for the arm, and "Design only, not built" for shots 1, 5 and 6. The animation will look real, so this line matters. The 15-second video doesn't have it, so the text next to it on the portfolio should say that the arm is simulated.
 
 ## Look
 
@@ -30,7 +51,7 @@ A 60-second ad in the style of a phone launch film, for LinkedIn and the portfol
 - **Color:** blue anodized link 1, orange link 2, brushed metal joints. The 3D file has both links blue, so link 2 gets recolored.
 - **Camera:** always moving slowly, except when the arm stops. When it stops, everything stops.
 - **Words:** one short line at a time, huge, white, clean sans-serif. Each appears on a beat and is gone in under 2 seconds.
-- **Shape:** one tall 4:5 video, 1080 x 1350, for both places. Keep the important parts in the middle 1080 x 1080, so it can be cropped to a square. Check LinkedIn's preview before posting, because the guides I found disagree on whether it officially lists 4:5 for normal posts.
+- **Shape:** one tall 4:5 video, 1080 x 1350. The important parts are in the middle 1080 x 1080, so it can be cropped to a square.
 - **Cover image:** shot 3.
 - **Style only:** no Apple logo, product, font, footage or music. The screen in shot 12 is a plain one, not an iPhone.
 
@@ -48,7 +69,9 @@ A 60-second ad in the style of a phone launch film, for LinkedIn and the portfol
 
 ## Music
 
-**"Voltaic" by Kevin MacLeod**, a driving electronic track at 120 beats per minute, so every cut lands on a beat. It's cut to the video in `music.mp3`:
+**15-second video: "All The Fight Left" by [HoliznaCC0](https://freemusicarchive.org/music/holiznacc0/waves-of-nostalgia-2/all-the-fight-left/)**, electronic pop at 120 beats per minute. It's CC0, so it needs no credit.
+
+**30- and 60-second videos: "Voltaic" by Kevin MacLeod**, a driving electronic track at 120 beats per minute, so every cut lands on a beat. It's cut to the 60-second video in `music.mp3`:
 
 | Time | Music | Picture |
 |---|---|---|
@@ -59,7 +82,7 @@ A 60-second ad in the style of a phone launch film, for LinkedIn and the portfol
 | 42 s | Full beat again, the track's own finale | 200 arms |
 | 58 s | Last note | Names |
 
-It's free to use on LinkedIn and the portfolio, but it needs a credit. The credit line and the license are in [MUSIC.md](MUSIC.md).
+"Voltaic" needs a credit if one of those two videos is ever published. Both licenses and the credit line are in [MUSIC.md](MUSIC.md).
 
 ## Where each fact comes from
 

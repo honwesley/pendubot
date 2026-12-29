@@ -1,7 +1,7 @@
 function c = controller_params_tuned(p, kind)
 %CONTROLLER_PARAMS_TUNED  Tuned gains for one controller, section 18.1.
-%   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'. Each one has its own balance gains and switching limits.
-%   The four share one set of swing-up gains, which differs from the default set in controller_params.
+%   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'. Each one has its own balance gains, switching limits
+%   and swing-up gains. They were searched for the shortest settling time that keeps most of the robustness.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
@@ -14,9 +14,9 @@ function c = controller_params_tuned(p, kind)
 c = controller_params(p);
 c.kind = kind;
 t = tuned_values();
-s = t.swing;                              % shared energy swing-up
-c.kp = s(1);  c.kd = s(2);  c.ke = s(3);  c.kx = s(4);  c.kick = s(5);
 g = t.(kind);
+s = g.swing;                              % energy swing-up
+c.kp = s(1);  c.kd = s(2);  c.ke = s(3);  c.kx = s(4);  c.kick = s(5);
 c.Q = diag(g.Q);  c.R = g.R;              % K and P are recomputed from p
 [A, B] = pendubot_linearize(p);
 [c.K, c.P] = lqr(A, B, c.Q, c.R);
@@ -30,13 +30,16 @@ if isfield(g, 'K'), c.K = g.K; end         % NMPC only: the gain inside its pred
 end
 
 function t = tuned_values()
-% Search results, rounded. catch = [Vcatch, Vlose, Tpredict]. V uses each controller's own Q and R,
-% so its limits can't be compared between controllers.
-t.swing = [7 12 27 12 8];                                   % kp, kd, ke, kx, kick
-t.lqr   = struct('Q', [5 16 0.4 0.4],    'R', 2, 'catch', [30 53 0.5]);
-t.pid   = struct('Q', [5 16 0.4 0.4],    'R', 2, 'catch', [30 55 0.5], ...  % Q and R only set V here
-                 'pid', [1.8 1.6 16 2.0 0.2]);              % kp1, kd1, kp2, kd2, ki1
-t.fuzzy = struct('Q', [4 19 0.35 0.35],  'R', 2, 'catch', [55 55 0.5], 'scale', 30);
-t.nmpc  = struct('Q', [10 80 0.4 0.4],   'R', 6, 'catch', [180 450 0.5], ...
-                 'K', [-27 -25 -4.8 -2.6]);                 % inner gain, NOT recomputed from p
+% Search results, rounded. swing = [kp kd ke kx kick]. catch = [Vcatch Vlose Tpredict].
+% V uses each controller's own Q and R, so its limits can't be compared between controllers.
+t.lqr   = struct('Q', [15.2 12.9 0.25 0.464],   'R', 2, 'catch', [31.8 31.8 0.56], ...
+                 'swing', [3.44 16.8 232 17.5 3.26]);
+t.pid   = struct('Q', [6.43 11 0.292 0.201],    'R', 2, 'catch', [42.2 42.2 0.24], ...  % Q and R only set V here
+                 'swing', [22.1 18.5 77.9 15.1 13], ...
+                 'pid', [1.1 1.09 10.1 1.35 0.0679]);        % kp1, kd1, kp2, kd2, ki1
+t.fuzzy = struct('Q', [6 18.8 0.222 0.324],     'R', 2, 'catch', [75.3 75.3 0.64], ...
+                 'swing', [4.38 25.5 104 19.6 11.2], 'scale', 114);
+t.nmpc  = struct('Q', [14.2 93.2 0.355 0.583],  'R', 6, 'catch', [229 806 0.24], ...
+                 'swing', [7.09 11.6 35.2 7.69 4.27], ...
+                 'K', [-15.5 -17.4 -3.41 -2.05]);            % inner gain, NOT recomputed from p
 end

@@ -1,0 +1,462 @@
+MATLAB 26.2.0.3386108 (R2026b)
+Version on GitHub: WARNING: terminal is not fully functional
+Press RETURN to continue 
+e2e25d3 Finish section 9 with final gains, update report and docs[m
+
+===== quick_check =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+Torque limit: 3 N*m (assumption)
+
+PASS  Energy drift 1.2e-10 J (limit 1e-06)
+PASS  5 deg start lqr   0.88 s, expected 0.88 s
+PASS  5 deg start pid   2.47 s, expected 2.47 s
+PASS  5 deg start fuzzy 0.92 s, expected 0.92 s
+PASS  5 deg start nmpc  0.88 s, expected 0.88 s
+PASS  Swing-up    lqr   2.27 s, expected 2.27 s
+PASS  Swing-up    pid   5.32 s, expected 5.32 s
+PASS  Swing-up    fuzzy 1.88 s, expected 1.88 s
+PASS  Swing-up    nmpc  1.41 s, expected 1.41 s
+PASS  Simulink    lqr   2.27 s, expected 2.27 s
+
+10 of 10 checks passed.
+
+
+===== validate_plant =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Equilibria residual = 9.21e-15  (limit 1e-10)
+PASS  Energy drift over 10 s, no friction = 1.43e-10 J (limit 1e-06)
+PASS  Work balance error over 5 s = 2.45e-12 J (limit 1e-06)
+PASS  Hanging: peak link 1 deviation = 0.01 rad (limit 0.05)
+PASS  Upright: peak link 1 deviation = 5 rad (must exceed 1, it is unstable)
+PASS  Fall test: largest energy increase = 0 J (limit 1e-06)
+      Fall test energy: 1.3289 J at start, -1.1615 J at 10 s
+
+
+===== check_swingup =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Final angle error = 6.64e-10 deg (limit 0.1)
+      Inside 2 deg from t = 2.27 s, peak torque 3.00 N*m, mode switches 1
+
+
+===== check_random_starts =====
+Run  1 of 20: inside 2 deg from  1.78 s, switches 1
+Run  2 of 20: inside 2 deg from  2.18 s, switches 1
+Run  3 of 20: inside 2 deg from  2.21 s, switches 1
+Run  4 of 20: inside 2 deg from  1.62 s, switches 1
+Run  5 of 20: inside 2 deg from  1.68 s, switches 1
+Run  6 of 20: inside 2 deg from  1.85 s, switches 1
+Run  7 of 20: inside 2 deg from  2.07 s, switches 1
+Run  8 of 20: inside 2 deg from  1.85 s, switches 1
+Run  9 of 20: inside 2 deg from  1.90 s, switches 1
+Run 10 of 20: inside 2 deg from  2.04 s, switches 1
+Run 11 of 20: inside 2 deg from  2.19 s, switches 1
+Run 12 of 20: inside 2 deg from  2.14 s, switches 1
+Run 13 of 20: inside 2 deg from  1.95 s, switches 1
+Run 14 of 20: inside 2 deg from  2.28 s, switches 1
+Run 15 of 20: inside 2 deg from  2.12 s, switches 1
+Run 16 of 20: inside 2 deg from  2.53 s, switches 1
+Run 17 of 20: inside 2 deg from  2.54 s, switches 1
+Run 18 of 20: inside 2 deg from  2.02 s, switches 1
+Run 19 of 20: inside 2 deg from  1.93 s, switches 1
+Run 20 of 20: inside 2 deg from  2.02 s, switches 1
+
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Balanced in 20 of 20 runs
+      Median time 2.03 s, slowest 2.54 s, average switches 1.0
+
+
+===== check_lqr =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Linear model vs numerical derivative = 2.63e-10 (limit 0.0001)
+PASS  Controllable (0 = rank 4) = 0 (limit 0.5)
+PASS  Slowest closed-loop eigenvalue, real part = -3.85 (limit 0)
+      Open-loop eigenvalues:   -14.191   -5.088    5.053   13.034
+      Closed-loop, real parts: -172.786   -6.030   -6.030   -3.853
+      K = [-30.296  -26.197   -6.680   -3.503]
+
+Choice            Settle   Peak q1  Pulse q2   RMS tau  Max start
+Current           0.88 s 10.68 deg 10.57 deg 0.091 N*m     24 deg
+Less torque       0.88 s 10.88 deg 11.18 deg 0.079 N*m     23 deg
+More torque       0.88 s 10.59 deg 10.25 deg 0.104 N*m     24 deg
+Tighter angles    0.70 s 10.65 deg 10.77 deg 0.113 N*m     19 deg
+More damping      1.25 s 10.95 deg 10.26 deg 0.098 N*m     27 deg
+
+PASS  5 deg start: settling time [s] = 0.881 (limit 5)
+PASS  Pulse: recovery time [s] = 0.763 (limit 3.9)
+      5 deg start: peak 10.68 / 12.96 deg, torque peak 2.64, RMS 0.091 N*m
+      Pulse:       peak 7.19 / 10.57 deg, torque peak 0.27, RMS 0.059 N*m
+
+
+===== check_controllers =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+5 deg start
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       0.88 s   10.68 /  12.96 deg   2.64 N*m  0.091 N*m
+PASS  pid       2.47 s   11.10 /  13.30 deg   2.49 N*m  0.092 N*m
+PASS  fuzzy     0.92 s   10.60 /  12.75 deg   3.00 N*m  0.094 N*m
+
+Pulse
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       0.76 s    7.19 /  10.57 deg   0.27 N*m  0.059 N*m
+PASS  pid       2.04 s    8.05 /  10.91 deg   0.24 N*m  0.066 N*m
+PASS  fuzzy     0.79 s    7.11 /  10.43 deg   0.27 N*m  0.058 N*m
+
+Swing-up
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       2.27 s  180.00 /  79.10 deg   3.00 N*m  0.527 N*m
+PASS  pid       5.32 s  180.00 /  79.10 deg   3.00 N*m  0.516 N*m
+PASS  fuzzy     1.88 s  180.00 /  79.10 deg   3.00 N*m  0.366 N*m
+
+
+===== check_app =====
+PASS  lqr   swing-up:             same as run_case, settles at 2.27 s
+PASS  lqr   all settings changed: same as run_case, settles at 1.65 s
+PASS  pid   swing-up:             same as run_case, settles at 5.32 s
+PASS  pid   all settings changed: same as run_case, settles at 3.78 s
+PASS  fuzzy swing-up:             same as run_case, settles at 1.88 s
+PASS  fuzzy all settings changed: same as run_case, settles at 1.69 s
+PASS  nmpc  swing-up:             same as run_case, settles at 1.41 s
+PASS  nmpc  all settings changed: same as run_case, settles at 1.64 s
+
+8 of 8 checks passed.
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/app.png
+
+
+===== link_loads =====
+
+Masses: ASSUMPTION: solid-bar estimate, not measured
+  Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
+  lqr         23.8        27.6      24.3         3.018           0.320     0.119
+  pid         18.2        21.5      17.2         3.016           0.234     0.124
+  fuzzy        8.6        14.8       7.7         3.004           0.124     0.085
+  nmpc         9.5        12.8       5.6         2.636           0.098     0.095
+  fall        47.7        58.0      58.0         0.363           0.685     0.095
+  Largest of each, and the stress in the plain bar:
+  Pull or push              57.95 N       0.18 MPa
+  Bending, in plane         3.018 N*m     1.10 MPa
+  Bending, out of plane     0.685 N*m     2.01 MPa
+  Twist                     0.124 N*m     0.20 MPa (shear)
+  Combined, no holes      3.31 MPa, yield / stress = 73
+
+Masses: ESTIMATE from draft CAD with assumed parts, not measured
+  Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
+  lqr          9.7        16.5      10.0         2.909           0.108     0.105
+  fall        47.5        68.4      68.4         0.834           0.681     0.130
+  Largest of each, and the stress in the plain bar:
+  Pull or push              68.43 N       0.21 MPa
+  Bending, in plane         2.909 N*m     1.07 MPa
+  Bending, out of plane     0.681 N*m     1.99 MPa
+  Twist                     0.130 N*m     0.21 MPa (shear)
+  Combined, no holes      3.29 MPa, yield / stress = 73
+
+Saved link_loads.png, link_loads.csv and link_loads_runs.csv in results
+
+
+===== export_mujoco_reference =====
+Exported 1000 acceleration test cases.
+Reference dimensions: 1000 x 7
+Exported the LQR gain.
+
+
+Free-fall trajectory exported.
+Trajectory samples: 2001
+Final MATLAB state:
+    1.7361
+   -7.5855
+   -2.0861
+  -10.5526
+
+
+
+===== export_gains =====
+Wrote /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/firmware/matlab/../src/pendubot_gains.h
+
+
+===== test_simulink_plant =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Fall, Simulink vs ode45: max angle difference = 1.29e-07 rad (limit 0.001)
+PASS  Energy block difference = 0 J (limit 1e-09)
+PASS  Torque limit: asked for 10, applied 3 N*m
+
+
+===== test_closed_loop =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Final angle error [deg] = 6.64e-10 (limit 0.1)
+PASS  Peak torque over the limit [N*m] = 0 (limit 1e-09)
+PASS  Final mode is balance (0 = yes) = 0 (limit 0.5)
+PASS  Simulink vs MATLAB, first 1 s [rad] = 0 (limit 0.001)
+      Inside 2 deg from t = 2.27 s, mode switches 1
+
+
+===== test_lqr_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start: differs from MATLAB by 0 deg (limit 0.05), recovers in 0.88 s
+      Peak 10.68 / 12.96 deg, peak torque 2.64 N*m
+PASS  Pulse: differs from MATLAB by 0.0156 deg (limit 0.05), recovers in 0.76 s
+      Peak 7.19 / 10.57 deg, peak torque 0.27 N*m
+
+
+===== test_controllers_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start lqr   settles in  0.88 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  5 deg start pid   settles in  2.47 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  5 deg start fuzzy settles in  0.92 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Pulse       lqr   settles in  0.76 s, differs from MATLAB by 0.0156 deg (limit 0.05)
+PASS  Pulse       pid   settles in  2.04 s, differs from MATLAB by 0.0132 deg (limit 0.05)
+PASS  Pulse       fuzzy settles in  0.79 s, differs from MATLAB by 0.0152 deg (limit 0.05)
+PASS  Swing-up    lqr   settles in  2.27 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Swing-up    pid   settles in  5.32 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Swing-up    fuzzy settles in  1.88 s, differs from MATLAB by 0 deg (limit 0.05)
+
+
+===== test_nmpc_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start nmpc  settles in  0.88 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Pulse       nmpc  settles in  0.77 s, differs from MATLAB by 0.0157 deg (limit 0.05)
+PASS  Swing-up    nmpc  settles in  1.41 s, differs from MATLAB by 0 deg (limit 0.05)
+
+
+===== build_simscape_model =====
+[Warning: The model name 'pendubot_simscape' is shadowing another name in the MATLAB workspace or path.
+Type "which -all pendubot_simscape" at the command line to find the other uses of this name. You should
+change the name of the model to avoid problems.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('build_simscape_model', '/private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/simulink/build_simscape_model.m', 22)" style="font-weight:bold">build_simscape_model</a> (<a href="matlab: opentoline('/private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/simulink/build_simscape_model.m',22,0)">line 22</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('check_fresh_download', '/Users/wesleyhon/Documents/Pendubot/versions/check_fresh_download.m', 80)" style="font-weight:bold">check_fresh_download</a> (<a href="matlab: opentoline('/Users/wesleyhon/Documents/Pendubot/versions/check_fresh_download.m',80,0)">line 80</a>)] 
+Built /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/simulink/pendubot_simscape.slx with 38 CAD shapes
+
+
+===== test_simscape =====
+PASS  Fall, solid bar masses: largest angle difference [rad] = 1.06e-06 (limit 0.0001)
+PASS  Fall, CAD estimate masses: largest angle difference [rad] = 1.97e-08 (limit 0.0001)
+PASS  Swing-up: final angle error [deg] = 3.02e-13 (limit 0.1)
+PASS  Swing-up: torque over the limit [N*m] = 0 (limit 1e-09)
+PASS  Swing-up: final mode is balance (0 = yes) = 0 (limit 0.5)
+PASS  Swing-up: Simscape vs MATLAB, first 1 s [rad] = 1.35e-06 (limit 0.001)
+PASS  Swing-up: difference in time to stay within 2 deg [s] = 0 (limit 0.02)
+      Within 2 deg from 2.271 s in Simscape, 2.271 s in plain MATLAB
+      Peak torque 3.000 and 3.000 N*m
+
+
+===== check_nmpc =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes a few minutes.
+
+PASS  Prediction model vs pendubot_dynamics = 3.44e-15 (limit 1e-06)
+
+PASS  5 deg start settles in 0.88 s, peak 10.70 / 12.98 deg, torque peak 2.42, RMS 0.114 N*m
+PASS  Pulse       settles in 0.77 s, peak 7.22 / 10.58 deg, torque peak 0.27, RMS 0.076 N*m
+PASS  Swing-up    settles in 1.41 s, peak 180.00 / 79.10 deg, torque peak 2.64, RMS 0.411 N*m
+
+Start on link 1         LQR       NMPC
+    20 deg           1.15 s     1.16 s
+    25 deg            NaN s     1.15 s
+    28 deg            NaN s     1.10 s
+    30 deg            NaN s     0.96 s
+    32 deg            NaN s      NaN s
+    36 deg            NaN s      NaN s
+NaN means it did not settle in 2.5 s.
+
+Solve time: median 1.6 ms, worst 12.6 ms. A new plan is due every 10 ms.
+
+
+===== compare_controllers =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes several minutes.
+
+5 deg start, 5 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        0.88     10.68     12.96       0.00     4.1e-06      2.64    0.091
+PID        2.47     11.10     13.30       3.07        0.47      2.49    0.092
+Fuzzy      0.92     10.60     12.75       0.00     1.7e-05      3.00    0.094
+NMPC       0.88     10.70     12.98       0.00       4e-06      2.42    0.088
+
+Pulse, 5 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        0.76      7.19     10.57        NaN     0.00019      0.27    0.059
+PID        2.04      8.05     10.91        NaN        0.76      0.24    0.066
+Fuzzy      0.79      7.11     10.43        NaN     0.00049      0.27    0.058
+NMPC       0.77      7.22     10.58        NaN     0.00019      0.27    0.059
+
+Swing-up, 10 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        2.27    180.00     79.10        NaN     3.6e-12      3.00    0.527
+PID        5.32    180.00     79.10        NaN        0.11      3.00    0.516
+Fuzzy      1.88    180.00     79.10        NaN     1.5e-11      3.00    0.366
+NMPC       1.41    180.00     79.10        NaN     9.1e-14      2.64    0.318
+
+Balance only, starts near upright, 100 starts, 5 s each
+        Balanced  Median [s]  Slowest [s]  Switches   RMS tau [N m]
+LQR      67/100         1.04         1.31       0.0           0.171
+PID      70/100         3.14         4.27       0.0           0.178
+Fuzzy    68/100         1.04         1.24       0.0           0.173
+NMPC     76/100         1.07         1.72       0.0           0.183
+NMPC solve time on this computer: median 1.5 ms, worst 720.5 ms, over 10 ms in 1.2% of solves
+
+Swing-up, starts near hanging, 50 starts, 10 s each
+        Balanced  Median [s]  Slowest [s]  Switches   RMS tau [N m]
+LQR      50/50          2.12         2.67       1.0           0.539
+PID      50/50          5.34         5.65       1.0           0.517
+Fuzzy    50/50          1.84         2.66       1.0           0.326
+NMPC     50/50          1.44         1.85       1.0           0.318
+
+Saved 2 figures, 2 tables and comparison.mat in results.
+
+
+===== check_added_mass =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Tip-mass plant vs combined link = 5.68e-14 (limit 1e-09)
+Link 2 without the tip mass is 0.243 kg. This takes about 5 to 10 minutes.
+
+Tip mass           Balanced  Swing-ups Pulse rec. [s]    Pulse pk q2
+0.000 kg  LQR        33/50      20/20            0.76      10.57 deg
+0.000 kg  PID        34/50      20/20            2.04      10.91 deg
+0.000 kg  Fuzzy      33/50      20/20            0.79      10.43 deg
+0.000 kg  NMPC       38/50      20/20            0.77      10.58 deg
+0.050 kg  LQR        28/50      17/20            0.63       7.68 deg
+0.050 kg  PID        31/50      17/20            0.69       7.81 deg
+0.050 kg  Fuzzy      28/50      18/20            0.66       7.52 deg
+0.050 kg  NMPC       32/50      20/20            0.64       7.72 deg
+0.100 kg  LQR        26/50      20/20            0.52       6.13 deg
+0.100 kg  PID        29/50      19/20            0.61       6.15 deg
+0.100 kg  Fuzzy      26/50      17/20            0.54       5.94 deg
+0.100 kg  NMPC       31/50      12/20            0.52       6.19 deg
+0.200 kg  LQR        22/50       6/20            0.38       4.54 deg
+0.200 kg  PID        26/50       1/20            0.50       4.40 deg
+0.200 kg  Fuzzy      22/50       4/20            0.39       4.30 deg
+0.200 kg  NMPC       23/50       1/20            0.39       4.61 deg
+0.400 kg  LQR        16/50       1/20            0.21       3.22 deg
+0.400 kg  PID        22/50       0/20            0.34       2.96 deg
+0.400 kg  Fuzzy      16/50       0/20            0.20       2.91 deg
+0.400 kg  NMPC       16/50       0/20            0.21       3.31 deg
+
+Saved added_mass.png, added_mass.csv and added_mass.mat in results.
+
+
+===== compare_rl =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+5 deg start, 5 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.49     11.22     15.05       0.019      1.76    0.118
+Seed 2     0.57     10.84     14.07       0.048      2.02    0.122
+Seed 3     0.40     11.56     16.01        0.05      2.19    0.133
+
+Pulse, 5 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.39      7.09     12.16       0.019      0.41    0.064
+Seed 2     0.40      6.50     11.69       0.048      0.52    0.064
+Seed 3     0.27      7.34     13.66        0.05      0.50    0.071
+
+Swing-up, 10 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.98    180.00    123.42       0.019      2.84    0.300
+Seed 2     1.02    180.00    122.10       0.048      2.90    0.294
+Seed 3     0.97    180.00    123.88        0.05      2.83    0.313
+
+Balance only starts near upright, 100 starts, 5 s each
+        Balanced  Median [s]  Slowest [s]  RMS tau [N m]
+Seed 1  100/100         0.93         1.51          0.266
+Seed 2  100/100         0.96         1.43          0.267
+Seed 3  100/100         0.91         1.62          0.272
+
+Swing-up starts near hanging, 50 starts, 10 s each
+        Balanced  Median [s]  Slowest [s]  RMS tau [N m]
+Seed 1   50/50          0.97         1.06          0.311
+Seed 2   50/50          0.99         1.09          0.302
+Seed 3   50/50          1.00         1.14          0.320
+
+Saved rl_standard.csv, rl_starts.csv, rl_comparison.mat and rl_comparison.png in results.
+
+
+===== make_videos =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes several minutes.
+
+PASS  LQR   upright from 2.27 s, back within 2 deg 0.76 s after the push
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_lqr.mp4
+PASS  PID   upright from 5.32 s, back within 2 deg 2.00 s after the push
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_pid.mp4
+PASS  Fuzzy upright from 1.88 s, back within 2 deg 0.79 s after the push
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_fuzzy.mp4
+PASS  NMPC  upright from 1.41 s, back within 2 deg 0.77 s after the push
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_nmpc.mp4
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_compare.mp4
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/matlab/../results/final_lean30.mp4
+
+
+===== simscape_video =====
+Saved /private/var/folders/68/tp5456ps5sn1vgx9bwpx51nh0000gn/T/tp7d54fba4_9f0e_4c64_b7eb_07c143075b62/pendubot/simulink/../results/simscape_swingup.mp4
+
+
+===== Files that changed in the fresh copy =====
+ M results/added_mass.mat
+ M results/added_mass.png
+ M results/app.png
+ M results/comparison.mat
+ M results/comparison_region.png
+ M results/comparison_starts.png
+ M results/controllers_balance.png
+ M results/controllers_pulse.png
+ M results/controllers_swingup.png
+ M results/final_compare.mp4
+ M results/final_fuzzy.mp4
+ M results/final_lean30.mp4
+ M results/final_lqr.mp4
+ M results/final_nmpc.mp4
+ M results/final_pid.mp4
+ M results/link_loads.png
+ M results/lqr_balance.png
+ M results/lqr_pulse.png
+ M results/lqr_simulink.png
+ M results/nmpc_vs_lqr.png
+ M results/random_starts.png
+ M results/rl_comparison.mat
+ M results/rl_comparison.png
+ M results/sim_vs_ode45.png
+ M results/simscape_fall.png
+ M results/simscape_swingup.mp4
+ M results/simscape_swingup.png
+ M results/swingup_matlab.png
+ M results/swingup_simulink.png
+ M results/val_energy.png
+ M results/val_equilibria.png
+ M results/val_fall.png
+ M simulink/pendubot_simscape.slx
+
+
+===== Changes in tables and gains =====
+
+
+===== Summary =====
+PASS  quick_check                10 PASS lines, 0 FAIL lines, 4 s
+PASS  validate_plant              6 PASS lines, 0 FAIL lines, 3 s
+PASS  check_swingup               1 PASS lines, 0 FAIL lines, 1 s
+PASS  check_random_starts         1 PASS lines, 0 FAIL lines, 2 s
+PASS  check_lqr                   5 PASS lines, 0 FAIL lines, 2 s
+PASS  check_controllers           9 PASS lines, 0 FAIL lines, 1 s
+PASS  check_app                   8 PASS lines, 0 FAIL lines, 7 s
+PASS  link_loads                  0 PASS lines, 0 FAIL lines, 4 s
+PASS  export_mujoco_reference     0 PASS lines, 0 FAIL lines, 0 s
+PASS  export_gains                0 PASS lines, 0 FAIL lines, 0 s
+PASS  test_simulink_plant         3 PASS lines, 0 FAIL lines, 3 s
+PASS  test_closed_loop            4 PASS lines, 0 FAIL lines, 2 s
+PASS  test_lqr_simulink           2 PASS lines, 0 FAIL lines, 2 s
+PASS  test_controllers_simulink   9 PASS lines, 0 FAIL lines, 10 s
+PASS  test_nmpc_simulink          3 PASS lines, 0 FAIL lines, 4 s
+PASS  build_simscape_model        0 PASS lines, 0 FAIL lines, 1 s
+PASS  test_simscape               7 PASS lines, 0 FAIL lines, 5 s
+PASS  check_nmpc                  4 PASS lines, 0 FAIL lines, 7 s
+PASS  compare_controllers         0 PASS lines, 0 FAIL lines, 236 s
+PASS  check_added_mass            1 PASS lines, 0 FAIL lines, 293 s
+PASS  compare_rl                  0 PASS lines, 0 FAIL lines, 17 s
+PASS  make_videos                 4 PASS lines, 0 FAIL lines, 73 s
+PASS  simscape_video              0 PASS lines, 0 FAIL lines, 11 s
+23 of 23 scripts passed, 11 minutes

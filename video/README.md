@@ -1,8 +1,18 @@
 # Launch video
 
+**The final video is 15 seconds long, for the portfolio.** It needs no credit. Two longer versions exist too.
+
+| Version | Made by | Music |
+|---|---|---|
+| **15 s, final**, one continuous zoom, no small captions | `make_zoom.py`, from the 60 s pictures | "All The Fight Left", CC0, no credit needed |
+| 30 s, a shorter cut | `make_short.py`, from the 60 s pictures and words | "Voltaic", **credit needed if published** |
+| 60 s, the full script | `scene.py`, see Render | "Voltaic", **credit needed if published** |
+
+How to run `make_zoom.py` and `make_short.py` is at the top of each file. Licenses are in [MUSIC.md](MUSIC.md).
+
 `SCRIPT.md` is the shot plan. `scene.py` builds every shot in Blender 5.3 from the CAD model, the circuit board and the simulated motions. Nothing here is hand animated except the camera, the lights and the floating parts.
 
-## Render
+## Render the 60-second video
 From the repo folder, with `blender` as the full path on a Mac: `/Applications/Blender.app/Contents/MacOS/Blender`
 
 ```bash
@@ -44,5 +54,6 @@ Before the final render, check that `scene.py` prints `motion:` paths in `motion
 | `board_top.png` | Copper, openings and print of the board, from the Gerber files | `make_parts.py` |
 | `stress.npz` | Stress on link 1 from section 11.2, solid-bar masses, 0.5 mm mesh | `make_stress.py` |
 | `web_demo.mp4` | The real web demo, recorded frame by frame | `record_web_demo.py` |
-| `music.mp3` | The music, cut to the video, 60 s. Credit needed, see `MUSIC.md` | `make_music.py` |
+| `music_15s.wav` | Music for the 15 s video, CC0 | `make_music_15s.py` |
+| `music.mp3` | Music for the 30 s and 60 s videos. Credit needed if published, see `MUSIC.md` | `make_music.py` |
 | `fonts/` | Inter, free under the SIL Open Font License | [rsms/inter](https://github.com/rsms/inter) |

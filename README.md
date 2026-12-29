@@ -45,7 +45,7 @@ All videos are simulations with assumed masses, friction and torque limit.
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
 | Controller tuning | Done, see the tuned gains in the results |
 | Final check and version 1.0 | Planned |
-| Launch video, then publishing it | Last steps |
+| Launch video, then publishing it on the portfolio | Last steps |
 
 ## Assumptions
 
@@ -80,7 +80,7 @@ check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
 check_nmpc              % NMPC against LQR, takes a few minutes
 compare_controllers     % all four on the same tests, takes several minutes
-compare_tuned           % default and tuned gains on the same tests, 15 to 20 minutes
+compare_tuned           % default and tuned gains on the same tests, about 35 minutes
 check_added_mass        % unknown mass on the arm, takes 5 to 10 minutes
 
 check_noise_seeds       % sensor noise, 10 minutes or more
@@ -176,18 +176,27 @@ Times only count the starts that worked. Starts near upright are within 30 deg o
 
 ![Push test: LQR, PID and fuzzy](results/controllers_pulse.png)
 
-**Tuned gains.** The gains above came mostly from the web demo or were a first choice. Each controller was then tuned by a computer search on other starts and run on the same tests. Default to tuned:
+**Tuned gains.** The gains above came mostly from the web demo or were a first choice. Each controller was then tuned by a computer search, to settle as fast as possible, and run on the same tests. Default to tuned:
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Balanced, starts near upright, of 100 | 67 to 66 | 70 to 69 | 68 to 66 | 76 to 83 |
-| Median time | 1.04 to 1.00 s | 3.14 to 1.02 s | 1.04 to 0.99 s | 1.07 to 0.92 s |
-| Swing-ups near hanging, median time | 2.12 to 1.70 s | 5.34 to 2.98 s | 1.84 to 1.78 s | 1.44 to 1.42 s |
-| Swing-ups from 100 fast random starts, median time | 2.51 to 2.33 s | 5.21 to 2.78 s | 2.49 to 2.27 s | 2.01 to 1.42 s |
-| Swing-ups with the arm up to 30% different, of 50 | 43 to 48 | 45 to 50 | 36 to 41 | 46 to 46 |
-| Still up with torque 20 ms late, of 50 balance starts | 23 to 24 | 36 to 32 | 23 to 22 | 32 to 17 |
+| Balanced, starts near upright, of 100 | 67 to 66 | 70 to 66 | 68 to 66 | 76 to 85 |
+| Median time | 1.04 to 0.87 s | 3.14 to 0.81 s | 1.04 to 0.94 s | 1.07 to 0.99 s |
+| 50 swing-ups near hanging, median time | 2.12 to 1.56 s | 5.34 to 1.46 s | 1.84 to 1.46 s | 1.44 to 1.00 s |
+| Slowest of those 50 | 2.67 to 6.39 s | 5.65 to 3.76 s | 2.66 to 4.66 s | 1.85 to 1.62 s |
+| Most turns of link 2 in those 50 | 1.2 to 9.4 | 1.1 to 5.0 | 2.0 to 6.9 | 0.6 to 1.3 |
+| Swing-ups from 100 fast random starts, median time | 2.51 to 1.71 s | 5.21 to 1.75 s | 2.49 to 1.66 s | 2.01 to 1.18 s |
+| Swing-ups with the arm up to 30% different, of 50 | 43 to 47 | 45 to 48 | 36 to 46 | 46 to 46 |
+| Still up with torque 20 ms late, of 50 balance starts | 23 to 23 | 36 to 32 | 23 to 21 | 32 to 18 |
 
-Every swing-up worked with both sets in the hanging and fast-start tests. PID gains the most. The costs: LQR, PID and fuzzy each balance one or two starts fewer, and NMPC copes much worse with late torque. The 150 test starts were also run twice in a separate copy of the model before the tuned gains were fixed.
+Every swing-up worked with both sets in the hanging and fast-start tests. A typical swing-up is now faster with all four, and PID gains the most. That has costs:
+
+- The slowest swing-up near hanging takes longer for LQR and fuzzy.
+- Link 2 can spin more near hanging, up to 9.4 turns with LQR instead of 1.2.
+- PID balances 4 starts fewer, fuzzy 2 and LQR 1.
+- NMPC copes much worse with late torque.
+
+The gains were picked on other starts, not on the 150 test starts. An earlier tuned set had already been run on those, though.
 
 ![Default and tuned gains](results/tuned.png)
 

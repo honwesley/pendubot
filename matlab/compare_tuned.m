@@ -1,5 +1,5 @@
 %COMPARE_TUNED  Section 18.1: default and tuned gains on the same tests.
-% Run from the matlab folder, about 25 minutes. Saves tuned_standard.csv, tuned_starts.csv, tuned.mat and
+% Run from the matlab folder, about 35 minutes. Saves tuned_standard.csv, tuned_starts.csv, tuned.mat and
 % tuned.png in ../results. No older result file is changed.
 %
 % SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)

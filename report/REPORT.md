@@ -19,7 +19,7 @@ This project is simulation and modeling only. Last updated: December 29, 2026. C
 - **NMPC finished every plan on time in the newest runs, but not in all earlier ones.** Its median solve takes 1.3 ms against a 10 ms deadline. The slowest was 5.4 ms in the newest runs and 46.6 ms in an earlier one.
 - **The CAD draft is heavier than the simulated arm.** It estimates 0.58 kg and 0.34 kg for the two links, against 0.24 kg each in the simulation.
 - **A controller board has been designed, but not built or tested.** It drives the motor and reads both encoders, and it passed KiCad's rule checks with 0 errors. Section 11 lists what those checks do not show.
-- **The main checks run automatically.** All 21 pass in Wesley's MATLAB with the new model. They also passed on GitHub before the change, and will run there again after the next push. A MATLAB app with sliders gives exactly the same results as the scripts (section 13).
+- **The main checks run automatically.** All 21 pass with the new model, both in Wesley's MATLAB and on GitHub. A fresh download from GitHub also ran all 23 scripts without errors. A MATLAB app with sliders gives exactly the same results as the scripts (section 13).
 - **All four controllers still work in a more realistic simulation.** With noise, encoder steps, a motor model, delay and friction all on, NMPC balances from 71 of 100 starts, PID 70, and LQR and fuzzy 66 each. Of the 200 swing-ups, 199 work. One fuzzy run stays up but does not settle (section 12).
 - **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 90 of 100 swing-ups work. At 30 percent it is 76 to 91, while balancing hardly changes (section 12).
 - **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
@@ -28,7 +28,7 @@ This project is simulation and modeling only. Last updated: December 29, 2026. C
 - **The controllers also work in C.** They match the MATLAB torques and run correctly on an emulated version of the board's chip. NMPC is too slow there for a 1 ms step. All six computer tests passed in MATLAB with the new gains (section 18).
 - **The links look strong enough.** The highest stress estimated in link 1 is 8.2 MPa, about 29 times below the yield strength of the aluminum. The largest pull and elbow force come from a fall with the motor off, not from a controller. Impacts, screw contact and fatigue are not included (section 15).
 - **A learned controller did best in the ideal tests and with every realistic effect on.** A small network trained by reinforcement learning balanced from all 150 starts in both cases, in each of three trainings. It handles a late torque and a different arm worse than the others when balancing (section 16).
-- **Tuning helps PID the most.** With gains found by a computer search, its median swing-up drops from 5.34 to 2.98 s. LQR drops from 2.12 to 1.70 s, and NMPC balances from 83 of 100 starts instead of 76 (section 17).
+- **Tuning makes all four faster, and PID the most.** The median swing-up drops from 5.34 to 1.46 s for PID and from 1.44 to 1.00 s for NMPC. The costs are slower worst runs for LQR and fuzzy, and NMPC copes worse with a late torque (section 17).
 
 **These results describe an assumed arm.** The masses, centers of mass and inertias are solid-bar estimates, not values from the CAD draft. The 3 N·m torque limit and the friction are also assumptions. Different values would change the numbers.
 
@@ -1313,11 +1313,20 @@ One parameter was also changed at a time, with 40 values from 30 percent too low
 
 It also counts the PASS lines, so a check that stops early or skips Simulink counts as a failure. The results are the same as the earlier ones in this report.
 
-**The same checks also pass on GitHub.** They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, [on December 28](https://github.com/honwesley/pendubot/actions/runs/52252998122), passed all 21 checks in about 3 minutes, with MATLAB R2026b. That was before the change. The new model will be tested there after the next push.
+**The same checks also pass on GitHub.** They run on GitHub's computers after each push that changes the MATLAB or Simulink code. The first run, [on December 28](https://github.com/honwesley/pendubot/actions/runs/52252998122), passed all 21 checks in about 3 minutes, with MATLAB R2026b. The new model [also passed all 21](https://github.com/honwesley/pendubot/actions/runs/52603134746) on December 29, in 3.5 minutes.
 
 **The tests also catch a mistake.** On a separate test branch, the LQR gain was cut to 30 percent on purpose, and [the GitHub run failed as it should](https://github.com/honwesley/pendubot/actions/runs/52253657785). Three of the 21 checks failed, all of them LQR settling times. The arm settled sooner than expected in those runs, but the tests compare with the known results, so any change counts as a failure. Two starts are not enough to call the weaker gain better.
 
 The longer tests, such as the 150-start comparison and the app check, only run in MATLAB on Wesley's computer.
+
+### Everything from a fresh download
+
+**A new download from GitHub works without anything else from Wesley's folder.** On December 29, `versions/check_fresh_download.m` downloaded the project into an empty folder and ran it in Wesley's MATLAB. All 23 scripts passed in 11 minutes.
+
+- **What ran:** the plant, the controllers, Simulink, Simscape, the comparison over 150 starts, the added mass, the learned controller, the app and the videos.
+- **The numbers did not change.** Every table and exported gain that the scripts write is identical to the one on GitHub.
+- **Checked in the cloud, on the same version:** the MuJoCo checks and video, the push test of the C code and the web demo.
+- **What this does not cover.** It was a new folder on the same Mac, not another computer. The long realistic tests from section 12 and the tuned gains were not run again.
 
 ### MATLAB app
 
@@ -1620,9 +1629,9 @@ It worked in all 80 runs with the motor model in each training, and in all 20 ru
 
 ### How they were tuned
 
-A computer search in a fast copy of the MATLAB model tried many gains, using CMA-ES (a random search that learns from its best tries) and a grid search. The results below come from Wesley's MATLAB, with the default and the tuned gains on the same arm.
+**The goal was the shortest settling time that keeps most of the robustness.** A computer search in a fast copy of the MATLAB model tried many gains, mainly with CMA-ES (a random search that learns from its best tries). Each controller got its own swing-up gains, balance gains and switching limits. Even faster gains exist for LQR and fuzzy, but they failed with a late torque or a small unknown mass, so they were left out.
 
-**The search used other starts than the test.** One limit: the 150 test starts were run twice in the fast copy before the gains were frozen. Changes were chosen on the other starts, but the test was not completely unseen. The 100 fast starts were new.
+**The gains were picked on other starts than the test.** One limit: an earlier tuned set took the same tests, so the test was not completely unseen. The results below come from Wesley's MATLAB, with the default and the tuned gains on the same arm.
 
 ### Results
 
@@ -1630,85 +1639,98 @@ A computer search in a fast copy of the MATLAB model tried many gains, using CMA
 
 | Test | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Median swing-up, 50 starts | 2.12, 1.70 s | 5.34, 2.98 s | 1.84, 1.78 s | 1.44, 1.42 s |
-| Median swing-up, 100 fast starts | 2.51, 2.33 s | 5.21, 2.78 s | 2.49, 2.27 s | 2.01, 1.42 s |
-| Balance starts saved, of 100 | 67, 66 | 70, 69 | 68, 66 | 76, 83 |
-| Balance starts saved, all effects on, of 100 | 66, 65 | 70, 69 | 66, 66 | 71, 80 |
-| Torque travel, all effects on [N·m] | 183, 111 | 181, 93 | 307, 174 | 174, 132 |
-| Most link 2 turns, 50 swing-ups | 1.2, 1.2 | 1.1, 1.1 | 2.0, 5.6 | 0.6, 0.8 |
-| Most link 2 turns, 100 fast starts | 18.8, 12.5 | 18.8, 5.7 | 18.8, 11.7 | 18.8, 4.4 |
-| Balance, 20 ms delay, still up, of 50 | 23, 24 | 36, 32 | 23, 22 | 32, 17 |
-| Swing-ups, arm up to 30 percent off, of 50 | 43, 48 | 45, 50 | 36, 41 | 46, 46 |
+| Median swing-up, 50 starts | 2.12, 1.56 s | 5.34, 1.46 s | 1.84, 1.46 s | 1.44, 1.00 s |
+| Slowest swing-up, 50 starts | 2.67, 6.39 s | 5.65, 3.76 s | 2.66, 4.66 s | 1.85, 1.62 s |
+| Most link 2 turns, 50 starts | 1.2, 9.4 | 1.1, 5.0 | 2.0, 6.9 | 0.6, 1.3 |
+| Median swing-up, 100 fast starts | 2.51, 1.71 s | 5.21, 1.75 s | 2.49, 1.66 s | 2.01, 1.18 s |
+| Most link 2 turns, 100 fast starts | 18.8, 15.5 | 18.8, 9.7 | 18.8, 6.3 | 18.8, 4.0 |
+| Balance starts saved, of 100 | 67, 66 | 70, 66 | 68, 66 | 76, 85 |
+| Balance starts saved, all effects on, of 100 | 66, 65 | 70, 65 | 66, 65 | 71, 80 |
+| Torque travel, balance, all effects on [N·m] | 183, 117 | 181, 59 | 307, 174 | 174, 118 |
+| Balance, 20 ms delay, still up, of 50 | 23, 23 | 36, 32 | 23, 21 | 32, 18 |
+| Swing-ups, arm up to 30 percent off, of 50 | 43, 47 | 45, 48 | 36, 46 | 46, 46 |
 
-Every swing-up in the first two rows works with both sets of gains. The fast starts begin at any angle, with speeds up to 10 and 20 rad/s. Torque travel adds up every change of the torque, so a smaller number means a smoother torque.
+Every swing-up from the 50 and the 100 starts works with both sets of gains. The fast starts begin at any angle, with speeds up to 10 and 20 rad/s. Torque travel adds up every change of the torque, so a smaller number means a smoother torque.
 
 ![Share of starts balanced over time](../results/tuned.png)
 
 *Share of starts balanced over time. Dotted lines are the default gains, solid lines the tuned ones.*
 
-- **PID gains the most.** Its median swing-up drops from 5.34 to 2.98 s, and its torque is about half as jumpy. The price is a slow finish: after 10 s it is still 1.2 deg off on average, against 0.11 deg with the default gains, because its integral term now fades more slowly.
-- **The torque is smoother for all four**, by 24 to 49 percent with every realistic effect on.
+**What got better:**
+
+- **All four swing up faster on a typical start.** PID gains the most, from 5.34 to 1.46 s. NMPC is still the fastest, at 1.00 s.
+- **NMPC balances from 9 more starts**, with and without the realistic effects.
+- **The balancing torque is smoother for all four**, by 32 to 67 percent with every realistic effect on.
 - **Swing-up copes better with a different arm** for LQR, PID and fuzzy. NMPC stays the same.
-- **Fast starts spin link 2 less.** From the 100 fast starts, link 2 turned up to about 19 times with the default gains, and up to 4 to 13 times with the tuned ones.
-- **NMPC balances from 7 more starts, and from 9 more with every effect on, but handles a late torque worse.** With a 20 ms delay it stays up from 17 of 50 starts instead of 32.
-- **The other three save 1 or 2 fewer balance starts in the ideal tests.** That is a small loss in exchange for faster swing-ups.
-- **Fuzzy got worse at keeping link 2 calm.** Its most turns go from 2.0 to 5.6, and with every effect on from 9.5 to 15.0. With every effect on, one of its 50 swing-ups falls. With the default gains one also fails, but it stays up.
+
+**What it costs:**
+
+- **The worst runs of LQR and fuzzy are slower.** LQR's slowest swing-up near hanging goes from 2.67 to 6.39 s, and fuzzy's from 2.66 to 4.66 s.
+- **Link 2 can spin more when the arm starts near hanging**, for all four. LQR's worst run has 9.4 turns instead of 1.2. From the fast starts it spins less than before.
+- **PID saves 4 fewer balance starts**, 66 instead of 70. LQR loses 1 and fuzzy 2.
+- **NMPC copes much worse with a late torque.** With a 20 ms delay it stays up from 18 of 50 starts instead of 32. PID drops from 36 to 32.
+- **PID finishes less exactly.** From hanging, its average error at the end is 0.72 deg instead of 0.11 deg, because its integral term is weaker.
 
 ### Controller constants
 
 **These are the constants for the C code.** The file `docs/CONTROLLER_CONSTANTS.md` lists them with their names in C, and the folder `firmware/tuned/` has one ready header file per controller, so nothing has to be typed by hand. The arm constants are in section 2.
 
-**Swing-up gains, the same for all four controllers:**
+**Swing-up gains:**
 
-| Constant | Default | Tuned |
-|---|---|---|
-| $`k_p`$ | 4 1/s² | 7 1/s² |
-| $`k_d`$ | 1.6 1/s | 12 1/s |
-| $`k_e`$ | 4.6 | 27 |
-| $`k_x`$ | 3 | 12 |
-| Kick | 8 rad/s² | 8 rad/s² |
+| Constant | Default, all four | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|---|
+| $`k_p`$ [1/s²] | 4 | 3.44 | 22.1 | 4.38 | 7.09 |
+| $`k_d`$ [1/s] | 1.6 | 16.8 | 18.5 | 25.5 | 11.6 |
+| $`k_e`$ | 4.6 | 232 | 77.9 | 104 | 35.2 |
+| $`k_x`$ | 3 | 17.5 | 15.1 | 19.6 | 7.69 |
+| Kick [rad/s²] | 8 | 3.26 | 13 | 11.2 | 4.27 |
 
 Balance weights and switching limits. The look-ahead takes 2 ms steps.
 
 | Constant | Default, all four | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|---|
-| $`Q`$ diagonal | 10, 40, 1, 1 | 5, 16, 0.4, 0.4 | 5, 16, 0.4, 0.4 | 4, 19, 0.35, 0.35 | 10, 80, 0.4, 0.4 |
+| $`Q`$, $`q_1`$ | 10 | 15.2 | 6.43 | 6 | 14.2 |
+| $`Q`$, $`q_2`$ | 40 | 12.9 | 11 | 18.8 | 93.2 |
+| $`Q`$, $`\dot q_1`$ | 1 | 0.25 | 0.292 | 0.222 | 0.355 |
+| $`Q`$, $`\dot q_2`$ | 1 | 0.464 | 0.201 | 0.324 | 0.583 |
 | $`R`$ | 2 | 2 | 2 | 2 | 6 |
-| Start balancing below $`V`$ | 40 | 30 | 30 | 55 | 180 |
-| Give up above $`V`$ | 120 | 53 | 55 | 55 | 450 |
-| Look-ahead | 0.4 s | 0.5 s | 0.5 s | 0.5 s | 0.5 s |
+| Start balancing below $`V`$ | 40 | 31.8 | 42.2 | 75.3 | 229 |
+| Give up above $`V`$ | 120 | 31.8 | 42.2 | 75.3 | 806 |
+| Look-ahead | 0.4 s | 0.56 s | 0.24 s | 0.64 s | 0.24 s |
 
 **State gains $`K`$:**
 
 | Set | $`K_1`$ | $`K_2`$ | $`K_3`$ | $`K_4`$ |
 |---|---|---|---|---|
 | Default, all four | -30.2959 | -26.1972 | -6.68022 | -3.50323 |
-| Tuned LQR and PID | -19.9087 | -17.5179 | -4.40655 | -2.31705 |
-| Tuned fuzzy | -19.9975 | -17.4623 | -4.42571 | -2.29741 |
-| Tuned NMPC, inner gain | -27 | -25 | -4.8 | -2.6 |
+| Tuned LQR | -21.1204 | -18.2413 | -4.63595 | -2.42807 |
+| Tuned PID | -16.8042 | -14.6876 | -3.71995 | -1.92041 |
+| Tuned fuzzy | -19.7951 | -17.1348 | -4.36896 | -2.25031 |
+| Tuned NMPC, inner gain | -15.5 | -17.4 | -3.41 | -2.05 |
 
 **PID gains:**
 
 | Gain | Default | Tuned |
 |---|---|---|
-| $`k_{p1}`$ | 3.2789 | 1.8 |
-| $`k_{d1}`$ | 2.58753 | 1.6 |
-| $`k_{p2}`$ | 25.21231 | 16 |
-| $`k_{d2}`$ | 3.42211 | 2 |
-| $`k_i`$ | 2.0 | 0.2 |
+| $`k_{p1}`$ | 3.2789 | 1.1 |
+| $`k_{d1}`$ | 2.58753 | 1.09 |
+| $`k_{p2}`$ | 25.21231 | 10.1 |
+| $`k_{d2}`$ | 3.42211 | 1.35 |
+| $`k_i`$ | 2.0 | 0.0679 |
 
+- **The fuzzy scale** goes from 30 to 114 N·m.
 - **The limits on $`V`$ can't be compared between controllers.** Each one has its own $`Q`$ and $`R`$, so $`V`$ is measured differently.
-- **PID does not use $`K`$.** Its $`Q`$ and $`R`$ only decide when it takes over.
+- **PID does not use $`K`$ for its torque.** Its $`Q`$, $`R`$ and $`K`$ only decide when it takes over.
 - **NMPC's inner gain was searched for directly.** It is not the LQR gain for its $`Q`$ and $`R`$, so it should not be computed again from them.
-- **These stay the same:** the fuzzy scale of 30 N·m and rule table, the PID integral limit, and the NMPC settings from section 8.
-- **The longer look-ahead costs time.** It takes 25 percent more steps, which matters for a small chip.
+- **These stay the same:** the fuzzy rule table, the PID integral limit, and the NMPC settings from section 8.
+- **The look-ahead changes the work for the chip.** LQR and fuzzy look further ahead than with the default gains, so they need more time. PID and NMPC need less.
 - **The gains fit this assumed arm.** With other masses or friction, they should be tuned again.
 
 ## 18. Controllers in C
 
 **Joyce wrote all four controllers in C, and they give the same torques as the MATLAB code.** They also run correctly on an emulated version of the board's chip. NMPC is the exception on timing: it is too slow for a 1 ms control step. Nothing here ran on a real chip.
 
-**Where the numbers come from.** The computer tests ran in Wesley's MATLAB on December 29, 2026, with the new friction and swing-up gains, and all six passed. The full output is in `results/section9_checks.txt`. The emulator tests and instruction counts are cloud runs from the same day, with Renode 1.16.1.
+**Where the numbers come from.** The computer tests ran in Wesley's MATLAB on December 29, 2026, with the default gains, and all six passed. The full output is in `results/section9_checks.txt`. The emulator tests and instruction counts are cloud runs from the same day, with Renode 1.16.1.
 
 ### The same controller in C
 
@@ -1815,10 +1837,10 @@ At 168 MHz, the chip has 168,000 clock cycles for each 1 ms step. The emulator c
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
 | 16 | One-page poster and slides | Wesley |
-| 17 | This report: add the GitHub test of the new model | Wesley |
-| 18 | Final check: run everything from a fresh download, and tag version 1.0 on GitHub | Wesley |
-| 19 | Launch video | Wesley |
-| 20 | Publish: the portfolio page with the video and final write-up, and a LinkedIn post | Wesley |
+| 17 | This report: final read-through | Wesley |
+| 18 | Final check: tag version 1.0 on GitHub | Wesley |
+| 19 | Launch video, 15 s, for the portfolio | Wesley |
+| 20 | Publish: the portfolio page with the video and final write-up | Wesley |
 
 ## A. Files and how to run them
 
@@ -1857,6 +1879,7 @@ Run the first group from `matlab/`, the second from `simulink/`, and `compare_rl
 | `check_app` | The app against the scripts | 8 |
 | `firmware/matlab/check_section9.m` | All computer tests of the C code | 6 |
 | `versions/check_versions.m` | The same swing-up in every version | 1 |
+| `versions/check_fresh_download.m` | 23 scripts from a new download | 23 |
 | `test_simulink_plant` | Simulink plant against `ode45` | 3 |
 | `test_closed_loop` | Swing-up and balance in Simulink | 4 |
 | `test_lqr_simulink` | LQR tests in Simulink | 2 |
@@ -1978,3 +2001,6 @@ Eight older clips in the same folder still show the arm before the change: `swin
 | December 29, 2026 | The main checks passed in MATLAB with the new model |
 | December 29, 2026 | The same swing-up in MATLAB, Simulink, Simscape, MuJoCo and C |
 | December 29, 2026 | C code tests with the new gains, from Wesley's MATLAB |
+| December 29, 2026 | GitHub test of the new model: all 21 checks passed |
+| December 29, 2026 | Everything run again from a fresh download |
+| December 29, 2026 | Faster tuned gains, which replace the first tuned set |

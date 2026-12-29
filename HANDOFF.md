@@ -167,7 +167,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
 | 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. 18.1 and 18.2 are done in Wesley's MATLAB. 18.3 and 18.4 are left |
+| 18 Final check and release | Wesley's part. 18.1 to 18.3 are done in Wesley's MATLAB. 18.4 is left |
 | 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
 | 20 Publish | Wesley's part. Not started. Always the last step |
 
@@ -911,10 +911,11 @@ It writes the default gains to C (`export_gains`), builds the programs, makes th
 **Controller constants: [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).** It lists every constant by its C name, next to the MATLAB name, with the tuned and the default value. **The values are final** since 2026-12-29 (18.1). What to know:
 - **Don't type them in by hand.** The four headers are already in `firmware/tuned/`, written by `export_tuned_gains` in Wesley's MATLAB: `pendubot_gains_lqr.h`, `pendubot_gains_pid.h`, `pendubot_gains_fuzzy.h` and `pendubot_gains_nmpc.h`.
 - **`export_gains` writes the default gains**, not the tuned ones, to `firmware/src/pendubot_gains.h`. `check_section9` runs it for you.
-- **One header per controller.** `PB_K`, `PB_P`, `PB_CHOLP`, `PB_Q`, `PB_R`, `PB_VCATCH` and `PB_VLOSE` now differ between controllers. To build one controller, copy its header over `src/pendubot_gains.h`. To switch controllers while running, the C code needs one set per controller, picked by `s->kind`.
+- **One header per controller.** `PB_K`, `PB_P`, `PB_CHOLP`, `PB_Q`, `PB_R`, `PB_VCATCH`, `PB_VLOSE`, `PB_PREDICT_STEPS` and the swing-up gains (`PB_KP`, `PB_KD`, `PB_KE`, `PB_KX`, `PB_KICK`) now differ between controllers. To build one controller, copy its header over `src/pendubot_gains.h`. To switch controllers while running, the C code needs one set per controller, picked by `s->kind`.
 - **No control law changed**, and the names are the same as in `pendubot_gains.h`.
 - **NMPC:** `PB_K` was searched for directly. It is not the LQR gain for its Q and R, so don't recompute it.
-- **The look-ahead goes from 200 to 250 steps**, still 2 ms each, so it takes 25% more time on the chip. See the speed problem below.
+- **The look-ahead length differs:** 280 steps for LQR, 120 for PID, 320 for fuzzy and 120 for NMPC, instead of 200, still 2 ms each. So it takes more time on the chip for LQR and fuzzy, and less for PID and NMPC. See the speed problem below.
+- **Rounding matters more with the tuned gains.** From hanging, in a test outside MATLAB, the `double` code takes 1.62, 1.38, 1.51 and 0.99 s (LQR, PID, fuzzy, NMPC) and the `float` code 1.62, 1.26, 1.73 and 0.98 s, because the arm is caught at slightly different moments. `check_section9` tests only the default gains.
 - **`PB_B2` is 0.0014 instead of 0.** This elbow friction is an assumption, set in `params.m` and used with both sets of gains. When comparing C with MATLAB, use `controller_params_tuned` with the tuned headers and `controller_params` with the default one.
 - Keep gains, friction and masses out of `pendubot_control.c`. If a value has to move to the header, add it to both `export_gains.m` and `export_tuned_gains.m`.
 - If a value changes later, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4.
@@ -936,7 +937,7 @@ The faster versions are compile options. The normal build still copies MATLAB.
 | `PB_NMPC_ONE_ITER` | One optimizer step per solve instead of three | No |
 
 - The look-ahead now fits in a 1 ms step. An NMPC solve doesn't, so it can't run inside the 1 kHz timer. It could run in the main loop, planning from where the arm will be 10 ms later. That is not written.
-- The tuned gains look 0.5 s ahead. The fast look-ahead would then need 50 steps. It is fixed at 40, so change it if the tuned headers are used.
+- The fast look-ahead is fixed at 40 steps, 0.4 s, and ignores `PB_PREDICT_STEPS`. The tuned gains look 0.56, 0.24, 0.64 and 0.24 s ahead (LQR, PID, fuzzy, NMPC), so change it to 56, 24, 64 and 24 steps if the tuned headers are used. Without that they still swing up, but later (cloud test).
 - Keep the fields of `pendubot_state` the same in the normal build, because `mujoco/run_controllers.py` copies that struct by hand.
 
 Do not change the finished MATLAB controllers, because the README results depend on them.
@@ -1352,30 +1353,36 @@ Add each part when it is finished and checked, not before:
 Do 18.1 before finishing the poster, slides and report, because they need its results. 18.2 to 18.4 come after everything except sections 19 and 20.
 
 ### 18.1 Tune the controllers and rerun the comparison
-**Done in Wesley's MATLAB** with `compare_tuned`, about 33 minutes. It ran the default and tuned gains on the same tests. Default to tuned:
+**Done in Wesley's MATLAB** with `compare_tuned`, about 35 minutes. Wesley wanted every controller to settle as fast as possible, so on 2026-12-29 these faster gains replaced an earlier tuned set. The default gains did not change. Default to tuned:
 
 | | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| Balanced, starts near upright, of 100 | 67 to 66 | 70 to 69 | 68 to 66 | 76 to 83 |
-| Median time | 1.04 to 1.00 s | 3.14 to 1.02 s | 1.04 to 0.99 s | 1.07 to 0.92 s |
-| Swing-ups near hanging, median time | 2.12 to 1.70 s | 5.34 to 2.98 s | 1.84 to 1.78 s | 1.44 to 1.42 s |
-| Swing-ups from 100 fast random starts, median time | 2.51 to 2.33 s | 5.21 to 2.78 s | 2.49 to 2.27 s | 2.01 to 1.42 s |
-| Swing-ups with the arm up to 30% different, of 50 | 43 to 48 | 45 to 50 | 36 to 41 | 46 to 46 |
-| Still up with torque 20 ms late, of 50 balance starts | 23 to 24 | 36 to 32 | 23 to 22 | 32 to 17 |
-| All effects on, balanced, of 100 | 66 to 65 | 70 to 69 | 66 to 66 | 71 to 80 |
-| All effects on, swing-ups settled, of 50 | 50 to 50 | 50 to 50 | 49 to 49 | 50 to 50 |
-| All effects on, balance, torque travel | 183 to 111 N·m | 181 to 93 N·m | 307 to 174 N·m | 174 to 132 N·m |
-| Most turns of link 2, 50 swing-ups near hanging | 1.2 to 1.2 | 1.1 to 1.1 | 2.0 to 5.6 | 0.6 to 0.8 |
+| Balanced, starts near upright, of 100 | 67 to 66 | 70 to 66 | 68 to 66 | 76 to 85 |
+| Median time | 1.04 to 0.87 s | 3.14 to 0.81 s | 1.04 to 0.94 s | 1.07 to 0.99 s |
+| 50 swing-ups near hanging, median time | 2.12 to 1.56 s | 5.34 to 1.46 s | 1.84 to 1.46 s | 1.44 to 1.00 s |
+| Slowest of those 50 | 2.67 to 6.39 s | 5.65 to 3.76 s | 2.66 to 4.66 s | 1.85 to 1.62 s |
+| Most turns of link 2 in those 50 | 1.2 to 9.4 | 1.1 to 5.0 | 2.0 to 6.9 | 0.6 to 1.3 |
+| Swing-ups from 100 fast random starts, median time | 2.51 to 1.71 s | 5.21 to 1.75 s | 2.49 to 1.66 s | 2.01 to 1.18 s |
+| Swing-ups with the arm up to 30% different, of 50 | 43 to 47 | 45 to 48 | 36 to 46 | 46 to 46 |
+| Still up with torque 20 ms late, of 50 balance starts | 23 to 23 | 36 to 32 | 23 to 21 | 32 to 18 |
+| All effects on, balanced, of 100 | 66 to 65 | 70 to 65 | 66 to 65 | 71 to 80 |
+| All effects on, swing-ups settled, of 50 | 50 to 50 | 50 to 50 | 49 to 50 | 50 to 50 |
+| All effects on, balance, torque travel | 183 to 117 N·m | 181 to 59 N·m | 307 to 174 N·m | 174 to 118 N·m |
+| All effects on, most turns of link 2 | 1.1 to 9.4 | 1.2 to 7.0 | 9.5 to 6.1 | 0.8 to 2.1 |
 
 - All 50 hanging and all 100 fast starts settle with both sets. The fast starts are at any angle, at up to 10 and 20 rad/s, for 15 s.
 - Torque travel is the sum of all torque changes in a run, so smaller means smoother.
-- **What got worse:** LQR, PID and fuzzy balance one or two starts fewer. NMPC copes much worse with 20 ms delay. Fuzzy can spin link 2 more, up to 15 turns with all effects on, and one of its 50 swing-ups there falls instead of staying up.
+- **What got worse:**
+  - The slowest swing-up near hanging takes longer for LQR (6.39 s instead of 2.67 s) and fuzzy (4.66 s instead of 2.66 s).
+  - Link 2 can spin more near hanging with all four controllers, up to 9.4 turns with LQR.
+  - PID saves 4 fewer balance starts, fuzzy 2 fewer and LQR 1 fewer.
+  - NMPC copes much worse with 20 ms delay: 18 of 50 balance starts are still up instead of 32.
 - Nothing settles within 2 deg with 20 ms delay, with either set. That row counts arms that are still up.
-- **Method, state it next to the results:** a computer search in a fast copy of the model, on other starts from the same ranges. The 150 test starts were also run twice in that copy before the tuned gains were fixed.
+- **Method, state it next to the results:** a computer search in a fast copy of the model, for the shortest settling time that keeps most of the robustness. The gains were picked on other starts, not on the 150 test starts. Those were not new, though: an earlier tuned set had already been run on them.
 
 Files in `results/`: `tuned_standard.csv`, `tuned_starts.csv`, `tuned.mat` and `tuned.png`.
 
-- **The tuned gains** are in `controller_params_tuned.m`, a separate set for each controller. All four share one tuned swing-up, which differs from the default one on purpose, because fuzzy with its default balance gains did much worse on it in the fast copy (not a MATLAB result). All values are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).
+- **The tuned gains** are in `controller_params_tuned.m`, a separate set for each controller. Each has its own balance gains, switching limits, look-ahead and swing-up gains. The default set has one swing-up for all four. All values are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).
 - **Elbow friction:** `b2` is 0.0014 N·m·s/rad, an assumption, in both sets.
 - **The default gains** are in `controller_params.m`. The balance gains came from the portfolio demo or were a first choice. The swing-up gains were made gentler on 2026-12-29. So 6.1 shows these settings, not the best each controller can do.
 
@@ -1432,16 +1439,21 @@ What it has to cover:
 4. Settling times should agree within 0.05 s. Explain any larger difference instead of hiding it. Small differences grow during swing-up, so compare settling times and early motion, not every point.
 
 ### 18.3 Run everything from a fresh download
-**Script written, not run in Wesley's MATLAB yet.** Run it after everything is pushed: `check_fresh_download` in `versions/` downloads `main` into a temporary folder and runs the main scripts there. `check_fresh_download('long')` runs the section 8 tests, about 3 hours or more. The logs go to `results/`.
+**Done in Wesley's MATLAB R2026b on 2026-12-29.** `check_fresh_download` in `versions/` downloads `main` from GitHub into a new folder and runs the main scripts there. On commit `e2e25d3`, 23 of 23 scripts passed in 11 minutes. The log is `results/fresh_download_log.txt`.
 
-The full list:
-1. Clone the repo into a new folder, on a computer that hasn't been used for it if possible.
-2. Follow the README exactly as written. Run `quick_check`, then every main script, and note anything that is missing or unclear.
-3. Check that every link in the README works on GitHub, and that no temporary files such as `slprj/`, `*.slxc` or `*.log` are in the repo.
-4. Ask Wesley whether to add a license file. Without one, others can read the code but have no clear permission to reuse it.
+- Every CSV table those scripts write, and the exported gains, came out identical to the ones on GitHub. Only pictures, videos, `.mat` files and the rebuilt `pendubot_simscape.slx` differ as files.
+- In the cloud, on the same commit, these also passed: the MuJoCo checks and video, `firmware/host/check_push.py`, the web demo check and `rl/compare_rl.py`.
+- No links between files are broken, and there are no temporary files in the repo.
+
+**Limits:**
+- It was a new folder on Wesley's own Mac, not a new computer.
+- The long section 8 tests were not repeated from the download. They passed in `rerun_all`. `check_fresh_download('long')` runs them, about 3 hours or more.
+- The tuned set from 18.1 was not part of it.
+
+If a script or a default gain changes before v1.0, push it and run `check_fresh_download` again.
 
 ### 18.4 Tag version 1.0
-Only after 18.1 to 18.3 are done and everything is pushed to `main`. The user runs:
+Only after 18.1 to 18.3 are done and everything is pushed to `main`. There is no license file, because Wesley decided on 2026-12-29 that none is needed. The user runs:
 
 ```bash
 git checkout main
@@ -1476,7 +1488,7 @@ A short product-launch style video of the project. Make it after section 18, bec
 
 ## 20. Publish
 
-**Wesley's part. Always the last section.** Wesley posts everything. Prepare the text and files, but do not post or change the portfolio unless Wesley asks.
+**Wesley's part. Always the last section.** It is only the portfolio. Prepare the text and files, but do not change the portfolio unless Wesley asks.
 
 ### 20.1 Portfolio
 1. Add the launch video to the [project page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The site is in a different repo, `honwesley-portfolio`.
@@ -1484,12 +1496,7 @@ A short product-launch style video of the project. Make it after section 18, bec
 3. Say that it is a simulation with assumed masses, friction and torque limit, and that nothing was built. Credit Joyce, and link this repo.
 4. Check the page on a phone and a laptop.
 
-### 20.2 LinkedIn post
-1. Write a short post with one or two main results from the README, the launch video, and links to the portfolio page and this repo.
-2. Say that it is a simulation. Ask Wesley whether to tag Joyce.
-3. Wesley approves the text and posts it.
-
-**Done when:** the video and final write-up are live on the portfolio, and the LinkedIn post is up.
+**Done when:** the video and final write-up are live on the portfolio.
 
 ---
 
