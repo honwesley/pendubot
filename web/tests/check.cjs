@@ -3,6 +3,8 @@
 //   node check.cjs [path to pendubot.js] --all    also the runs from many starts, about a minute
 const path = require('path'), args = process.argv.slice(2), full = args.includes('--all');
 const C = require(path.resolve(args.find((a) => a !== '--all') || path.join(__dirname, '..', 'pendubot.js')));
+// Official MATLAB results from 2026-12-29.
+const SOURCE = 'MATLAB';
 const rad = Math.PI / 180, kinds = ['lqr', 'pid', 'fuzzy', 'nmpc'];
 function run(kind, x0, T, d2, tip, swing) {          // run_case.m and run_metrics.m
   const x = Float64Array.from(x0), pt = C.plant(tip), N = Math.round(T / C.H);
@@ -21,29 +23,28 @@ function run(kind, x0, T, d2, tip, swing) {          // run_case.m and run_metri
   return { settle, pk1: pk1 / rad, pk2: pk2 / rad, tau: pt1 };
 }
 let bad = 0;
-const row = (name, got, want, tol) => { const ok = got.every((g, i) => Math.abs(g - want[i]) <= tol); if (!ok) bad++;
-  console.log((ok ? 'PASS  ' : 'DIFF  ') + name.padEnd(34) + got.map((g) => String(+g.toFixed(3)).padStart(8)).join('') + '   MATLAB' + want.map((g) => String(g).padStart(8)).join('')); };
+const row = (name, got, want, tol) => { const ok = got.every((g, i) => Math.abs(g - want[i]) <= (tol[i] ?? tol)); if (!ok) bad++;
+  console.log((ok ? 'PASS  ' : 'DIFF  ') + name.padEnd(34) + got.map((g) => String(+g.toFixed(3)).padStart(8)).join('') + '   ' + SOURCE + want.map((g) => String(g).padStart(8)).join('')); };
 console.log('Order: ' + kinds.join(', '));
 const all = (f) => kinds.map(f);
 let r = all((k) => run(k, [5 * rad, 0, 0, 0], 5, 0, 0, false));
-row('5 deg start, time [s]', r.map((m) => m.settle), [0.868, 2.532, 0.914, 0.868], 0.0011);
-row('5 deg start, peak q2 [deg]', r.map((m) => m.pk2), [12.55, 12.71, 12.24, 12.57], 0.006);
+row('5 deg start, time [s]', r.map((m) => m.settle), [0.881, 2.466, 0.923, 0.881], 0.0011);
+row('5 deg start, peak q2 [deg]', r.map((m) => m.pk2), [12.962, 13.303, 12.748, 12.982], 0.006);
 r = all((k) => run(k, [0, 0, 0, 0], 5, 0.05, 0, false));
-row('Push, time after it [s]', r.map((m) => m.settle - 1.1), [0.749, 2.038, 0.772, 0.754], 0.0011);
-row('Push, peak q2 [deg]', r.map((m) => m.pk2), [10.23, 10.41, 10.1, 10.26], 0.006);
+row('Push, time after it [s]', r.map((m) => m.settle - 1.1), [0.763, 2.036, 0.786, 0.768], 0.0011);
+row('Push, peak q2 [deg]', r.map((m) => m.pk2), [10.566, 10.908, 10.433, 10.583], 0.006);
 r = all((k) => run(k, [Math.PI, 0, 0, 0], 10, 0, 0, true));
-row('Swing-up, time [s]', r.map((m) => m.settle), [2.284, 5.39, 1.319, 2.012], 0.0011);
+row('Swing-up, time [s]', r.map((m) => m.settle), [2.271, 5.32, 1.876, 1.412], 0.0011);
 const g = 1.1673039782614187, start = (k, range, c) => range.map((w, i) => w * (2 * ((0.5 + g ** -(i + 1) * k) % 1) - 1) + c[i]);
 const near = [30 * rad, 30 * rad, 1, 1], hang = [0.3, 0.3, 1, 1];
 const count = (n, range, c, T, tip, swing) => all((kind) => { let ok = 0; for (let k = 1; k <= n; k++) if (run(kind, start(k, range, c), T, 0, tip, swing).settle <= T - 0.5) ok++; return ok; });
 if (full) {
-  console.log('Many starts. NMPC may differ by one start and still pass, see the comment in this file.');
   // A few starts sit right on the edge: a change of 1e-13 rad flips them. So NMPC may be off by one.
-  row('Starts near upright, of 100', count(100, near, [0, 0, 0, 0], 5, 0, false), [72, 75, 72, 80], 1);
-  row('Swing-ups, of 50', count(50, hang, [Math.PI, 0, 0, 0], 10, 0, true), [50, 50, 50, 49], 0);
-  [[0.05, [30, 32, 29, 35]], [0.1, [26, 30, 26, 29]], [0.2, [22, 26, 22, 25]]].forEach(([m, want]) => row(`Tip mass ${m} kg, of 50`, count(50, near, [0, 0, 0, 0], 5, m, false), want, 0));
+  row('Starts near upright, of 100', count(100, near, [0, 0, 0, 0], 5, 0, false), [67, 70, 68, 76], [0, 0, 0, 1]);
+  row('Swing-ups, of 50', count(50, hang, [Math.PI, 0, 0, 0], 10, 0, true), [50, 50, 50, 50], 0);
+  [[0.05, [28, 31, 28, 32]], [0.1, [26, 29, 26, 31]], [0.2, [22, 26, 22, 23]]].forEach(([m, want]) => row(`Tip mass ${m} kg, of 50`, count(50, near, [0, 0, 0, 0], 5, m, false), want, [0, 0, 0, 1]));
 }
-r = all((k) => run(k, [32 * rad, 0, 0, 0], 2.5, 0, 0, false).settle);
-row('32 deg lean, time [s], 0 = falls', r.map((t) => t || 0), [0, 0, 0, 0.85], 0.006);
-console.log(bad ? `${bad} rows differ from MATLAB.` : 'Everything matches MATLAB.');
+r = all((k) => run(k, [30 * rad, 0, 0, 0], 2.5, 0, 0, false).settle);
+row('30 deg lean, time [s], 0 = falls', r.map((t) => t || 0), [0, 0, 0, 0.964], 0.0011);
+console.log(bad ? `${bad} rows differ from ${SOURCE}.` : `Everything matches ${SOURCE}.`);
 process.exitCode = bad ? 1 : 0;

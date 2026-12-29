@@ -21,10 +21,10 @@ PUSH_END = 1.1
 PUSH_TORQUE = 0.05
 
 REFERENCE = {
-    "LQR": 0.75,
+    "LQR": 0.76,
     "PID": 2.04,
-    "Fuzzy": 0.77,
-    "NMPC": 0.75,
+    "Fuzzy": 0.79,
+    "NMPC": 0.77,
 }
 
 

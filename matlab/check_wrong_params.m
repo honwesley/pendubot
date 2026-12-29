@@ -6,7 +6,7 @@
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % The controllers keep the parameters in params.m. Only the true arm changes. l1, l2, m1, m2,
-% r1, r2, I1, I2 and b1 change independently, spread evenly over each range by a fixed formula,
+% r1, r2, I1, I2 and friction (b1 and b2 together) change independently, spread evenly over each range by a fixed formula,
 % so every controller and every computer gets the same sets. Ranges and number of sets are test
 % choices. Sensors and motor are ideal here.
 
@@ -15,7 +15,7 @@ nSets  = 100;                                               % sets per range
 nOne   = 40;   oneRange = 30;                               % one parameter at a time: values, range [%]
 p = params();  c = controller_params(p);
 kinds  = {'lqr', 'pid', 'fuzzy', 'nmpc'};  names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
-labels = {'l1', 'l2', 'm1', 'm2', 'r1', 'r2', 'I1', 'I2', 'b1'};
+labels = {'l1', 'l2', 'm1', 'm2', 'r1', 'r2', 'I1', 'I2', 'friction'};
 outdir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
 okText = {'FAIL', 'PASS'};
 fprintf('Mass data: %s\n', p.massSource);

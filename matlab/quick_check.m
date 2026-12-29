@@ -25,7 +25,7 @@ fprintf('%s  Energy drift %.2g J (limit 1e-06)\n', words{ok+1}, max(abs(E - E(1)
 kinds  = {'lqr', 'pid', 'fuzzy', 'nmpc'};
 tests  = {'5 deg start', 'Swing-up'};
 starts = {p.x0_balance, p.x0_hang};  T = [4 7];
-expect = [0.87 2.53 0.91 0.87; 2.28 5.39 1.32 2.01];        % from the original computer [s]
+expect = [0.88 2.47 0.92 0.88; 2.27 5.32 1.88 1.41];        % from the original computer [s]
 for j = 1:2
     for i = 1:4
         r = run_case(kinds{i}, starts{j}, T(j), 0, p, p, c, j == 2);

@@ -9,7 +9,7 @@ outdir = fullfile(fileparts(mfilename('fullpath')), '..', 'results');
 w = load(fullfile(outdir, 'wrong_params.mat'));
 ranges = w.ranges;  names = w.names;  good = w.good;  used = w.used;
 single = w.single;  nOne = w.nOne;  oneRange = w.oneRange;
-ticks = {'len 1', 'len 2', 'm1', 'm2', 'r1', 'r2', 'J1', 'J2', 'b1'};   % l1 and I1 look alike in plots
+ticks = {'len 1', 'len 2', 'm1', 'm2', 'r1', 'r2', 'J1', 'J2', 'friction'};   % l1 and I1 look alike in plots
 
 fig = figure('Color', 'w', 'Position', [100 100 1300 420]);
 test = {'5 deg balance, all parameters wrong', 'Swing-up, all parameters wrong'};

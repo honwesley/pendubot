@@ -5,7 +5,7 @@
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
-% Run lengths, the push size and the 32 deg lean are test choices.
+% Run lengths, the push size and the 30 deg lean are test choices.
 
 p = params();  c = controller_params(p);
 kinds = {'lqr', 'pid', 'fuzzy', 'nmpc'};  names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
@@ -34,9 +34,9 @@ end
 animate_compare(runs, names, p, 'final_compare', 1, push);
 close(gcf);
 
-% --- 3. All four from a 32 deg lean, balance only, half speed ---
+% --- 3. All four from a 30 deg lean, balance only, half speed ---
 for i = 1:4
-    runs{i} = run_case(kinds{i}, [32*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
+    runs{i} = run_case(kinds{i}, [30*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
 end
-animate_compare(runs, names, p, 'final_lean32', 0.5, {0, 0.3, 'Start: 32 deg lean'});
+animate_compare(runs, names, p, 'final_lean30', 0.5, {0, 0.3, 'Start: 30 deg lean'});
 close(gcf);

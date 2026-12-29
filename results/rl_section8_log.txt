@@ -19,19 +19,19 @@ noise                filtered 0.1 deg     pulse                    seed 3  worke
 noise                filtered 0.1 deg     swing-up                 seed 1  worked   0/10   up  10/10   median   NaN s
 noise                filtered 0.1 deg     swing-up                 seed 2  worked   0/10   up  10/10   median   NaN s
 noise                filtered 0.1 deg     swing-up                 seed 3  worked   0/10   up  10/10   median   NaN s
-noise                filtered 0.2 deg     5 deg start              seed 1  worked   0/10   up   5/10   median   NaN s
-noise                filtered 0.2 deg     5 deg start              seed 2  worked   0/10   up   3/10   median   NaN s
+noise                filtered 0.2 deg     5 deg start              seed 1  worked   0/10   up   2/10   median   NaN s
+noise                filtered 0.2 deg     5 deg start              seed 2  worked   0/10   up   5/10   median   NaN s
 noise                filtered 0.2 deg     5 deg start              seed 3  worked   0/10   up   0/10   median   NaN s
-noise                filtered 0.2 deg     pulse                    seed 1  worked   0/10   up   2/10   median   NaN s
+noise                filtered 0.2 deg     pulse                    seed 1  worked   0/10   up   3/10   median   NaN s
 noise                filtered 0.2 deg     pulse                    seed 2  worked   0/10   up   2/10   median   NaN s
-noise                filtered 0.2 deg     pulse                    seed 3  worked   0/10   up   2/10   median   NaN s
-noise                filtered 0.2 deg     swing-up                 seed 1  worked   0/10   up   3/10   median   NaN s
-noise                filtered 0.2 deg     swing-up                 seed 2  worked   0/10   up   6/10   median   NaN s
-noise                filtered 0.2 deg     swing-up                 seed 3  worked   0/10   up   0/10   median   NaN s
+noise                filtered 0.2 deg     pulse                    seed 3  worked   0/10   up   1/10   median   NaN s
+noise                filtered 0.2 deg     swing-up                 seed 1  worked   0/10   up   1/10   median   NaN s
+noise                filtered 0.2 deg     swing-up                 seed 2  worked   0/10   up   2/10   median   NaN s
+noise                filtered 0.2 deg     swing-up                 seed 3  worked   0/10   up   2/10   median   NaN s
 noise                filtered 0.5 deg     5 deg start              seed 1  worked   0/10   up   0/10   median   NaN s
-noise                filtered 0.5 deg     5 deg start              seed 2  worked   0/10   up   0/10   median   NaN s
+noise                filtered 0.5 deg     5 deg start              seed 2  worked   0/10   up   1/10   median   NaN s
 noise                filtered 0.5 deg     5 deg start              seed 3  worked   0/10   up   0/10   median   NaN s
-noise                filtered 0.5 deg     pulse                    seed 1  worked   0/10   up   1/10   median   NaN s
+noise                filtered 0.5 deg     pulse                    seed 1  worked   0/10   up   0/10   median   NaN s
 noise                filtered 0.5 deg     pulse                    seed 2  worked   0/10   up   0/10   median   NaN s
 noise                filtered 0.5 deg     pulse                    seed 3  worked   0/10   up   0/10   median   NaN s
 noise                filtered 0.5 deg     swing-up                 seed 1  worked   0/10   up   0/10   median   NaN s
@@ -46,46 +46,46 @@ noise                filtered 1 deg       pulse                    seed 3  worke
 noise                filtered 1 deg       swing-up                 seed 1  worked   0/10   up   0/10   median   NaN s
 noise                filtered 1 deg       swing-up                 seed 2  worked   0/10   up   0/10   median   NaN s
 noise                filtered 1 deg       swing-up                 seed 3  worked   0/10   up   0/10   median   NaN s
-noise                ekf 0.05 deg         5 deg start              seed 1  worked  10/10   up  10/10   median  0.51 s
-noise                ekf 0.05 deg         5 deg start              seed 2  worked  10/10   up  10/10   median  0.58 s
-noise                ekf 0.05 deg         5 deg start              seed 3  worked  10/10   up  10/10   median  0.41 s
-noise                ekf 0.05 deg         pulse                    seed 1  worked  10/10   up  10/10   median  0.45 s
-noise                ekf 0.05 deg         pulse                    seed 2  worked  10/10   up  10/10   median  0.46 s
-noise                ekf 0.05 deg         pulse                    seed 3  worked  10/10   up  10/10   median  0.32 s
+noise                ekf 0.05 deg         5 deg start              seed 1  worked  10/10   up  10/10   median  0.49 s
+noise                ekf 0.05 deg         5 deg start              seed 2  worked  10/10   up  10/10   median  0.57 s
+noise                ekf 0.05 deg         5 deg start              seed 3  worked  10/10   up  10/10   median  0.40 s
+noise                ekf 0.05 deg         pulse                    seed 1  worked  10/10   up  10/10   median  0.44 s
+noise                ekf 0.05 deg         pulse                    seed 2  worked  10/10   up  10/10   median  0.45 s
+noise                ekf 0.05 deg         pulse                    seed 3  worked  10/10   up  10/10   median  0.31 s
 noise                ekf 0.05 deg         swing-up                 seed 1  worked  10/10   up  10/10   median  0.98 s
-noise                ekf 0.05 deg         swing-up                 seed 2  worked  10/10   up  10/10   median  1.05 s
-noise                ekf 0.05 deg         swing-up                 seed 3  worked  10/10   up  10/10   median  1.01 s
-noise                ekf 0.1 deg          5 deg start              seed 1  worked  10/10   up  10/10   median  0.50 s
-noise                ekf 0.1 deg          5 deg start              seed 2  worked  10/10   up  10/10   median  0.58 s
-noise                ekf 0.1 deg          5 deg start              seed 3  worked  10/10   up  10/10   median  0.41 s
-noise                ekf 0.1 deg          pulse                    seed 1  worked  10/10   up  10/10   median  0.49 s
-noise                ekf 0.1 deg          pulse                    seed 2  worked  10/10   up  10/10   median  0.50 s
-noise                ekf 0.1 deg          pulse                    seed 3  worked  10/10   up  10/10   median  0.34 s
+noise                ekf 0.05 deg         swing-up                 seed 2  worked  10/10   up  10/10   median  1.02 s
+noise                ekf 0.05 deg         swing-up                 seed 3  worked  10/10   up  10/10   median  0.98 s
+noise                ekf 0.1 deg          5 deg start              seed 1  worked  10/10   up  10/10   median  0.49 s
+noise                ekf 0.1 deg          5 deg start              seed 2  worked  10/10   up  10/10   median  0.57 s
+noise                ekf 0.1 deg          5 deg start              seed 3  worked  10/10   up  10/10   median  0.40 s
+noise                ekf 0.1 deg          pulse                    seed 1  worked  10/10   up  10/10   median  0.46 s
+noise                ekf 0.1 deg          pulse                    seed 2  worked  10/10   up  10/10   median  0.49 s
+noise                ekf 0.1 deg          pulse                    seed 3  worked  10/10   up  10/10   median  0.33 s
 noise                ekf 0.1 deg          swing-up                 seed 1  worked  10/10   up  10/10   median  0.99 s
-noise                ekf 0.1 deg          swing-up                 seed 2  worked  10/10   up  10/10   median  1.05 s
-noise                ekf 0.1 deg          swing-up                 seed 3  worked  10/10   up  10/10   median  1.00 s
-noise                ekf 0.2 deg          5 deg start              seed 1  worked   9/10   up  10/10   median  0.51 s
-noise                ekf 0.2 deg          5 deg start              seed 2  worked   9/10   up  10/10   median  0.59 s
-noise                ekf 0.2 deg          5 deg start              seed 3  worked   9/10   up  10/10   median  0.42 s
-noise                ekf 0.2 deg          pulse                    seed 1  worked   9/10   up  10/10   median  0.51 s
+noise                ekf 0.1 deg          swing-up                 seed 2  worked  10/10   up  10/10   median  1.02 s
+noise                ekf 0.1 deg          swing-up                 seed 3  worked  10/10   up  10/10   median  1.04 s
+noise                ekf 0.2 deg          5 deg start              seed 1  worked   9/10   up  10/10   median  0.49 s
+noise                ekf 0.2 deg          5 deg start              seed 2  worked   9/10   up  10/10   median  0.58 s
+noise                ekf 0.2 deg          5 deg start              seed 3  worked   9/10   up  10/10   median  0.57 s
+noise                ekf 0.2 deg          pulse                    seed 1  worked   9/10   up  10/10   median  0.50 s
 noise                ekf 0.2 deg          pulse                    seed 2  worked   9/10   up  10/10   median  0.53 s
-noise                ekf 0.2 deg          pulse                    seed 3  worked   9/10   up  10/10   median  0.38 s
-noise                ekf 0.2 deg          swing-up                 seed 1  worked  10/10   up  10/10   median  1.01 s
-noise                ekf 0.2 deg          swing-up                 seed 2  worked   9/10   up  10/10   median  1.18 s
-noise                ekf 0.2 deg          swing-up                 seed 3  worked  10/10   up  10/10   median  1.07 s
-noise                ekf 0.5 deg          5 deg start              seed 1  worked   5/10   up  10/10   median  3.83 s
+noise                ekf 0.2 deg          pulse                    seed 3  worked   9/10   up  10/10   median  0.58 s
+noise                ekf 0.2 deg          swing-up                 seed 1  worked  10/10   up  10/10   median  1.02 s
+noise                ekf 0.2 deg          swing-up                 seed 2  worked  10/10   up  10/10   median  2.07 s
+noise                ekf 0.2 deg          swing-up                 seed 3  worked  10/10   up  10/10   median  1.16 s
+noise                ekf 0.5 deg          5 deg start              seed 1  worked   4/10   up  10/10   median  3.97 s
 noise                ekf 0.5 deg          5 deg start              seed 2  worked   5/10   up  10/10   median  4.17 s
 noise                ekf 0.5 deg          5 deg start              seed 3  worked   5/10   up  10/10   median  4.17 s
-noise                ekf 0.5 deg          pulse                    seed 1  worked   5/10   up  10/10   median  2.73 s
+noise                ekf 0.5 deg          pulse                    seed 1  worked   4/10   up  10/10   median  2.87 s
 noise                ekf 0.5 deg          pulse                    seed 2  worked   5/10   up  10/10   median  3.07 s
 noise                ekf 0.5 deg          pulse                    seed 3  worked   5/10   up  10/10   median  3.07 s
-noise                ekf 0.5 deg          swing-up                 seed 1  worked   6/10   up  10/10   median  9.37 s
-noise                ekf 0.5 deg          swing-up                 seed 2  worked   3/10   up  10/10   median  9.02 s
-noise                ekf 0.5 deg          swing-up                 seed 3  worked   4/10   up  10/10   median  9.18 s
-noise                ekf 1 deg            5 deg start              seed 1  worked   0/10   up  10/10   median   NaN s
+noise                ekf 0.5 deg          swing-up                 seed 1  worked   5/10   up  10/10   median  9.35 s
+noise                ekf 0.5 deg          swing-up                 seed 2  worked   3/10   up  10/10   median  9.42 s
+noise                ekf 0.5 deg          swing-up                 seed 3  worked   3/10   up  10/10   median  9.42 s
+noise                ekf 1 deg            5 deg start              seed 1  worked   1/10   up  10/10   median  4.49 s
 noise                ekf 1 deg            5 deg start              seed 2  worked   0/10   up  10/10   median   NaN s
 noise                ekf 1 deg            5 deg start              seed 3  worked   0/10   up  10/10   median   NaN s
-noise                ekf 1 deg            pulse                    seed 1  worked   0/10   up  10/10   median   NaN s
+noise                ekf 1 deg            pulse                    seed 1  worked   1/10   up  10/10   median  3.39 s
 noise                ekf 1 deg            pulse                    seed 2  worked   0/10   up  10/10   median   NaN s
 noise                ekf 1 deg            pulse                    seed 3  worked   0/10   up  10/10   median   NaN s
 noise                ekf 1 deg            swing-up                 seed 1  worked   0/10   up  10/10   median   NaN s
@@ -97,41 +97,41 @@ encoder              filtered 64 counts   balance                  seed 3  worke
 encoder              filtered 64 counts   swing-up                 seed 1  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 64 counts   swing-up                 seed 2  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 64 counts   swing-up                 seed 3  worked   0/10   up   0/10   median   NaN s
-encoder              filtered 128 counts  balance                  seed 1  worked   0/10   up   0/10   median   NaN s
-encoder              filtered 128 counts  balance                  seed 2  worked   0/10   up   0/10   median   NaN s
+encoder              filtered 128 counts  balance                  seed 1  worked   0/10   up   1/10   median   NaN s
+encoder              filtered 128 counts  balance                  seed 2  worked   0/10   up   1/10   median   NaN s
 encoder              filtered 128 counts  balance                  seed 3  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 128 counts  swing-up                 seed 1  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 128 counts  swing-up                 seed 2  worked   0/10   up   0/10   median   NaN s
-encoder              filtered 128 counts  swing-up                 seed 3  worked   0/10   up   1/10   median   NaN s
-encoder              filtered 256 counts  balance                  seed 1  worked   0/10   up   2/10   median   NaN s
+encoder              filtered 128 counts  swing-up                 seed 3  worked   0/10   up   0/10   median   NaN s
+encoder              filtered 256 counts  balance                  seed 1  worked   0/10   up   1/10   median   NaN s
 encoder              filtered 256 counts  balance                  seed 2  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 256 counts  balance                  seed 3  worked   0/10   up   0/10   median   NaN s
-encoder              filtered 256 counts  swing-up                 seed 1  worked   0/10   up   3/10   median   NaN s
-encoder              filtered 256 counts  swing-up                 seed 2  worked   0/10   up   1/10   median   NaN s
+encoder              filtered 256 counts  swing-up                 seed 1  worked   0/10   up   2/10   median   NaN s
+encoder              filtered 256 counts  swing-up                 seed 2  worked   0/10   up   0/10   median   NaN s
 encoder              filtered 256 counts  swing-up                 seed 3  worked   0/10   up   0/10   median   NaN s
-encoder              filtered 512 counts  balance                  seed 1  worked   0/10   up   5/10   median   NaN s
-encoder              filtered 512 counts  balance                  seed 2  worked   0/10   up   4/10   median   NaN s
-encoder              filtered 512 counts  balance                  seed 3  worked   0/10   up   3/10   median   NaN s
-encoder              filtered 512 counts  swing-up                 seed 1  worked   0/10   up   3/10   median   NaN s
-encoder              filtered 512 counts  swing-up                 seed 2  worked   0/10   up   3/10   median   NaN s
-encoder              filtered 512 counts  swing-up                 seed 3  worked   0/10   up   2/10   median   NaN s
+encoder              filtered 512 counts  balance                  seed 1  worked   0/10   up   0/10   median   NaN s
+encoder              filtered 512 counts  balance                  seed 2  worked   0/10   up   2/10   median   NaN s
+encoder              filtered 512 counts  balance                  seed 3  worked   0/10   up   4/10   median   NaN s
+encoder              filtered 512 counts  swing-up                 seed 1  worked   0/10   up   1/10   median   NaN s
+encoder              filtered 512 counts  swing-up                 seed 2  worked   0/10   up   1/10   median   NaN s
+encoder              filtered 512 counts  swing-up                 seed 3  worked   0/10   up   3/10   median   NaN s
 encoder              filtered 1024 counts balance                  seed 1  worked   0/10   up  10/10   median   NaN s
 encoder              filtered 1024 counts balance                  seed 2  worked   0/10   up  10/10   median   NaN s
-encoder              filtered 1024 counts balance                  seed 3  worked   0/10   up   8/10   median   NaN s
+encoder              filtered 1024 counts balance                  seed 3  worked   0/10   up  10/10   median   NaN s
 encoder              filtered 1024 counts swing-up                 seed 1  worked   0/10   up  10/10   median   NaN s
 encoder              filtered 1024 counts swing-up                 seed 2  worked   0/10   up  10/10   median   NaN s
 encoder              filtered 1024 counts swing-up                 seed 3  worked   0/10   up  10/10   median   NaN s
-encoder              filtered 8000 counts balance                  seed 1  worked   8/10   up  10/10   median  3.42 s
-encoder              filtered 8000 counts balance                  seed 2  worked   4/10   up  10/10   median  4.03 s
-encoder              filtered 8000 counts balance                  seed 3  worked   5/10   up  10/10   median  3.91 s
-encoder              filtered 8000 counts swing-up                 seed 1  worked   7/10   up  10/10   median  8.29 s
-encoder              filtered 8000 counts swing-up                 seed 2  worked   9/10   up  10/10   median  9.01 s
-encoder              filtered 8000 counts swing-up                 seed 3  worked   7/10   up  10/10   median  8.96 s
+encoder              filtered 8000 counts balance                  seed 1  worked   5/10   up  10/10   median  3.85 s
+encoder              filtered 8000 counts balance                  seed 2  worked   6/10   up  10/10   median  3.65 s
+encoder              filtered 8000 counts balance                  seed 3  worked   7/10   up  10/10   median  3.97 s
+encoder              filtered 8000 counts swing-up                 seed 1  worked   9/10   up  10/10   median  8.61 s
+encoder              filtered 8000 counts swing-up                 seed 2  worked   6/10   up  10/10   median  8.88 s
+encoder              filtered 8000 counts swing-up                 seed 3  worked   6/10   up  10/10   median  9.23 s
 encoder              ekf 64 counts        balance                  seed 1  worked   0/10   up   9/10   median   NaN s
-encoder              ekf 64 counts        balance                  seed 2  worked   0/10   up  10/10   median   NaN s
+encoder              ekf 64 counts        balance                  seed 2  worked   0/10   up   8/10   median   NaN s
 encoder              ekf 64 counts        balance                  seed 3  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 64 counts        swing-up                 seed 1  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 64 counts        swing-up                 seed 2  worked   0/10   up  10/10   median   NaN s
+encoder              ekf 64 counts        swing-up                 seed 1  worked   0/10   up   9/10   median   NaN s
+encoder              ekf 64 counts        swing-up                 seed 2  worked   0/10   up   9/10   median   NaN s
 encoder              ekf 64 counts        swing-up                 seed 3  worked   0/10   up   9/10   median   NaN s
 encoder              ekf 128 counts       balance                  seed 1  worked   0/10   up  10/10   median   NaN s
 encoder              ekf 128 counts       balance                  seed 2  worked   0/10   up  10/10   median   NaN s
@@ -147,58 +147,58 @@ encoder              ekf 256 counts       swing-up                 seed 2  worke
 encoder              ekf 256 counts       swing-up                 seed 3  worked   0/10   up  10/10   median   NaN s
 encoder              ekf 512 counts       balance                  seed 1  worked   0/10   up  10/10   median   NaN s
 encoder              ekf 512 counts       balance                  seed 2  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 512 counts       balance                  seed 3  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 512 counts       swing-up                 seed 1  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 512 counts       swing-up                 seed 2  worked   1/10   up  10/10   median  9.43 s
-encoder              ekf 512 counts       swing-up                 seed 3  worked   0/10   up  10/10   median   NaN s
-encoder              ekf 1024 counts      balance                  seed 1  worked  10/10   up  10/10   median  0.39 s
-encoder              ekf 1024 counts      balance                  seed 2  worked   8/10   up  10/10   median  1.27 s
-encoder              ekf 1024 counts      balance                  seed 3  worked   8/10   up  10/10   median  2.07 s
-encoder              ekf 1024 counts      swing-up                 seed 1  worked   9/10   up  10/10   median  3.53 s
-encoder              ekf 1024 counts      swing-up                 seed 2  worked  10/10   up  10/10   median  7.06 s
-encoder              ekf 1024 counts      swing-up                 seed 3  worked   9/10   up  10/10   median  7.21 s
-encoder              ekf 8000 counts      balance                  seed 1  worked  10/10   up  10/10   median  0.34 s
-encoder              ekf 8000 counts      balance                  seed 2  worked  10/10   up  10/10   median  0.35 s
+encoder              ekf 512 counts       balance                  seed 3  worked   1/10   up  10/10   median  4.38 s
+encoder              ekf 512 counts       swing-up                 seed 1  worked   1/10   up  10/10   median  9.50 s
+encoder              ekf 512 counts       swing-up                 seed 2  worked   0/10   up  10/10   median   NaN s
+encoder              ekf 512 counts       swing-up                 seed 3  worked   1/10   up  10/10   median  9.30 s
+encoder              ekf 1024 counts      balance                  seed 1  worked   9/10   up  10/10   median  0.36 s
+encoder              ekf 1024 counts      balance                  seed 2  worked  10/10   up  10/10   median  0.48 s
+encoder              ekf 1024 counts      balance                  seed 3  worked   8/10   up  10/10   median  1.47 s
+encoder              ekf 1024 counts      swing-up                 seed 1  worked   8/10   up  10/10   median  3.81 s
+encoder              ekf 1024 counts      swing-up                 seed 2  worked  10/10   up  10/10   median  2.18 s
+encoder              ekf 1024 counts      swing-up                 seed 3  worked   9/10   up  10/10   median  8.56 s
+encoder              ekf 8000 counts      balance                  seed 1  worked  10/10   up  10/10   median  0.33 s
+encoder              ekf 8000 counts      balance                  seed 2  worked  10/10   up  10/10   median  0.34 s
 encoder              ekf 8000 counts      balance                  seed 3  worked  10/10   up  10/10   median  0.28 s
-encoder              ekf 8000 counts      swing-up                 seed 1  worked  10/10   up  10/10   median  0.93 s
-encoder              ekf 8000 counts      swing-up                 seed 2  worked  10/10   up  10/10   median  0.93 s
-encoder              ekf 8000 counts      swing-up                 seed 3  worked  10/10   up  10/10   median  1.01 s
-motor                ke 0.210             5 deg start              seed 1  worked  20/20   up  20/20   median  0.51 s
-motor                ke 0.210             5 deg start              seed 2  worked  20/20   up  20/20   median  0.58 s
-motor                ke 0.210             5 deg start              seed 3  worked  20/20   up  20/20   median  0.41 s
+encoder              ekf 8000 counts      swing-up                 seed 1  worked  10/10   up  10/10   median  0.97 s
+encoder              ekf 8000 counts      swing-up                 seed 2  worked  10/10   up  10/10   median  1.00 s
+encoder              ekf 8000 counts      swing-up                 seed 3  worked  10/10   up  10/10   median  1.04 s
+motor                ke 0.210             5 deg start              seed 1  worked  20/20   up  20/20   median  0.49 s
+motor                ke 0.210             5 deg start              seed 2  worked  20/20   up  20/20   median  0.57 s
+motor                ke 0.210             5 deg start              seed 3  worked  20/20   up  20/20   median  0.40 s
 motor                ke 0.210             swing-up                 seed 1  worked  20/20   up  20/20   median  0.99 s
 motor                ke 0.210             swing-up                 seed 2  worked  20/20   up  20/20   median  1.04 s
 motor                ke 0.210             swing-up                 seed 3  worked  20/20   up  20/20   median  1.03 s
-motor                ke 0.320             5 deg start              seed 1  worked  20/20   up  20/20   median  0.51 s
-motor                ke 0.320             5 deg start              seed 2  worked  20/20   up  20/20   median  0.58 s
-motor                ke 0.320             5 deg start              seed 3  worked  20/20   up  20/20   median  0.41 s
+motor                ke 0.320             5 deg start              seed 1  worked  20/20   up  20/20   median  0.49 s
+motor                ke 0.320             5 deg start              seed 2  worked  20/20   up  20/20   median  0.57 s
+motor                ke 0.320             5 deg start              seed 3  worked  20/20   up  20/20   median  0.40 s
 motor                ke 0.320             swing-up                 seed 1  worked  20/20   up  20/20   median  0.99 s
 motor                ke 0.320             swing-up                 seed 2  worked  20/20   up  20/20   median  1.04 s
 motor                ke 0.320             swing-up                 seed 3  worked  20/20   up  20/20   median  1.03 s
-delay                0 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.83 s
-delay                0 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.83 s
-delay                0 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.81 s
-delay                0 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.93 s
-delay                0 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  0.95 s
+delay                0 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.93 s
+delay                0 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.95 s
+delay                0 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.91 s
+delay                0 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.97 s
+delay                0 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  1.00 s
 delay                0 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  0.99 s
-delay                1 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.83 s
-delay                1 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.83 s
-delay                1 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.82 s
-delay                1 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.93 s
-delay                1 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  0.95 s
-delay                1 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  1.00 s
-delay                2 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.84 s
-delay                2 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.84 s
-delay                2 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.83 s
-delay                2 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.93 s
-delay                2 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  0.96 s
-delay                2 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  1.00 s
-delay                5 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.84 s
-delay                5 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.85 s
-delay                5 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.83 s
-delay                5 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.94 s
-delay                5 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  0.97 s
-delay                5 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  1.00 s
+delay                1 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.93 s
+delay                1 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.95 s
+delay                1 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.91 s
+delay                1 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.97 s
+delay                1 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  1.00 s
+delay                1 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  0.99 s
+delay                2 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.93 s
+delay                2 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.96 s
+delay                2 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.91 s
+delay                2 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.97 s
+delay                2 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  1.00 s
+delay                2 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  0.99 s
+delay                5 ms                 balance                  seed 1  worked  50/50   up  50/50   median  0.94 s
+delay                5 ms                 balance                  seed 2  worked  50/50   up  50/50   median  0.97 s
+delay                5 ms                 balance                  seed 3  worked  50/50   up  50/50   median  0.90 s
+delay                5 ms                 swing-up                 seed 1  worked  20/20   up  20/20   median  0.98 s
+delay                5 ms                 swing-up                 seed 2  worked  20/20   up  20/20   median  1.00 s
+delay                5 ms                 swing-up                 seed 3  worked  20/20   up  20/20   median  1.01 s
 delay                10 ms                balance                  seed 1  worked   0/50   up  50/50   median   NaN s
 delay                10 ms                balance                  seed 2  worked   0/50   up  50/50   median   NaN s
 delay                10 ms                balance                  seed 3  worked   0/50   up  50/50   median   NaN s
@@ -217,37 +217,126 @@ delay                25 ms                balance                  seed 3  worke
 delay                25 ms                swing-up                 seed 1  worked   0/20   up   0/20   median   NaN s
 delay                25 ms                swing-up                 seed 2  worked   0/20   up   0/20   median   NaN s
 delay                25 ms                swing-up                 seed 3  worked   0/20   up   0/20   median   NaN s
-Seed 1, 5 deg start: settles within 2 deg up to 8 ms, stays up up to 17 ms
-Seed 2, 5 deg start: settles within 2 deg up to 7 ms, stays up up to 15 ms
-Seed 3, 5 deg start: settles within 2 deg up to 7 ms, stays up up to 16 ms
-friction             0 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.83 s
-friction             0 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.83 s
-friction             0 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.81 s
-friction             0 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  0.93 s
-friction             0 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  0.95 s
+Seed 1, 5 deg start: settles within 2 deg up to 8 ms, stays up up to 18 ms
+Seed 2, 5 deg start: settles within 2 deg up to 7 ms, stays up up to 16 ms
+Seed 3, 5 deg start: settles within 2 deg up to 8 ms, stays up up to 16 ms
+friction             0 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.93 s
+friction             0 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.95 s
+friction             0 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.91 s
+friction             0 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  0.97 s
+friction             0 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  1.00 s
 friction             0 mNm                swing-up                 seed 3  worked  20/20   up  20/20   median  0.99 s
-friction             0.5 mNm              balance                  seed 1  worked  50/50   up  50/50   median  0.83 s
-friction             0.5 mNm              balance                  seed 2  worked  50/50   up  50/50   median  0.85 s
-friction             0.5 mNm              balance                  seed 3  worked  50/50   up  50/50   median  0.83 s
-friction             0.5 mNm              swing-up                 seed 1  worked  20/20   up  20/20   median  0.92 s
-friction             0.5 mNm              swing-up                 seed 2  worked  20/20   up  20/20   median  0.95 s
-friction             0.5 mNm              swing-up                 seed 3  worked  20/20   up  20/20   median  0.97 s
-friction             1 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.84 s
-friction             1 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.86 s
-friction             1 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.85 s
-friction             1 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  0.94 s
-friction             1 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  0.97 s
-friction             1 mNm                swing-up                 seed 3  worked  20/20   up  20/20   median  0.95 s
-friction             2 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.86 s
-friction             2 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.89 s
-friction             2 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.87 s
-friction             2 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  0.94 s
-friction             2 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  1.03 s
-friction             2 mNm                swing-up                 seed 3  worked  20/20   up  20/20   median  0.97 s
+friction             0.5 mNm              balance                  seed 1  worked  50/50   up  50/50   median  0.92 s
+friction             0.5 mNm              balance                  seed 2  worked  50/50   up  50/50   median  0.94 s
+friction             0.5 mNm              balance                  seed 3  worked  50/50   up  50/50   median  0.92 s
+friction             0.5 mNm              swing-up                 seed 1  worked  20/20   up  20/20   median  0.96 s
+friction             0.5 mNm              swing-up                 seed 2  worked  20/20   up  20/20   median  1.02 s
+friction             0.5 mNm              swing-up                 seed 3  worked  20/20   up  20/20   median  0.99 s
+friction             1 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.91 s
+friction             1 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.93 s
+friction             1 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.92 s
+friction             1 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  0.96 s
+friction             1 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  1.03 s
+friction             1 mNm                swing-up                 seed 3  worked  20/20   up  20/20   median  1.02 s
+friction             2 mNm                balance                  seed 1  worked  50/50   up  50/50   median  0.91 s
+friction             2 mNm                balance                  seed 2  worked  50/50   up  50/50   median  0.92 s
+friction             2 mNm                balance                  seed 3  worked  50/50   up  50/50   median  0.95 s
+friction             2 mNm                swing-up                 seed 1  worked  20/20   up  20/20   median  1.33 s
+friction             2 mNm                swing-up                 seed 2  worked  20/20   up  20/20   median  1.05 s
+friction             2 mNm                swing-up                 seed 3  worked  20/20   up  20/20   median  1.10 s
 friction             3 mNm                balance                  seed 1  worked   0/50   up  50/50   median   NaN s
-friction             3 mNm                balance                  seed 2  worked   7/50   up  50/50   median  4.32 s
+friction             3 mNm                balance                  seed 2  worked  21/50   up  50/50   median  4.39 s
 friction             3 mNm                balance                  seed 3  worked   0/50   up  50/50   median   NaN s
 friction             3 mNm                swing-up                 seed 1  worked   0/20   up  20/20   median   NaN s
-friction             3 mNm                swing-up                 seed 2  worked  11/20   up  20/20   median  9.30 s
+friction             3 mNm                swing-up                 seed 2  worked   0/20   up  20/20   median   NaN s
 friction             3 mNm                swing-up                 seed 3  worked   0/20   up  20/20   median   NaN s
 friction             5 mNm                balance                  seed 1  worked   0/50   up  50/50   median   NaN s
+friction             5 mNm                balance                  seed 2  worked   0/50   up  50/50   median   NaN s
+friction             5 mNm                balance                  seed 3  worked   0/50   up  50/50   median   NaN s
+friction             5 mNm                swing-up                 seed 1  worked   0/20   up  20/20   median   NaN s
+friction             5 mNm                swing-up                 seed 2  worked   0/20   up  20/20   median   NaN s
+friction             5 mNm                swing-up                 seed 3  worked   0/20   up  20/20   median   NaN s
+friction             10 mNm               balance                  seed 1  worked   0/50   up  50/50   median   NaN s
+friction             10 mNm               balance                  seed 2  worked   0/50   up  50/50   median   NaN s
+friction             10 mNm               balance                  seed 3  worked   0/50   up  50/50   median   NaN s
+friction             10 mNm               swing-up                 seed 1  worked   0/20   up  20/20   median   NaN s
+friction             10 mNm               swing-up                 seed 2  worked   0/20   up  20/20   median   NaN s
+friction             10 mNm               swing-up                 seed 3  worked   0/20   up  20/20   median   NaN s
+friction             20 mNm               balance                  seed 1  worked   0/50   up  50/50   median   NaN s
+friction             20 mNm               balance                  seed 2  worked   0/50   up  50/50   median   NaN s
+friction             20 mNm               balance                  seed 3  worked   0/50   up  49/50   median   NaN s
+friction             20 mNm               swing-up                 seed 1  worked   0/20   up  20/20   median   NaN s
+friction             20 mNm               swing-up                 seed 2  worked   0/20   up  20/20   median   NaN s
+friction             20 mNm               swing-up                 seed 3  worked   0/20   up  20/20   median   NaN s
+all at once          section 8.4          5 deg start              seed 1  worked   1/1    up   1/1    median  0.46 s
+all at once          section 8.4          5 deg start              seed 2  worked   1/1    up   1/1    median  0.55 s
+all at once          section 8.4          5 deg start              seed 3  worked   1/1    up   1/1    median  0.49 s
+all at once          section 8.4          pulse                    seed 1  worked   1/1    up   1/1    median  0.44 s
+all at once          section 8.4          pulse                    seed 2  worked   1/1    up   1/1    median  0.45 s
+all at once          section 8.4          pulse                    seed 3  worked   1/1    up   1/1    median  0.61 s
+all at once          section 8.4          swing-up                 seed 1  worked   1/1    up   1/1    median  1.04 s
+all at once          section 8.4          swing-up                 seed 2  worked   1/1    up   1/1    median  1.07 s
+all at once          section 8.4          swing-up                 seed 3  worked   1/1    up   1/1    median  1.09 s
+all at once          section 8.4          100 starts near upright  seed 1  worked 100/100  up 100/100  median  0.96 s
+all at once          section 8.4          100 starts near upright  seed 2  worked 100/100  up 100/100  median  0.97 s
+all at once          section 8.4          100 starts near upright  seed 3  worked 100/100  up 100/100  median  0.98 s
+all at once          section 8.4          50 starts near hanging   seed 1  worked  50/50   up  50/50   median  0.99 s
+all at once          section 8.4          50 starts near hanging   seed 2  worked  50/50   up  50/50   median  1.02 s
+all at once          section 8.4          50 starts near hanging   seed 3  worked  50/50   up  50/50   median  1.10 s
+wrong parameters     +-5%                 5 deg start              seed 1  worked 100/100  up 100/100  median  0.49 s
+wrong parameters     +-5%                 5 deg start              seed 2  worked 100/100  up 100/100  median  0.57 s
+wrong parameters     +-5%                 5 deg start              seed 3  worked 100/100  up 100/100  median  0.40 s
+wrong parameters     +-5%                 swing-up                 seed 1  worked 100/100  up 100/100  median  0.99 s
+wrong parameters     +-5%                 swing-up                 seed 2  worked 100/100  up 100/100  median  1.04 s
+wrong parameters     +-5%                 swing-up                 seed 3  worked 100/100  up 100/100  median  1.03 s
+wrong parameters     +-10%                5 deg start              seed 1  worked 100/100  up 100/100  median  0.49 s
+wrong parameters     +-10%                5 deg start              seed 2  worked 100/100  up 100/100  median  0.57 s
+wrong parameters     +-10%                5 deg start              seed 3  worked 100/100  up 100/100  median  0.40 s
+wrong parameters     +-10%                swing-up                 seed 1  worked 100/100  up 100/100  median  1.03 s
+wrong parameters     +-10%                swing-up                 seed 2  worked 100/100  up 100/100  median  1.09 s
+wrong parameters     +-10%                swing-up                 seed 3  worked 100/100  up 100/100  median  1.05 s
+wrong parameters     +-20%                5 deg start              seed 1  worked  97/100  up 100/100  median  0.51 s
+wrong parameters     +-20%                5 deg start              seed 2  worked  95/100  up 100/100  median  0.57 s
+wrong parameters     +-20%                5 deg start              seed 3  worked  95/100  up 100/100  median  0.42 s
+wrong parameters     +-20%                swing-up                 seed 1  worked  96/100  up  96/100  median  1.18 s
+wrong parameters     +-20%                swing-up                 seed 2  worked  96/100  up  98/100  median  1.20 s
+wrong parameters     +-20%                swing-up                 seed 3  worked  95/100  up  97/100  median  1.15 s
+wrong parameters     +-30%                5 deg start              seed 1  worked  85/100  up  99/100  median  0.52 s
+wrong parameters     +-30%                5 deg start              seed 2  worked  79/100  up  96/100  median  0.58 s
+wrong parameters     +-30%                5 deg start              seed 3  worked  85/100  up  97/100  median  0.48 s
+wrong parameters     +-30%                swing-up                 seed 1  worked  80/100  up  86/100  median  1.29 s
+wrong parameters     +-30%                swing-up                 seed 2  worked  78/100  up  89/100  median  1.32 s
+wrong parameters     +-30%                swing-up                 seed 3  worked  82/100  up  90/100  median  1.35 s
+one wrong parameter  l1                   swing-up                 seed 1  worked  35/40   up  40/40   median  1.10 s
+one wrong parameter  l1                   swing-up                 seed 2  worked  34/40   up  40/40   median  1.17 s
+one wrong parameter  l1                   swing-up                 seed 3  worked  33/40   up  40/40   median  1.12 s
+one wrong parameter  l2                   swing-up                 seed 1  worked  40/40   up  40/40   median  0.98 s
+one wrong parameter  l2                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.02 s
+one wrong parameter  l2                   swing-up                 seed 3  worked  40/40   up  40/40   median  0.97 s
+one wrong parameter  m1                   swing-up                 seed 1  worked  40/40   up  40/40   median  0.98 s
+one wrong parameter  m1                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.02 s
+one wrong parameter  m1                   swing-up                 seed 3  worked  40/40   up  40/40   median  0.97 s
+one wrong parameter  m2                   swing-up                 seed 1  worked  40/40   up  40/40   median  1.05 s
+one wrong parameter  m2                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.08 s
+one wrong parameter  m2                   swing-up                 seed 3  worked  40/40   up  40/40   median  1.10 s
+one wrong parameter  r1                   swing-up                 seed 1  worked  40/40   up  40/40   median  0.98 s
+one wrong parameter  r1                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.02 s
+one wrong parameter  r1                   swing-up                 seed 3  worked  40/40   up  40/40   median  0.97 s
+one wrong parameter  r2                   swing-up                 seed 1  worked  40/40   up  40/40   median  1.12 s
+one wrong parameter  r2                   swing-up                 seed 2  worked  39/40   up  40/40   median  1.13 s
+one wrong parameter  r2                   swing-up                 seed 3  worked  40/40   up  40/40   median  1.21 s
+one wrong parameter  I1                   swing-up                 seed 1  worked  40/40   up  40/40   median  0.98 s
+one wrong parameter  I1                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.02 s
+one wrong parameter  I1                   swing-up                 seed 3  worked  40/40   up  40/40   median  0.97 s
+one wrong parameter  I2                   swing-up                 seed 1  worked  40/40   up  40/40   median  1.03 s
+one wrong parameter  I2                   swing-up                 seed 2  worked  40/40   up  40/40   median  1.07 s
+one wrong parameter  I2                   swing-up                 seed 3  worked  40/40   up  40/40   median  1.05 s
+one wrong parameter  friction             swing-up                 seed 1  worked  40/40   up  40/40   median  0.98 s
+one wrong parameter  friction             swing-up                 seed 2  worked  40/40   up  40/40   median  1.02 s
+one wrong parameter  friction             swing-up                 seed 3  worked  40/40   up  40/40   median  0.99 s
+recovery map         441 starts           balance                  seed 1  worked 441/441  up 441/441  median  0.94 s
+recovery map         441 starts           balance                  seed 2  worked 441/441  up 441/441  median  0.95 s
+recovery map         441 starts           balance                  seed 3  worked 441/441  up 441/441  median  0.96 s
+
+Finished in 10.7 min.
+Saved rl_section8.csv, rl_section8.mat, rl_section8_log.txt and 2 figures in results.

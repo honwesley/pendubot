@@ -1,0 +1,65 @@
+case,controller,gains,worked,still_up,runs,median_s,slowest_s,mean_mode_switches,median_torque_travel_Nm,median_link2_turns,most_link2_turns
+Balance ideal,LQR,default,67,67,100,1.042,1.306,0,4.144,0.1492,0.4909
+Balance ideal,LQR,tuned,66,66,100,1.002,1.215,0,3.932,0.1497,0.4768
+Balance ideal,PID,default,70,70,100,3.142,4.268,0,4.197,0.1915,0.4687
+Balance ideal,PID,tuned,69,69,100,1.018,1.801,0,3.803,0.1598,0.5925
+Balance ideal,Fuzzy,default,68,68,100,1.038,1.239,0,4.468,0.1495,0.6177
+Balance ideal,Fuzzy,tuned,66,66,100,0.9865,1.198,0,4.175,0.1485,0.4439
+Balance ideal,NMPC,default,76,76,100,1.066,1.715,0,5.53,0.1751,0.6331
+Balance ideal,NMPC,tuned,83,83,100,0.924,1.088,0,9.517,0.1931,0.4487
+Swing-up ideal,LQR,default,50,50,50,2.116,2.665,1,27.64,0.862,1.174
+Swing-up ideal,LQR,tuned,50,50,50,1.701,2.206,1,32.46,0.9922,1.224
+Swing-up ideal,PID,default,50,50,50,5.339,5.649,1,28.53,0.9414,1.08
+Swing-up ideal,PID,tuned,50,50,50,2.978,3.391,1,30.97,0.9548,1.06
+Swing-up ideal,Fuzzy,default,50,50,50,1.836,2.664,1,10.64,0.612,2.022
+Swing-up ideal,Fuzzy,tuned,50,50,50,1.775,4.592,1.08,14.02,0.7604,5.604
+Swing-up ideal,NMPC,default,50,50,50,1.435,1.85,1,13.73,0.4582,0.5711
+Swing-up ideal,NMPC,tuned,50,50,50,1.415,1.75,1,21.43,0.6313,0.7511
+Balance all effects on,LQR,default,66,66,100,0.9275,1.152,0,183.4,0.2769,0.6877
+Balance all effects on,LQR,tuned,65,65,100,0.869,1.131,0,110.6,0.2498,0.6311
+Balance all effects on,PID,default,70,70,100,2.848,4.326,0,181.3,0.2857,0.6848
+Balance all effects on,PID,tuned,69,69,100,1.618,2.347,0,93.01,0.2512,0.9445
+Balance all effects on,Fuzzy,default,66,66,100,0.9495,1.172,0,307.4,0.3149,0.7233
+Balance all effects on,Fuzzy,tuned,66,66,100,0.918,1.136,0,174.4,0.2888,0.7685
+Balance all effects on,NMPC,default,71,71,100,0.963,1.08,0,174.3,0.2891,0.5653
+Balance all effects on,NMPC,tuned,80,80,100,0.842,1.002,0,132.4,0.3351,0.601
+Swing-up all effects on,LQR,default,50,50,50,2.164,2.565,1,342.7,1.072,1.146
+Swing-up all effects on,LQR,tuned,50,50,50,1.923,2.353,1,218.7,1.106,1.177
+Swing-up all effects on,PID,default,50,50,50,5.549,5.885,1,333.1,1.061,1.166
+Swing-up all effects on,PID,tuned,50,50,50,4.965,6.633,1,183.6,1.055,1.153
+Swing-up all effects on,Fuzzy,default,49,50,50,1.668,5.333,1.64,565.6,0.9632,9.539
+Swing-up all effects on,Fuzzy,tuned,49,49,50,1.748,7.857,1.52,327,1.037,15.02
+Swing-up all effects on,NMPC,default,50,50,50,1.512,1.983,1,322.1,0.7137,0.805
+Swing-up all effects on,NMPC,tuned,50,50,50,1.299,1.707,1,252.4,0.9166,1.02
+Balance 20 ms delay,LQR,default,0,23,50,NaN,NaN,0,586.5,6.189,6.338
+Balance 20 ms delay,LQR,tuned,0,24,50,NaN,NaN,0,593.1,5.992,6.203
+Balance 20 ms delay,PID,default,0,36,50,NaN,NaN,0,620.4,5.909,6.097
+Balance 20 ms delay,PID,tuned,0,32,50,NaN,NaN,0,607.1,5.854,5.974
+Balance 20 ms delay,Fuzzy,default,0,23,50,NaN,NaN,0,576.3,6.284,6.387
+Balance 20 ms delay,Fuzzy,tuned,0,22,50,NaN,NaN,0,567,6.259,6.33
+Balance 20 ms delay,NMPC,default,0,32,50,NaN,NaN,0,597.9,6.027,6.052
+Balance 20 ms delay,NMPC,tuned,0,17,50,NaN,NaN,0,654.6,5.946,6.047
+Swing-up 20 ms delay,LQR,default,0,20,20,NaN,NaN,2.6,1063,11.79,12.73
+Swing-up 20 ms delay,LQR,tuned,0,18,20,NaN,NaN,3.6,1108,11.8,12.3
+Swing-up 20 ms delay,PID,default,0,20,20,NaN,NaN,1,1144,11.23,11.54
+Swing-up 20 ms delay,PID,tuned,0,20,20,NaN,NaN,1,1175,11.78,11.9
+Swing-up 20 ms delay,Fuzzy,default,0,16,20,NaN,NaN,4.35,762.4,10.7,11.85
+Swing-up 20 ms delay,Fuzzy,tuned,0,16,20,NaN,NaN,4.3,1021,12.56,14.65
+Swing-up 20 ms delay,NMPC,default,0,17,20,NaN,NaN,4.7,902.5,11.2,11.78
+Swing-up 20 ms delay,NMPC,tuned,0,20,20,NaN,NaN,3.5,1212,12.14,14.26
+Swing-up arm up to 30% different,LQR,default,43,43,50,2.31,8.053,3.76,29,0.8447,20.27
+Swing-up arm up to 30% different,LQR,tuned,48,48,50,2.054,8.32,6.26,34.99,0.8899,11.54
+Swing-up arm up to 30% different,PID,default,45,46,50,5.308,8.53,4.2,26.81,0.8736,12.3
+Swing-up arm up to 30% different,PID,tuned,50,50,50,2.889,6.982,3.44,31.42,0.8736,6.131
+Swing-up arm up to 30% different,Fuzzy,default,36,37,50,2.3,8.974,2.4,21.06,1.764,26.96
+Swing-up arm up to 30% different,Fuzzy,tuned,41,41,50,2.112,8.265,9.76,22.77,0.9499,9.774
+Swing-up arm up to 30% different,NMPC,default,46,46,50,2.116,9.22,1.92,22.91,0.6111,18.27
+Swing-up arm up to 30% different,NMPC,tuned,46,47,50,1.748,6.509,1.68,26.3,0.7023,10.67
+Swing-up fast random starts,LQR,default,100,100,100,2.506,8.171,1.14,34.95,1.999,18.83
+Swing-up fast random starts,LQR,tuned,100,100,100,2.329,6.869,1.1,35,2.059,12.52
+Swing-up fast random starts,PID,default,100,100,100,5.206,9.989,1.08,32.41,1.789,18.85
+Swing-up fast random starts,PID,tuned,100,100,100,2.781,5.359,1.12,28.85,1.425,5.702
+Swing-up fast random starts,Fuzzy,default,100,100,100,2.486,7.54,1.04,32.56,2.361,18.83
+Swing-up fast random starts,Fuzzy,tuned,100,100,100,2.266,7.992,1.34,36.12,2.186,11.66
+Swing-up fast random starts,NMPC,default,100,100,100,2.008,7.605,1,24.53,1.68,18.83
+Swing-up fast random starts,NMPC,tuned,100,100,100,1.423,3.237,1.02,28.56,1.006,4.403

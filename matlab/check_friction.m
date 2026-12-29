@@ -22,7 +22,7 @@ okText = {'FAIL', 'PASS'};
 r0 = run_case('lqr', p.x0_balance, 2, 0, p, p, c, false);
 r1 = run_case_real('lqr', p.x0_balance, 2, 0, p, p, c, false, struct('coulombFriction', [0; 0]));
 fprintf('%s  No friction gives exactly the same run as run_case\n', okText{1 + isequal(r0.x, r1.x)});
-q = p;  q.tauMax = 0;  q.b1 = 0;  Fc = [0.01; 0.01];         % motor off, only Coulomb friction left
+q = p;  q.tauMax = 0;  q.b1 = 0;  q.b2 = 0;  Fc = [0.01; 0.01];         % motor off, only Coulomb friction left
 r = run_case_real('lqr', [2.5; 0.5; 0; 0], 2, 0, q, q, c, true, struct('coulombFriction', Fc));
 E = pendubot_energy(r.x, p);
 heat = trapz(r.t, sum(repmat(Fc, 1, numel(r.t)).*r.x(3:4,:).*tanh(r.x(3:4,:)/0.01), 1));

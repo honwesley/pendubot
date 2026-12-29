@@ -50,10 +50,10 @@ CONTROLLERS = {
 }
 
 REFERENCE = {
-    "LQR": 2.28,
-    "PID": 5.39,
-    "Fuzzy": 1.32,
-    "NMPC": 2.01,
+    "LQR": 2.27,
+    "PID": 5.32,
+    "Fuzzy": 1.88,
+    "NMPC": 1.41,
 }
 
 

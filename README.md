@@ -38,12 +38,13 @@ All videos are simulations with assumed masses, friction and torque limit.
 | MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. To be repeated with the final C code |
 | 3D model in Simscape Multibody | Done, matches the equations |
 | Stress check of link 1 | Done, about 1/21 of the yield strength |
-| C code | Next, see section 9 of `OUTLINE.md` |
+| C code | Being written, see section 9 of `OUTLINE.md`. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), not final yet |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
 | Reinforcement learning controller | Done in ideal conditions, realistic tests next |
 | [Report](report/REPORT.pdf) | Covers the finished parts. The remaining results get added as they're done |
-| Controller tuning, final check and version 1.0 | Planned |
+| Controller tuning | Tuned gains found, not tested in MATLAB yet |
+| Final check and version 1.0 | Planned |
 | Launch video, then publishing it | Last steps |
 
 ## Assumptions
@@ -56,7 +57,7 @@ Nothing here was measured, so the results describe this model, not a real machin
 | Center of mass | 0.1397 m from the joint | Placeholder: middle of the bar |
 | Inertia of each link | 0.001583 kg·m² | Placeholder: solid bar |
 | Motor torque limit | 3 N·m | Assumption |
-| Friction | 0.002 N·m·s/rad at the shoulder, none at the elbow | Assumption |
+| Friction | 0.002 N·m·s/rad at the shoulder, 0.0014 at the elbow | Assumption. The elbow number is from a paper on a different, real Pendubot, which gives no units |
 
 The draft CAD model in `cad/` gives heavier estimates, which `params.m` does not use. See [the CAD notes](cad/CAD_NOTES.md).
 
@@ -70,6 +71,7 @@ quick_check             % start here: does everything work on this computer?
 pendubot_app            % app with sliders: pick a controller and settings, press Run
 run_all_checks          % the quick checks in one go
 make_videos             % all the final videos
+rerun_all               % every test and video again, about 3 hours
 
 validate_plant          % plant checks
 check_swingup           % swing-up without Simulink
@@ -78,6 +80,7 @@ check_lqr               % LQR design, balance and pulse tests
 check_controllers       % LQR, PID and fuzzy side by side
 check_nmpc              % NMPC against LQR, takes a few minutes
 compare_controllers     % all four on the same tests, takes several minutes
+compare_tuned           % default and tuned gains on the same tests, 15 to 20 minutes
 check_added_mass        % unknown mass on the arm, takes 5 to 10 minutes
 
 check_noise_seeds       % sensor noise, 10 minutes or more
@@ -106,18 +109,22 @@ Run `init_pendubot` before opening a model by hand.
 The MuJoCo checks need Python and a C compiler, not MATLAB. The full steps are in [`mujoco/README.md`](mujoco/README.md). In short, from the repo folder:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate              # run this line again in every new terminal
 pip install mujoco numpy
 gcc -O2 -shared -fPIC -DPB_DOUBLE -Ifirmware/src firmware/src/pendubot_control.c -lm -o mujoco/libpendubot.so
-python3 mujoco/check_plant.py         # the arm against MATLAB
-python3 mujoco/check_lqr.py           # LQR balance
-python3 mujoco/run_controllers.py     # all four swing-ups
-python3 mujoco/check_disturbance.py   # all four push tests
+python mujoco/check_plant.py         # the arm against MATLAB
+python mujoco/check_lqr.py           # LQR balance
+python mujoco/run_controllers.py     # all four swing-ups
+python mujoco/check_disturbance.py   # all four push tests
 
 pip install pillow imageio imageio-ffmpeg
-python3 mujoco/record_video.py        # the MuJoCo video
+python mujoco/record_video.py        # the MuJoCo video
 ```
 
 ## Results
+
+**Being rerun:** the model now has elbow friction and a gentler swing-up. The numbers, figures and videos below are from before that change, with no elbow friction.
 
 Simulation only, with the solid-bar masses. Everything is from MATLAB R2026b except the MuJoCo table and the finite element stresses, which come from Python.
 
@@ -315,6 +322,9 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `rl/` | Learned controller: training, networks and [setup](rl/README.md) |
 | `mujoco/` | The arm in MuJoCo, with its checks and [setup steps](mujoco/README.md) |
 | `drafts/` | Old drafts, out of date |
+| `versions/` | The same swing-up in every version of the model, and a check that runs everything from a fresh download |
+| `poster/`, `slides/` | Poster and slides as PDF |
+| `video/` | Launch video files and [script](video/SCRIPT.md) |
 | `report/` | Written report of the findings, [PDF](report/REPORT.pdf) |
 | `docs/derivation.md` | Equations of motion and linear model |
 | `OUTLINE.md` | Short to-do list |

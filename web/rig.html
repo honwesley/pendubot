@@ -17,7 +17,7 @@
     <div class="seg" role="group" aria-labelledby="rig-l-start">
       <button type="button" data-reset="down" aria-pressed="false">Hanging</button>
       <button type="button" data-reset="up" aria-pressed="false">Upright</button>
-      <button type="button" data-reset="lean" aria-pressed="false">32° lean</button>
+      <button type="button" data-reset="lean" aria-pressed="false">30° lean</button>
     </div>
     <button type="button" class="start-btn" data-start disabled>Start motor</button>
   </div>
@@ -52,5 +52,5 @@
     <div><dt>ω₂, rad/s</dt><dd id="t-w2">0.00</dd></div>
     <div><dt>E − E<sub>top</sub>, J</dt><dd id="t-e">0.000</dd></div>
   </dl>
-  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only, and the elbow swings free. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
+  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only. The elbow has no motor, just a little friction. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
 </figure>

@@ -1,5 +1,5 @@
 controller,within_2deg_ms,still_up_ms
-LQR,9,23
-PID,8,24
+LQR,9,24
+PID,8,22
 Fuzzy,8,23
 NMPC,9,22

@@ -41,14 +41,14 @@ for j = 1:3
 end
 
 % --- 3. Larger starts, where the torque limit matters ---
-angles = [20 25 28 32 36];  R = cell(1, 2);
+angles = [20 25 28 30 32 36];  R = cell(1, 2);
 fprintf('\n%-16s %10s %10s\n', 'Start on link 1', 'LQR', 'NMPC');
 for a = angles
     kinds = {'lqr', 'nmpc'};  t = [0 0];
     for i = 1:2
         r = run_case(kinds{i}, [a*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
         m = run_metrics(r, 0);  t(i) = m.settle;
-        if a == 32, R{i} = r; end
+        if a == 30, R{i} = r; end
     end
     fprintf('%6d deg       %8.2f s %8.2f s\n', a, t);
 end
@@ -61,9 +61,9 @@ fprintf('\nSolve time: median %.1f ms, worst %.1f ms. A new plan is due every %.
 % Traces stop when the arm falls (link 1 past 90 deg), because the motor is off after that.
 fig = figure('Color', 'w');
 for i = 1:2
-    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 32 deg: balances'];
+    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 30 deg: balances'];
     if ~isnan(R{i}.tFall)
-        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 32 deg: falls'];
+        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 30 deg: falls'];
     end
     subplot(2,2,i); plot(R{i}.t(1:n), ang(:,1:n), 'LineWidth', 1.2); grid on; hold on;
     axis([0 1.5 -120 120]); ylabel('Angle [deg]'); title(name);

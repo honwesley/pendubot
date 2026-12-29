@@ -1,0 +1,42 @@
+function c = controller_params_tuned(p, kind)
+%CONTROLLER_PARAMS_TUNED  Tuned gains for one controller, section 18.1.
+%   kind: 'lqr', 'pid', 'fuzzy' or 'nmpc'. Each one has its own balance gains and switching limits.
+%   The four share one set of swing-up gains, which differs from the default set in controller_params.
+%
+% SIGN AND STATE CONVENTION (confirmed; from pendubot-modeling.pdf, sec. 1.1)
+%   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
+%   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
+%
+% controller_params holds the default gains and is not changed by this file.
+% Every number comes from a computer search on simulated starts that are NOT the 150 test starts.
+% The numbers fit the assumed masses and friction in params.m. Tune again if those change.
+
+c = controller_params(p);
+c.kind = kind;
+t = tuned_values();
+s = t.swing;                              % shared energy swing-up
+c.kp = s(1);  c.kd = s(2);  c.ke = s(3);  c.kx = s(4);  c.kick = s(5);
+g = t.(kind);
+c.Q = diag(g.Q);  c.R = g.R;              % K and P are recomputed from p
+[A, B] = pendubot_linearize(p);
+[c.K, c.P] = lqr(A, B, c.Q, c.R);
+c.cholP = chol(c.P);
+c.Vcatch = g.catch(1);  c.Vlose = g.catch(2);  c.Tpredict = g.catch(3);
+if isfield(g, 'pid')
+    c.pid = struct('kp1', g.pid(1), 'kd1', g.pid(2), 'kp2', g.pid(3), 'kd2', g.pid(4), 'ki1', g.pid(5));
+end
+if isfield(g, 'scale'), c.fuzzyScale = g.scale; end
+if isfield(g, 'K'), c.K = g.K; end         % NMPC only: the gain inside its prediction and its look-ahead
+end
+
+function t = tuned_values()
+% Search results, rounded. catch = [Vcatch, Vlose, Tpredict]. V uses each controller's own Q and R,
+% so its limits can't be compared between controllers.
+t.swing = [7 12 27 12 8];                                   % kp, kd, ke, kx, kick
+t.lqr   = struct('Q', [5 16 0.4 0.4],    'R', 2, 'catch', [30 53 0.5]);
+t.pid   = struct('Q', [5 16 0.4 0.4],    'R', 2, 'catch', [30 55 0.5], ...  % Q and R only set V here
+                 'pid', [1.8 1.6 16 2.0 0.2]);              % kp1, kd1, kp2, kd2, ki1
+t.fuzzy = struct('Q', [4 19 0.35 0.35],  'R', 2, 'catch', [55 55 0.5], 'scale', 30);
+t.nmpc  = struct('Q', [10 80 0.4 0.4],   'R', 6, 'catch', [180 450 0.5], ...
+                 'K', [-27 -25 -4.8 -2.6]);                 % inner gain, NOT recomputed from p
+end

@@ -1,0 +1,8 @@
+controller,settle_s,final_error_deg,peak_torque_Nm,input_bytes,gains_sum,made_with
+lqr,2.284,1.197e-11,3,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+pid,5.390,0.06684,3,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+fuzzy,1.319,3.065e-13,3,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+nmpc,2.010,1.304e-11,3,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+rl1,0.975,0.01905,2.84739,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+rl2,1.046,0.04823,2.90206,9488537,36819.7147097,MuJoCo 4.2.0 on Linux
+rl3,0.995,0.04958,2.83208,9488537,36819.7147097,MuJoCo 4.2.0 on Linux

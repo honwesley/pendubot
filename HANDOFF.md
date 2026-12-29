@@ -51,11 +51,16 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/ekf_*.m`, `matlab/motor_*.m` | Section 8: Kalman filter and motor model used by `run_case_real.m` |
 | `matlab/check_noise_seeds.m` | Section 8.1: several noise levels, 10 noise patterns each |
 | `matlab/check_encoder_limit.m`, `matlab/check_motor_seeds.m` | Section 8.2: coarsest usable encoder, and the motor model |
+| `matlab/plot_noise_encoder.m` | Sections 8.1 and 8.2: redraws `noise_seeds.png` and `encoder_limit.png` from the saved results |
+| `matlab/check_ekf.m`, `check_encoder_resolution.m`, `check_motor_dynamics.m`, `check_noise_sweep.m`, `check_real_baseline.m`, `check_real_scenarios.m`, `check_sensor_noise.m`, `check_velocity_estimation.m` | Joyce's earlier tests for 8.1 and 8.2, mostly single runs. The tests above replace their results |
+| `versions/check_versions.m`, `versions/run_mujoco.py` | Section 18.2: the same swing-up in every version |
+| `versions/check_fresh_download.m` | Section 18.3: downloads the repo again and runs its main scripts |
 | `matlab/check_delay.m`, `matlab/check_friction.m` | Section 8.3: 2 PASS lines each, figures and CSV tables |
 | `matlab/compare_controllers_real.m` | Section 8.4: the 6.1 comparison with every effect on |
 | `matlab/check_wrong_params.m`, `matlab/vary_params.m`, `matlab/plot_wrong_params.m` | Section 8.5: the test, the changed arms, and the figure |
 | `matlab/recovery_map.m` | Section 8.6: which starting angles each controller can save |
 | `matlab/run_section8.m`, `matlab/count_real_starts.m` | Run 8.3 to 8.6 in a row, and count the starts that worked |
+| `matlab/rerun_all.m` | Runs every MATLAB and Simulink test again after a change to the model or gains, about 3 hours |
 | `matlab/run_section11.m` | Section 11: runs `link_loads`, `build_simscape_model` and `test_simscape` |
 | `simulink/build_simscape_model.m`, `simulink/pendubot_simscape.slx` | Section 11.1: the script and the 3D model it builds |
 | `simulink/test_simscape.m`, `simulink/simscape_video.m` | Section 11.1: 7 checks against the equations, and the video |
@@ -72,6 +77,10 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `rl/plant.py`, `rl/pendubot_env.py`, `rl/train.py` | Section 14: the arm for training, the learning environment and the training script |
 | `rl/networks/`, `rl/runs/` | Section 14: the trained networks as CSV files, and the settings and training curves |
 | `rl/compare_rl.m`, `rl/run_case_rl.m`, `rl/rl_torque.m`, `rl/load_network.m` | Section 14.3: the networks on the 6.1 tests, in MATLAB |
+| `matlab/controller_params_tuned.m` | Section 18.1: the tuned gains for each controller |
+| `matlab/compare_tuned.m` | Section 18.1: default and tuned gains on the same tests |
+| `matlab/export_tuned_gains.m` | Section 18.1: writes the tuned gains as four C headers in `firmware/tuned/` |
+| `docs/CONTROLLER_CONSTANTS.md` | Sections 9 and 18.1: every controller constant for the C code |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
 | `matlab/make_videos.m` | Section 7.1: all six final videos, 4 PASS lines |
@@ -118,7 +127,7 @@ Potential V = p*cos(q1) + s*cos(q1+q2)      (zero at motor shaft height)
 | `r1`, `r2` | 0.1397 m | Assumption, half length |
 | `I1`, `I2` | 0.001583 kg·m² | Assumption, `m*l^2/12` |
 | `g` | 9.81 m/s² | Standard |
-| `b1`, `b2` | 0.002, 0 N·m·s/rad | Assumption, portfolio demo |
+| `b1`, `b2` | 0.002, 0.0014 N·m·s/rad | Assumptions: portfolio demo, and a paper on a different Pendubot |
 | `tauMax` | 3 N·m | Assumption, portfolio demo |
 | `Ts` | 0.001 s | Design choice, 1 kHz control |
 
@@ -148,7 +157,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | **Joyce's work now.** Start at 9.1. Draft C code in `firmware/`, not checked in MATLAB |
+| 9 Embedded code | **Joyce's work now.** Start at 9.1. The constants are in `docs/CONTROLLER_CONSTANTS.md`, not final until 18.1 is done. Draft C code in `firmware/`, not checked in MATLAB |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
@@ -157,9 +166,17 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
 | 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. Not started. No gains changed yet |
+| 18 Final check and release | Wesley's part. 18.1: tuned gains found, `compare_tuned` not run in MATLAB yet. Elbow friction and a gentler swing-up are the new default, and all results are being rerun |
 | 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
 | 20 Publish | Wesley's part. Not started. Always the last step |
+
+**Results are being rerun.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default. The change is in `params.m` and `controller_params.m`. What that means until the reruns are in:
+- Results, times and reference numbers in this file and in the README are from the old model: `b2` = 0, swing-up `kp` 6, `kd` 4, `ke` 80, `kx` 8. Commit `c03003b` has that model and its results.
+- The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8, the last one unchanged.
+- **To rerun everything:** `rerun_all` in the `matlab` folder, about 3 hours (an estimate). It carries on if a part fails, and skips finished parts if started again. Don't edit code in `matlab/`, `simulink/` or `rl/` while it runs. Check `results/rerun_status.csv` before using any number, because a failed part can leave old files behind.
+- The lean test moves from 32 to 30 deg. `make_videos` now saves `final_lean30.mp4`.
+- Checks that compare with stored times, such as `quick_check`, can fail. That is expected, so don't "fix" the model or the gains.
+- The Simulink, Simscape, MuJoCo, learning, web demo and C versions need the same values. Don't compare two versions until both have them.
 
 Every number below marked **reference** came from Octave or Python or C++ copies of the same equations. Use them to check the user's results. Never present them as MATLAB results or publish them.
 
@@ -219,6 +236,7 @@ To check the rest too, these are the other scripts and how many PASS lines each 
 | `matlab/check_controllers.m` | 9 |
 | `matlab/check_nmpc.m` | 4 |
 | `matlab/check_added_mass.m` | 1, then a table |
+| `matlab/compare_tuned.m` | None, it prints tables |
 | `simulink/test_closed_loop.m` | 4 |
 | `simulink/test_lqr_simulink.m` | 2 |
 | `simulink/test_controllers_simulink.m` | 9 |
@@ -237,7 +255,7 @@ To check the rest too, these are the other scripts and how many PASS lines each 
 **Done.** The model uses solid-bar estimates for mass, center of mass and inertia. They are assumptions, and nothing will be measured. Say so wherever results are shown.
 
 ### 2.2 Torque limit and friction
-**Done.** `p.tauMax = 3`, `p.b1 = 0.002` and `p.b2 = 0` are assumptions from the portfolio demo. Keep them labeled that way.
+**Done.** `p.tauMax = 3` and `p.b1 = 0.002` are assumptions from the portfolio demo. `p.b2 = 0.0014`, the elbow friction, is an assumption too. The number is the one identified for a different, real Pendubot in a UCSC hybrid control paper, which gives no units. It was 0 before 2026-12-29. Keep them all labeled that way.
 
 ### 2.3 Optional: draft CAD masses
 The draft CAD in `cad/` includes guessed hubs, encoders and fasteners, so it is heavier. `params.m` does not use these numbers. Only switch if the user asks, because every result in this file and the README would have to be redone.
@@ -826,7 +844,7 @@ Files in `results/`: `comparison_real_standard.csv`, `comparison_real_starts.csv
 ### 8.5 Wrong parameters
 **Done in Wesley's MATLAB.** Every mass, length and friction value here is assumed, so `check_wrong_params` tests how much the results depend on them. It takes about 25 minutes.
 
-- `vary_params.m` returns a true arm with `l1`, `l2`, `m1`, `m2`, `r1`, `r2`, `I1`, `I2` and `b1` changed. It also recalculates `a`, `d`, `h`, `p`, `s` and `Etop`, because the dynamics use those. Changing only `m1` in `p` does nothing.
+- `vary_params.m` returns a true arm with `l1`, `l2`, `m1`, `m2`, `r1`, `r2`, `I1`, `I2` and friction changed. Since 2026-12-29 the ninth multiplier changes `b1` and `b2` together. The results below are from when only `b1` changed. It also recalculates `a`, `d`, `h`, `p`, `s` and `Etop`, because the dynamics use those. Changing only `m1` in `p` does nothing.
 - The controllers keep the original `p`. Sensors and motor are ideal.
 - The changes come from a fixed formula, so every controller gets the same 100 arms. Both model checks pass.
 
@@ -877,6 +895,20 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 - **There now:** the swing-up and all four controllers in C, `export_gains.m`, which writes the gains to a C header so nobody types them by hand, and a small program that runs the C code on a computer.
 - **Checked against the `.m` files in Octave, one step from random states:** LQR, PID and fuzzy agree within 6.4e-6 N·m on 1000 states each. NMPC agrees within 0.017 N·m on 240 states in `float`, and 1.6e-11 in `double`. The chosen mode always matched.
 - **C swing-up times:** 2.28 s for LQR, 5.39 s for PID, 1.32 s for fuzzy and 1.99 s for NMPC. The README has 2.28, 5.39, 1.32 and 2.01 s from MATLAB.
+- **`float` swings up the other way:** single precision rounds pi to just past straight down, so the wrapped angle reads -180 deg instead of +180 deg. The swing-up then pulls the other way, but its start-from-rest push (`c.kick`) keeps its sign. So the path is not an exact mirror image, and the time can differ too, by an amount that depends on the swing-up gains. This is not a translation mistake. When checking `float` code, start MATLAB from `double(single(pi))`, not `pi`. `versions/check_versions.m` does this in the column "MATLAB, float pi".
+
+**Controller constants: [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).** It lists every constant by its C name, next to the MATLAB name, with the tuned and the default value. **The tuned values are not final** until `compare_tuned` has run in Wesley's MATLAB, as part of `rerun_all` (18.1). What to know:
+- **Don't type them in by hand.** Run `export_tuned_gains` in MATLAB from the `matlab` folder. It writes four headers into `firmware/tuned/`: `pendubot_gains_lqr.h`, `pendubot_gains_pid.h`, `pendubot_gains_fuzzy.h` and `pendubot_gains_nmpc.h`. `rerun_all` runs it too. The folder doesn't exist until then.
+- **`export_gains` writes the default gains**, not the tuned ones, to `firmware/src/pendubot_gains.h`. The header there now is from before the friction and swing-up change, so run it again.
+- **One header per controller.** `PB_K`, `PB_P`, `PB_CHOLP`, `PB_Q`, `PB_R`, `PB_VCATCH` and `PB_VLOSE` now differ between controllers. To build one controller, copy its header over `src/pendubot_gains.h`. To switch controllers while running, the C code needs one set per controller, picked by `s->kind`.
+- **No control law changed**, and the names are the same as in `pendubot_gains.h`.
+- **NMPC:** `PB_K` was searched for directly. It is not the LQR gain for its Q and R, so don't recompute it.
+- **The look-ahead goes from 200 to 250 steps**, still 2 ms each, so it takes 25% more time on the chip. See the speed problem below.
+- **`PB_B2` is 0.0014 instead of 0.** This elbow friction is an assumption, set in `params.m` and used with both sets of gains. When comparing C with MATLAB, use `controller_params_tuned` with the tuned headers and `controller_params` with the default one.
+- Keep gains, friction and masses out of `pendubot_control.c`. If a value has to move to the header, add it to both `export_gains.m` and `export_tuned_gains.m`.
+- When the values are final, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4. `mujoco/pendubot.xml` needs the same elbow friction for that.
+
+The code itself, the tests and the speed work don't depend on the final values, so start now.
 
 **Next steps**
 1. Run `export_gains` in MATLAB. The gains file in the draft came from Octave, so check that the numbers match.
@@ -893,7 +925,7 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 | One NMPC solve | 4.9 million | 1.68 million per 10 ms |
 
 So the look-ahead and NMPC do not fit as written. **These ideas are untested:**
-- **Look-ahead:** try 40 steps of 10 ms instead of 200 steps of 2 ms. That is still 0.4 s, with a fifth of the work. Or spread the work over several control steps. Either can change when the arm switches to balance, so repeat the random-start test from 3.3.
+- **Look-ahead:** try 40 steps of 10 ms instead of 200 steps of 2 ms. That is still 0.4 s, with a fifth of the work. The tuned gains look 0.5 s ahead, so there it would be 50 steps instead of 250. Or spread the work over several control steps. Either can change when the arm switches to balance, so repeat the random-start test from 3.3.
 - **NMPC, same answer:** when testing a change to block `i` of the plan, start the simulation at block `i`, because nothing before it changes. This needs the saved state and cost up to that block. Check that the torques stay the same.
 - **NMPC, different answer:** use one optimizer step per solve instead of three, and a 10 ms prediction step instead of 5 ms. Repeat the swing-up, push and random-start tests after either change.
 - **NMPC timing:** one solve will probably still take longer than 1 ms. It could run in the main loop while the 1 kHz timer runs the controller. Then it should plan from where the arm will be 10 ms later, when the new plan is used.
@@ -1273,7 +1305,7 @@ Add each part when it is finished and checked, not before:
 |---|---|
 | 9 | How closely the C code matches MATLAB, the results on the simulated chip, and what was done about the speed problem |
 | 14.4 | How the learned controller does in the section 8 tests |
-| 18.1 | How the controllers were tuned, with the original and tuned results next to each other |
+| 18.1 | How the controllers were tuned, with the default and tuned results next to each other |
 
 - Use only numbers from finished runs. Do not copy the ones marked **reference** or draft in this file.
 - Say where each number came from: MATLAB, Python, the C code or the emulated chip.
@@ -1298,7 +1330,14 @@ Add each part when it is finished and checked, not before:
 Do 18.1 before finishing the poster, slides and report, because they need its results. 18.2 to 18.4 come after everything except sections 19 and 20.
 
 ### 18.1 Tune the controllers and rerun the comparison
-**No gains have been changed yet.** Every gain so far comes from the portfolio demo or was a first choice. So the comparison in 6.1 shows these settings, not the best each controller can do. The gains are in `controller_params.m`.
+**Tuned gains found, not tested in Wesley's MATLAB yet.** They were found with a fast copy of the MATLAB model, on starts that are not the 150 test starts. So there are no official tuned results yet.
+
+- **Next:** `compare_tuned` runs in Wesley's MATLAB as part of `rerun_all`. On its own it takes 15 to 20 minutes. It runs the default gains from `controller_params.m` and the tuned gains on the same tests, plus 100 fast random starts per controller (any angles, up to 10 and 20 rad/s, 15 s), and saves `tuned_standard.csv`, `tuned_starts.csv`, `tuned.mat` and `tuned.png` in `results/`. No older result is changed.
+- **The tuned gains** are in `controller_params_tuned.m`, a separate set for each controller. All four share one tuned swing-up, which differs from the default one on purpose, because fuzzy with its default balance gains did much worse on it in the fast copy (not a MATLAB result). All values are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).
+- **Elbow friction:** `b2` is 0.0014 N·m·s/rad, an assumption, in both sets. The 6.1 results so far are from before that, with `b2` = 0.
+- **The default gains** are in `controller_params.m`. The balance gains came from the portfolio demo or were a first choice. The swing-up gains were made gentler on 2026-12-29. So 6.1 shows these settings, not the best each controller can do.
+
+The steps, for this tuning or a later one:
 
 **Choose what to improve**
 1. Decide what "better" means and write it down before tuning. For example: more starts saved, faster settling, or less torque. A faster controller usually needs more torque.
@@ -1321,18 +1360,25 @@ Do 18.1 before finishing the poster, slides and report, because they need its re
 
 **Rerun the comparison**
 1. Run the tests from 6.1 with the tuned gains, once, on the untouched test starts. Then run the main section 8 tests.
-2. Save to new file names, so the original results stay. Show original and tuned results next to each other, also where tuning made something worse.
-3. Ask Wesley whether the tuned gains should become the default. If so, these need updating too: the gains in the C code (`export_gains`), `mujoco/reference/lqr_gain.csv`, `web/pendubot.js`, the expected times in the tests, and the videos.
+2. Save to new file names, so the default results stay. Show default and tuned results next to each other, also where tuning made something worse.
+3. Update `docs/CONTROLLER_CONSTANTS.md`, the document with every controller constant for the C code in 9.1.
+4. Ask Wesley whether the tuned gains should become the default. If so, these need updating too: the gains in the C code (`export_gains`), `mujoco/reference/lqr_gain.csv`, `web/pendubot.js`, the expected times in the tests, and the videos.
 
-**Done when:** one table shows the original and tuned results for all four controllers, with the tuning goal, the starts and the effort described next to it.
+**Done when:** one table shows the default and tuned results for all four controllers, with the tuning goal, the starts and the effort described next to it.
 
 ### 18.2 Same test in every version
+**Scripts written, not run in Wesley's MATLAB yet.** `check_versions` in `versions/` runs every version and saves `versions.csv`, `versions.png` and `versions_log.txt` in `results/`. It calls `run_mujoco.py` for the MuJoCo part, or uses the saved MuJoCo results if Python doesn't have the packages. Run it after `rerun_all`, once `export_gains` has written the new gains to the C header. After 9.1, run it again as `check_versions('C, final')`.
+
+What it has to cover:
 1. Run the hanging swing-up with LQR for 10 s in MATLAB, Simulink, Simscape, MuJoCo and the C code. Use the same start, masses and 1 ms step.
 2. Add the other controllers wherever that version has them. The learned controller runs in MuJoCo and MATLAB.
 3. Make one table of settling times, and one plot of `q1` with all versions on top of each other.
 4. Settling times should agree within 0.05 s. Explain any larger difference instead of hiding it. Small differences grow during swing-up, so compare settling times and early motion, not every point.
 
 ### 18.3 Run everything from a fresh download
+**Script written, not run in Wesley's MATLAB yet.** Run it after everything is pushed: `check_fresh_download` in `versions/` downloads `main` into a temporary folder and runs the main scripts there. `check_fresh_download('long')` runs the section 8 tests, about 3 hours or more. The logs go to `results/`.
+
+The full list:
 1. Clone the repo into a new folder, on a computer that hasn't been used for it if possible.
 2. Follow the README exactly as written. Run `quick_check`, then every main script, and note anything that is missing or unclear.
 3. Check that every link in the README works on GitHub, and that no temporary files such as `slprj/`, `*.slxc` or `*.log` are in the repo.
@@ -1444,7 +1490,8 @@ p.massSource = 'ASSUMPTION: solid-bar estimate, not measured';
 % --- Environment and friction ---
 p.g  = 9.81;              % gravity [m/s^2]
 p.b1 = 0.002;             % ASSUMPTION from portfolio demo: shoulder viscous friction [N*m*s/rad]
-p.b2 = 0;                 % ASSUMPTION from portfolio demo: frictionless elbow [N*m*s/rad]
+p.b2 = 0.0014;            % ASSUMPTION: elbow viscous friction [N*m*s/rad]. Number from a different, real
+                          % Pendubot (UCSC hybrid control paper), which gives no units. Was 0 before 2026-12-29.
 
 % --- Actuator and timing ---
 p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]
@@ -1558,7 +1605,7 @@ function c = controller_params(p)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
-% demo, except Tpredict and the NMPC settings.
+% demo, except Tpredict, the NMPC settings and kp, kd, ke and kx of the swing-up.
 % K and P are recomputed from p, so new masses update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
@@ -1589,10 +1636,11 @@ c.cholP = chol(c.P);          % so that z'*P*z = sum((cholP*z).^2)
 c.nMem  = c.nmpc.blocks + 2;  % controller memory: PID integral, NMPC plan, NMPC countdown
 
 % --- Energy swing-up ---
-c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
-c.kd = 4;                     % damps link 1 [1/s]
-c.ke = 80;                    % energy pumping through link 1 rate
-c.kx = 8;                     % energy pumping through link 2 rate
+% Gentler than the demo's kp 6, kd 4, ke 80, kx 8, which could spin link 2 more than 20 turns.
+c.kp = 4;                     % pulls link 1 toward upright [1/s^2]
+c.kd = 1.6;                   % damps link 1 [1/s]
+c.ke = 4.6;                   % energy pumping through link 1 rate
+c.kx = 3;                     % energy pumping through link 2 rate
 c.kick = 8;                   % extra push when the arm is at rest [rad/s^2]
 
 % --- Switching, on the LQR cost-to-go V = z'*P*z ---
@@ -2292,14 +2340,14 @@ for j = 1:3
 end
 
 % --- 3. Larger starts, where the torque limit matters ---
-angles = [20 25 28 32 36];  R = cell(1, 2);
+angles = [20 25 28 30 32 36];  R = cell(1, 2);
 fprintf('\n%-16s %10s %10s\n', 'Start on link 1', 'LQR', 'NMPC');
 for a = angles
     kinds = {'lqr', 'nmpc'};  t = [0 0];
     for i = 1:2
         r = run_case(kinds{i}, [a*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
         m = run_metrics(r, 0);  t(i) = m.settle;
-        if a == 32, R{i} = r; end
+        if a == 30, R{i} = r; end
     end
     fprintf('%6d deg       %8.2f s %8.2f s\n', a, t);
 end
@@ -2312,9 +2360,9 @@ fprintf('\nSolve time: median %.1f ms, worst %.1f ms. A new plan is due every %.
 % Traces stop when the arm falls (link 1 past 90 deg), because the motor is off after that.
 fig = figure('Color', 'w');
 for i = 1:2
-    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 32 deg: balances'];
+    ang = R{i}.x(1:2,:)*180/pi;  n = numel(R{i}.t);  name = [upper(kinds{i}) ' from 30 deg: balances'];
     if ~isnan(R{i}.tFall)
-        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 32 deg: falls'];
+        n = find(R{i}.t >= R{i}.tFall, 1);  name = [upper(kinds{i}) ' from 30 deg: falls'];
     end
     subplot(2,2,i); plot(R{i}.t(1:n), ang(:,1:n), 'LineWidth', 1.2); grid on; hold on;
     axis([0 1.5 -120 120]); ylabel('Angle [deg]'); title(name);
@@ -2673,7 +2721,7 @@ end
 %   q1 absolute from vertically UP, q2 RELATIVE to link 1, positive toward +x.
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
-% Run lengths, the push size and the 32 deg lean are test choices.
+% Run lengths, the push size and the 30 deg lean are test choices.
 
 p = params();  c = controller_params(p);
 kinds = {'lqr', 'pid', 'fuzzy', 'nmpc'};  names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
@@ -2702,11 +2750,11 @@ end
 animate_compare(runs, names, p, 'final_compare', 1, push);
 close(gcf);
 
-% --- 3. All four from a 32 deg lean, balance only, half speed ---
+% --- 3. All four from a 30 deg lean, balance only, half speed ---
 for i = 1:4
-    runs{i} = run_case(kinds{i}, [32*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
+    runs{i} = run_case(kinds{i}, [30*pi/180; 0; 0; 0], 2.5, 0, p, p, c, false);
 end
-animate_compare(runs, names, p, 'final_lean32', 0.5, {0, 0.3, 'Start: 32 deg lean'});
+animate_compare(runs, names, p, 'final_lean30', 0.5, {0, 0.3, 'Start: 30 deg lean'});
 close(gcf);
 ```
 

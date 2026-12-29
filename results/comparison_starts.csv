@@ -1,9 +1,9 @@
 set,controller,balanced,starts,median_s,slowest_s,mean_mode_switches,median_rms_torque_Nm
-Balance only starts near upright,LQR,72,100,1.061,1.347,0,0.1778
-Balance only starts near upright,PID,75,100,3.299,4.416,0,0.1963
-Balance only starts near upright,Fuzzy,72,100,1.079,1.266,0,0.1803
-Balance only starts near upright,NMPC,80,100,1.054,1.478,0,0.1897
-Swing-up starts near hanging,LQR,50,50,2.316,5.55,1.24,0.6493
-Swing-up starts near hanging,PID,50,50,5.056,8.23,1.2,0.4946
-Swing-up starts near hanging,Fuzzy,50,50,2.696,6.347,1.32,0.8176
-Swing-up starts near hanging,NMPC,49,50,2.533,5.193,1.2,0.8435
+Balance only starts near upright,LQR,67,100,1.042,1.306,0,0.1715
+Balance only starts near upright,PID,70,100,3.142,4.268,0,0.1783
+Balance only starts near upright,Fuzzy,68,100,1.038,1.239,0,0.1735
+Balance only starts near upright,NMPC,76,100,1.066,1.715,0,0.1834
+Swing-up starts near hanging,LQR,50,50,2.116,2.665,1,0.5391
+Swing-up starts near hanging,PID,50,50,5.339,5.649,1,0.5174
+Swing-up starts near hanging,Fuzzy,50,50,1.836,2.664,1,0.3256
+Swing-up starts near hanging,NMPC,50,50,1.435,1.85,1,0.3176

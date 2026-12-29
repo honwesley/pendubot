@@ -18,7 +18,7 @@ Then the section 8 tests, with the same settings and starts as the other four co
 
 ```matlab
 section8_rl(true)     % a few minutes, checks that it runs, saves nothing
-section8_rl           % the real run, roughly 30 to 60 minutes
+section8_rl           % the real run, 11 minutes on a Mac
 ```
 
 It saves `rl_section8.csv`, `rl_section8.mat`, `rl_section8_log.txt`, `rl_section8.png` and `rl_recovery_map.png` in `results/`. It does not change the section 8 files.
@@ -28,7 +28,7 @@ It saves `rl_section8.csv`, `rl_section8.mat`, `rl_section8_log.txt`, `rl_sectio
 | Setting | Value |
 |---|---|
 | Method | SAC (soft actor-critic), from `stable-baselines3` |
-| Arm | `mujoco/pendubot.xml` |
+| Arm | `mujoco/pendubot.xml`, as it was on 2026-12-28 with no elbow friction. The default is now 0.0014 N·m·s/rad, and the networks are tested on that without retraining |
 | What it sees | sin and cos of both angles, `q1dot/10`, `q2dot/20` |
 | What it does | One number from -1 to 1, times 3 N·m |
 | Control step | A new torque every 10 ms. LQR, PID and fuzzy update every 1 ms, NMPC solves every 10 ms |

@@ -4,7 +4,7 @@
   <!-- Convention: q1 from straight up, q2 relative to link 1,
        positive toward +x.
 
-       ASSUMPTION: solid-bar masses, shoulder friction,
+       ASSUMPTION: solid-bar masses, shoulder and elbow friction,
        and 3 N*m torque limit, same as params.m. -->
 
   <option timestep="0.001"
@@ -46,7 +46,8 @@
 
         <joint name="q2"
                type="hinge"
-               axis="0 1 0"/>
+               axis="0 1 0"
+               damping="0.0014"/>
 
         <inertial pos="0 0 0.1397"
                   mass="0.2433479004"

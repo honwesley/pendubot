@@ -4,6 +4,8 @@
 
 Simulation and modeling only. Nothing gets built or bought.
 
+**Being rerun:** the model now has elbow friction and a gentler swing-up. Results from before 2026-12-29 will change, and checks may fail until then.
+
 **Done:** sections 2 to 8, 10 to 13, 14.1 to 14.3 and 15. **Left:** 9, 14.4 and 16 to 20.
 
 **Who does what now**
@@ -58,6 +60,7 @@ Sections 8 to 13 are all required and all done on a computer.
 **9. Embedded code** (Joyce)
 - 9.1 Controller in C, tested against MATLAB
 - 9.2 C code on a simulated microcontroller
+- **Constants:** all in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md). Not final until Wesley's rerun is done. Run `export_tuned_gains` in MATLAB to write them as C headers, one per controller.
 
 **10. Electronics** (Wesley)
 - ✅ 10.1 Parts and requirements

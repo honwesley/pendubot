@@ -1,0 +1,870 @@
+
+===== validate_plant =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Equilibria residual = 9.21e-15  (limit 1e-10)
+PASS  Energy drift over 10 s, no friction = 1.43e-10 J (limit 1e-06)
+PASS  Work balance error over 5 s = 2.45e-12 J (limit 1e-06)
+PASS  Hanging: peak link 1 deviation = 0.01 rad (limit 0.05)
+PASS  Upright: peak link 1 deviation = 5 rad (must exceed 1, it is unstable)
+PASS  Fall test: largest energy increase = 0 J (limit 1e-06)
+      Fall test energy: 1.3289 J at start, -1.1615 J at 10 s
+
+===== check_swingup =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Final angle error = 6.64e-10 deg (limit 0.1)
+      Inside 2 deg from t = 2.27 s, peak torque 3.00 N*m, mode switches 1
+
+===== check_random_starts =====
+Run  1 of 20: inside 2 deg from  1.78 s, switches 1
+Run  2 of 20: inside 2 deg from  2.18 s, switches 1
+Run  3 of 20: inside 2 deg from  2.21 s, switches 1
+Run  4 of 20: inside 2 deg from  1.62 s, switches 1
+Run  5 of 20: inside 2 deg from  1.68 s, switches 1
+Run  6 of 20: inside 2 deg from  1.85 s, switches 1
+Run  7 of 20: inside 2 deg from  2.07 s, switches 1
+Run  8 of 20: inside 2 deg from  1.85 s, switches 1
+Run  9 of 20: inside 2 deg from  1.90 s, switches 1
+Run 10 of 20: inside 2 deg from  2.04 s, switches 1
+Run 11 of 20: inside 2 deg from  2.19 s, switches 1
+Run 12 of 20: inside 2 deg from  2.14 s, switches 1
+Run 13 of 20: inside 2 deg from  1.95 s, switches 1
+Run 14 of 20: inside 2 deg from  2.28 s, switches 1
+Run 15 of 20: inside 2 deg from  2.12 s, switches 1
+Run 16 of 20: inside 2 deg from  2.53 s, switches 1
+Run 17 of 20: inside 2 deg from  2.54 s, switches 1
+Run 18 of 20: inside 2 deg from  2.02 s, switches 1
+Run 19 of 20: inside 2 deg from  1.93 s, switches 1
+Run 20 of 20: inside 2 deg from  2.02 s, switches 1
+
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Balanced in 20 of 20 runs
+      Median time 2.03 s, slowest 2.54 s, average switches 1.0
+
+===== check_lqr =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Linear model vs numerical derivative = 2.63e-10 (limit 0.0001)
+PASS  Controllable (0 = rank 4) = 0 (limit 0.5)
+PASS  Slowest closed-loop eigenvalue, real part = -3.85 (limit 0)
+      Open-loop eigenvalues:   -14.191   -5.088    5.053   13.034
+      Closed-loop, real parts: -172.786   -6.030   -6.030   -3.853
+      K = [-30.296  -26.197   -6.680   -3.503]
+
+Choice            Settle   Peak q1  Pulse q2   RMS tau  Max start
+Current           0.88 s 10.68 deg 10.57 deg 0.091 N*m     24 deg
+Less torque       0.88 s 10.88 deg 11.18 deg 0.079 N*m     23 deg
+More torque       0.88 s 10.59 deg 10.25 deg 0.104 N*m     24 deg
+Tighter angles    0.70 s 10.65 deg 10.77 deg 0.113 N*m     19 deg
+More damping      1.25 s 10.95 deg 10.26 deg 0.098 N*m     27 deg
+
+PASS  5 deg start: settling time [s] = 0.881 (limit 5)
+PASS  Pulse: recovery time [s] = 0.763 (limit 3.9)
+      5 deg start: peak 10.68 / 12.96 deg, torque peak 2.64, RMS 0.091 N*m
+      Pulse:       peak 7.19 / 10.57 deg, torque peak 0.27, RMS 0.059 N*m
+
+===== check_controllers =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+5 deg start
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       0.88 s   10.68 /  12.96 deg   2.64 N*m  0.091 N*m
+PASS  pid       2.47 s   11.10 /  13.30 deg   2.49 N*m  0.092 N*m
+PASS  fuzzy     0.92 s   10.60 /  12.75 deg   3.00 N*m  0.094 N*m
+
+Pulse
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       0.76 s    7.19 /  10.57 deg   0.27 N*m  0.059 N*m
+PASS  pid       2.04 s    8.05 /  10.91 deg   0.24 N*m  0.066 N*m
+PASS  fuzzy     0.79 s    7.11 /  10.43 deg   0.27 N*m  0.058 N*m
+
+Swing-up
+                Settle       Peak q1 / q2   Peak tau    RMS tau
+PASS  lqr       2.27 s  180.00 /  79.10 deg   3.00 N*m  0.527 N*m
+PASS  pid       5.32 s  180.00 /  79.10 deg   3.00 N*m  0.516 N*m
+PASS  fuzzy     1.88 s  180.00 /  79.10 deg   3.00 N*m  0.366 N*m
+
+===== check_nmpc =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes a few minutes.
+
+PASS  Prediction model vs pendubot_dynamics = 3.44e-15 (limit 1e-06)
+
+PASS  5 deg start settles in 0.88 s, peak 10.70 / 12.98 deg, torque peak 2.42, RMS 0.114 N*m
+PASS  Pulse       settles in 0.77 s, peak 7.22 / 10.58 deg, torque peak 0.27, RMS 0.076 N*m
+PASS  Swing-up    settles in 1.41 s, peak 180.00 / 79.10 deg, torque peak 2.64, RMS 0.411 N*m
+
+Start on link 1         LQR       NMPC
+    20 deg           1.15 s     1.16 s
+    25 deg            NaN s     1.15 s
+    28 deg            NaN s     1.10 s
+    30 deg            NaN s     0.96 s
+    32 deg            NaN s      NaN s
+    36 deg            NaN s      NaN s
+NaN means it did not settle in 2.5 s.
+
+Solve time: median 1.3 ms, worst 3.8 ms. A new plan is due every 10 ms.
+
+===== compare_controllers =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes several minutes.
+
+5 deg start, 5 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        0.88     10.68     12.96       0.00     4.1e-06      2.64    0.091
+PID        2.47     11.10     13.30       3.07        0.47      2.49    0.092
+Fuzzy      0.92     10.60     12.75       0.00     1.7e-05      3.00    0.094
+NMPC       0.88     10.70     12.98       0.00       4e-06      2.42    0.088
+
+Pulse, 5 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        0.76      7.19     10.57        NaN     0.00019      0.27    0.059
+PID        2.04      8.05     10.91        NaN        0.76      0.24    0.066
+Fuzzy      0.79      7.11     10.43        NaN     0.00049      0.27    0.058
+NMPC       0.77      7.22     10.58        NaN     0.00019      0.27    0.059
+
+Swing-up, 10 s
+       Time [s]   Peak q1   Peak q2  Overshoot Final error  Peak tau  RMS tau
+LQR        2.27    180.00     79.10        NaN     3.6e-12      3.00    0.527
+PID        5.32    180.00     79.10        NaN        0.11      3.00    0.516
+Fuzzy      1.88    180.00     79.10        NaN     1.5e-11      3.00    0.366
+NMPC       1.41    180.00     79.10        NaN     9.1e-14      2.64    0.318
+
+Balance only, starts near upright, 100 starts, 5 s each
+        Balanced  Median [s]  Slowest [s]  Switches   RMS tau [N m]
+LQR      67/100         1.04         1.31       0.0           0.171
+PID      70/100         3.14         4.27       0.0           0.178
+Fuzzy    68/100         1.04         1.24       0.0           0.173
+NMPC     76/100         1.07         1.72       0.0           0.183
+NMPC solve time on this computer: median 1.3 ms, worst 5.4 ms, over 10 ms in 0.0% of solves
+
+Swing-up, starts near hanging, 50 starts, 10 s each
+        Balanced  Median [s]  Slowest [s]  Switches   RMS tau [N m]
+LQR      50/50          2.12         2.67       1.0           0.539
+PID      50/50          5.34         5.65       1.0           0.517
+Fuzzy    50/50          1.84         2.66       1.0           0.326
+NMPC     50/50          1.44         1.85       1.0           0.318
+
+Saved 2 figures, 2 tables and comparison.mat in results.
+
+===== test_simulink_plant =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Fall, Simulink vs ode45: max angle difference = 1.29e-07 rad (limit 0.001)
+PASS  Energy block difference = 0 J (limit 1e-09)
+PASS  Torque limit: asked for 10, applied 3 N*m
+
+===== test_closed_loop =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  Final angle error [deg] = 6.64e-10 (limit 0.1)
+PASS  Peak torque over the limit [N*m] = 0 (limit 1e-09)
+PASS  Final mode is balance (0 = yes) = 0 (limit 0.5)
+PASS  Simulink vs MATLAB, first 1 s [rad] = 0 (limit 0.001)
+      Inside 2 deg from t = 2.27 s, mode switches 1
+
+===== test_lqr_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start: differs from MATLAB by 0 deg (limit 0.05), recovers in 0.88 s
+      Peak 10.68 / 12.96 deg, peak torque 2.64 N*m
+PASS  Pulse: differs from MATLAB by 0.0156 deg (limit 0.05), recovers in 0.76 s
+      Peak 7.19 / 10.57 deg, peak torque 0.27 N*m
+
+===== test_controllers_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start lqr   settles in  0.88 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  5 deg start pid   settles in  2.47 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  5 deg start fuzzy settles in  0.92 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Pulse       lqr   settles in  0.76 s, differs from MATLAB by 0.0156 deg (limit 0.05)
+PASS  Pulse       pid   settles in  2.04 s, differs from MATLAB by 0.0132 deg (limit 0.05)
+PASS  Pulse       fuzzy settles in  0.79 s, differs from MATLAB by 0.0152 deg (limit 0.05)
+PASS  Swing-up    lqr   settles in  2.27 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Swing-up    pid   settles in  5.32 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Swing-up    fuzzy settles in  1.88 s, differs from MATLAB by 0 deg (limit 0.05)
+
+===== test_nmpc_simulink =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+PASS  5 deg start nmpc  settles in  0.88 s, differs from MATLAB by 0 deg (limit 0.05)
+PASS  Pulse       nmpc  settles in  0.77 s, differs from MATLAB by 0.0157 deg (limit 0.05)
+PASS  Swing-up    nmpc  settles in  1.41 s, differs from MATLAB by 0 deg (limit 0.05)
+
+===== export_mujoco_reference =====
+Exported 1000 acceleration test cases.
+Reference dimensions: 1000 x 7
+Exported the LQR gain.
+
+
+Free-fall trajectory exported.
+Trajectory samples: 2001
+Final MATLAB state:
+    1.7361
+   -7.5855
+   -2.0861
+  -10.5526
+
+
+===== compare_rl =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+
+5 deg start, 5 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.49     11.22     15.05       0.019      1.76    0.118
+Seed 2     0.57     10.84     14.07       0.048      2.02    0.122
+Seed 3     0.40     11.56     16.01        0.05      2.19    0.133
+
+Pulse, 5 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.39      7.09     12.16       0.019      0.41    0.064
+Seed 2     0.40      6.50     11.69       0.048      0.52    0.064
+Seed 3     0.27      7.34     13.66        0.05      0.50    0.071
+
+Swing-up, 10 s
+       Time [s]   Peak q1   Peak q2 Final error  Peak tau  RMS tau
+Seed 1     0.98    180.00    123.42       0.019      2.84    0.300
+Seed 2     1.02    180.00    122.10       0.048      2.90    0.294
+Seed 3     0.97    180.00    123.88        0.05      2.83    0.313
+
+Balance only starts near upright, 100 starts, 5 s each
+        Balanced  Median [s]  Slowest [s]  RMS tau [N m]
+Seed 1  100/100         0.93         1.51          0.266
+Seed 2  100/100         0.96         1.43          0.267
+Seed 3  100/100         0.91         1.62          0.272
+
+Swing-up starts near hanging, 50 starts, 10 s each
+        Balanced  Median [s]  Slowest [s]  RMS tau [N m]
+Seed 1   50/50          0.97         1.06          0.311
+Seed 2   50/50          0.99         1.09          0.302
+Seed 3   50/50          1.00         1.14          0.320
+
+Saved rl_standard.csv, rl_starts.csv, rl_comparison.mat and rl_comparison.png in results.
+
+===== check_added_mass =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+PASS  Tip-mass plant vs combined link = 5.68e-14 (limit 1e-09)
+Link 2 without the tip mass is 0.243 kg. This takes about 5 to 10 minutes.
+
+Tip mass           Balanced  Swing-ups Pulse rec. [s]    Pulse pk q2
+0.000 kg  LQR        33/50      20/20            0.76      10.57 deg
+0.000 kg  PID        34/50      20/20            2.04      10.91 deg
+0.000 kg  Fuzzy      33/50      20/20            0.79      10.43 deg
+0.000 kg  NMPC       38/50      20/20            0.77      10.58 deg
+0.050 kg  LQR        28/50      17/20            0.63       7.68 deg
+0.050 kg  PID        31/50      17/20            0.69       7.81 deg
+0.050 kg  Fuzzy      28/50      18/20            0.66       7.52 deg
+0.050 kg  NMPC       32/50      20/20            0.64       7.72 deg
+0.100 kg  LQR        26/50      20/20            0.52       6.13 deg
+0.100 kg  PID        29/50      19/20            0.61       6.15 deg
+0.100 kg  Fuzzy      26/50      17/20            0.54       5.94 deg
+0.100 kg  NMPC       31/50      12/20            0.52       6.19 deg
+0.200 kg  LQR        22/50       6/20            0.38       4.54 deg
+0.200 kg  PID        26/50       1/20            0.50       4.40 deg
+0.200 kg  Fuzzy      22/50       4/20            0.39       4.30 deg
+0.200 kg  NMPC       23/50       1/20            0.39       4.61 deg
+0.400 kg  LQR        16/50       1/20            0.21       3.22 deg
+0.400 kg  PID        22/50       0/20            0.34       2.96 deg
+0.400 kg  Fuzzy      16/50       0/20            0.20       2.91 deg
+0.400 kg  NMPC       16/50       0/20            0.21       3.31 deg
+
+Saved added_mass.png, added_mass.csv and added_mass.mat in results.
+
+===== check_app =====
+PASS  lqr   swing-up:             same as run_case, settles at 2.27 s
+PASS  lqr   all settings changed: same as run_case, settles at 1.65 s
+PASS  pid   swing-up:             same as run_case, settles at 5.32 s
+PASS  pid   all settings changed: same as run_case, settles at 3.78 s
+PASS  fuzzy swing-up:             same as run_case, settles at 1.88 s
+PASS  fuzzy all settings changed: same as run_case, settles at 1.69 s
+PASS  nmpc  swing-up:             same as run_case, settles at 1.41 s
+PASS  nmpc  all settings changed: same as run_case, settles at 1.64 s
+
+8 of 8 checks passed.
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/app.png
+
+===== plot_noise_encoder =====
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/noise_seeds.png
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/encoder_limit.png
+
+===== plot_wrong_params =====
+
+===== compare_tuned =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+Elbow friction 0.0014 N m s/rad.
+
+5 deg start
+                  Time [s]  Final error   RMS tau  Torque travel Link 2 turns
+LQR    default        0.88      4.1e-06     0.091            3.2         0.07
+LQR    tuned          0.87      2.4e-06     0.083            2.3         0.07
+PID    default        2.47         0.47     0.092            3.1         0.09
+PID    tuned          0.85         0.36     0.081            2.1         0.08
+Fuzzy  default        0.92      1.7e-05     0.094            3.8         0.07
+Fuzzy  tuned          0.91      1.6e-05     0.087            3.0         0.07
+NMPC   default        0.88        4e-06     0.088            3.2         0.07
+NMPC   tuned          0.74        8e-07     0.096            6.3         0.08
+
+Pulse
+                  Time [s]  Final error   RMS tau  Torque travel Link 2 turns
+LQR    default        0.76      0.00019     0.059            0.9         0.06
+LQR    tuned          0.76      0.00013     0.060            1.0         0.06
+PID    default        2.04         0.76     0.066            1.0         0.07
+PID    tuned          0.83          0.3     0.063            0.9         0.06
+Fuzzy  default        0.79      0.00049     0.058            1.0         0.06
+Fuzzy  tuned          0.77      0.00047     0.059            1.1         0.06
+NMPC   default        0.77      0.00019     0.059            1.0         0.06
+NMPC   tuned          0.64      3.8e-05     0.059            4.4         0.06
+
+Swing-up
+                  Time [s]  Final error   RMS tau  Torque travel Link 2 turns
+LQR    default        2.27      3.6e-12     0.527           29.8         0.84
+LQR    tuned          1.55      6.8e-14     0.555           34.2         1.01
+PID    default        5.32         0.11     0.516           33.5         0.93
+PID    tuned          3.10          1.2     0.503           31.3         0.97
+Fuzzy  default        1.88      1.5e-11     0.366           13.9         0.81
+Fuzzy  tuned          1.82      1.2e-11     0.336           13.2         0.71
+NMPC   default        1.41      9.1e-14     0.318           13.7         0.44
+NMPC   tuned          1.48      1.5e-14     0.338           23.3         0.65
+
+"2 deg" = settled within 2 deg. "Up" = still within 20 deg at the end.
+
+Balance ideal, 100 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default       67    67        1.04         1.31       0.0            4.1       0.15    0.49
+LQR    tuned         66    66        1.00         1.22       0.0            3.9       0.15    0.48
+PID    default       70    70        3.14         4.27       0.0            4.2       0.19    0.47
+PID    tuned         69    69        1.02         1.80       0.0            3.8       0.16    0.59
+Fuzzy  default       68    68        1.04         1.24       0.0            4.5       0.15    0.62
+Fuzzy  tuned         66    66        0.99         1.20       0.0            4.2       0.15    0.44
+NMPC   default       76    76        1.07         1.72       0.0            5.5       0.18    0.63
+NMPC   tuned         83    83        0.92         1.09       0.0            9.5       0.19    0.45
+(3.1 min)
+
+Swing-up ideal, 50 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default       50    50        2.12         2.67       1.0           27.6       0.86    1.17
+LQR    tuned         50    50        1.70         2.21       1.0           32.5       0.99    1.22
+PID    default       50    50        5.34         5.65       1.0           28.5       0.94    1.08
+PID    tuned         50    50        2.98         3.39       1.0           31.0       0.95    1.06
+Fuzzy  default       50    50        1.84         2.66       1.0           10.6       0.61    2.02
+Fuzzy  tuned         50    50        1.78         4.59       1.1           14.0       0.76    5.60
+NMPC   default       50    50        1.44         1.85       1.0           13.7       0.46    0.57
+NMPC   tuned         50    50        1.42         1.75       1.0           21.4       0.63    0.75
+(3.4 min)
+
+Balance all effects on, 100 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default       66    66        0.93         1.15       0.0          183.4       0.28    0.69
+LQR    tuned         65    65        0.87         1.13       0.0          110.6       0.25    0.63
+PID    default       70    70        2.85         4.33       0.0          181.3       0.29    0.68
+PID    tuned         69    69        1.62         2.35       0.0           93.0       0.25    0.94
+Fuzzy  default       66    66        0.95         1.17       0.0          307.4       0.31    0.72
+Fuzzy  tuned         66    66        0.92         1.14       0.0          174.4       0.29    0.77
+NMPC   default       71    71        0.96         1.08       0.0          174.3       0.29    0.57
+NMPC   tuned         80    80        0.84         1.00       0.0          132.4       0.34    0.60
+(4.4 min)
+
+Swing-up all effects on, 50 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default       50    50        2.16         2.56       1.0          342.7       1.07    1.15
+LQR    tuned         50    50        1.92         2.35       1.0          218.7       1.11    1.18
+PID    default       50    50        5.55         5.88       1.0          333.1       1.06    1.17
+PID    tuned         50    50        4.96         6.63       1.0          183.6       1.06    1.15
+Fuzzy  default       49    50        1.67         5.33       1.6          565.6       0.96    9.54
+Fuzzy  tuned         49    49        1.75         7.86       1.5          327.0       1.04   15.02
+NMPC   default       50    50        1.51         1.98       1.0          322.1       0.71    0.80
+NMPC   tuned         50    50        1.30         1.71       1.0          252.4       0.92    1.02
+(5.1 min)
+
+Balance 20 ms delay, 50 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default        0    23         NaN          NaN       0.0          586.5       6.19    6.34
+LQR    tuned          0    24         NaN          NaN       0.0          593.1       5.99    6.20
+PID    default        0    36         NaN          NaN       0.0          620.4       5.91    6.10
+PID    tuned          0    32         NaN          NaN       0.0          607.1       5.85    5.97
+Fuzzy  default        0    23         NaN          NaN       0.0          576.3       6.28    6.39
+Fuzzy  tuned          0    22         NaN          NaN       0.0          567.0       6.26    6.33
+NMPC   default        0    32         NaN          NaN       0.0          597.9       6.03    6.05
+NMPC   tuned          0    17         NaN          NaN       0.0          654.6       5.95    6.05
+(1.3 min)
+
+Swing-up 20 ms delay, 20 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default        0    20         NaN          NaN       2.6         1063.1      11.79   12.73
+LQR    tuned          0    18         NaN          NaN       3.6         1107.5      11.80   12.30
+PID    default        0    20         NaN          NaN       1.0         1143.9      11.23   11.54
+PID    tuned          0    20         NaN          NaN       1.0         1174.6      11.78   11.90
+Fuzzy  default        0    16         NaN          NaN       4.3          762.4      10.70   11.85
+Fuzzy  tuned          0    16         NaN          NaN       4.3         1021.4      12.56   14.65
+NMPC   default        0    17         NaN          NaN       4.7          902.5      11.20   11.78
+NMPC   tuned          0    20         NaN          NaN       3.5         1211.9      12.14   14.26
+(1.5 min)
+
+Swing-up arm up to 30% different, 50 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default       43    43        2.31         8.05       3.8           29.0       0.84   20.27
+LQR    tuned         48    48        2.05         8.32       6.3           35.0       0.89   11.54
+PID    default       45    46        5.31         8.53       4.2           26.8       0.87   12.30
+PID    tuned         50    50        2.89         6.98       3.4           31.4       0.87    6.13
+Fuzzy  default       36    37        2.30         8.97       2.4           21.1       1.76   26.96
+Fuzzy  tuned         41    41        2.11         8.27       9.8           22.8       0.95    9.77
+NMPC   default       46    46        2.12         9.22       1.9           22.9       0.61   18.27
+NMPC   tuned         46    47        1.75         6.51       1.7           26.3       0.70   10.67
+(3.5 min)
+
+Swing-up fast random starts, 100 runs
+                  2 deg    Up  Median [s]  Slowest [s]  Switches  Torque travel Link 2 turns, most
+LQR    default      100   100        2.51         8.17       1.1           34.9       2.00   18.83
+LQR    tuned        100   100        2.33         6.87       1.1           35.0       2.06   12.52
+PID    default      100   100        5.21         9.99       1.1           32.4       1.79   18.85
+PID    tuned        100   100        2.78         5.36       1.1           28.9       1.42    5.70
+Fuzzy  default      100   100        2.49         7.54       1.0           32.6       2.36   18.83
+Fuzzy  tuned        100   100        2.27         7.99       1.3           36.1       2.19   11.66
+NMPC   default      100   100        2.01         7.61       1.0           24.5       1.68   18.83
+NMPC   tuned        100   100        1.42         3.24       1.0           28.6       1.01    4.40
+(10.4 min)
+
+Saved tuned_standard.csv, tuned_starts.csv, tuned.mat and tuned.png in results.
+
+===== export_tuned_gains =====
+Wrote /Users/wesleyhon/Documents/Pendubot/matlab/../firmware/tuned/pendubot_gains_lqr.h
+Wrote /Users/wesleyhon/Documents/Pendubot/matlab/../firmware/tuned/pendubot_gains_pid.h
+Wrote /Users/wesleyhon/Documents/Pendubot/matlab/../firmware/tuned/pendubot_gains_fuzzy.h
+Wrote /Users/wesleyhon/Documents/Pendubot/matlab/../firmware/tuned/pendubot_gains_nmpc.h
+
+===== check_ekf =====
+
+Filtered:
+RMS torque: 1.9623 Nm
+Saturation: 21.22%
+Joint 1 velocity RMSE: 0.4238 rad/s
+Joint 2 velocity RMSE: 0.6671 rad/s
+Fell: 0
+
+EKF:
+RMS torque: 0.1766 Nm
+Saturation: 0.07%
+Joint 1 velocity RMSE: 0.0301 rad/s
+Joint 2 velocity RMSE: 0.0285 rad/s
+Fell: 0
+
+===== check_velocity_estimation =====
+
+===== check_sensor_noise =====
+
+===== check_real_baseline =====
+Maximum state difference: 0
+Maximum torque difference: 0
+PASS: Baseline simulations match exactly.
+
+===== check_noise_sweep =====
+pid | filtered | 0.02 deg | RMS 0.497 Nm | Success 1
+pid | filtered | 0.05 deg | RMS 1.199 Nm | Success 1
+pid | filtered | 0.10 deg | RMS 1.962 Nm | Success 1
+pid | filtered | 0.20 deg | RMS 2.476 Nm | Success 0
+pid | filtered | 0.50 deg | RMS 2.788 Nm | Success 0
+pid | filtered | 1.00 deg | RMS 2.103 Nm | Success 0
+pid | ekf | 0.02 deg | RMS 0.140 Nm | Success 1
+pid | ekf | 0.05 deg | RMS 0.155 Nm | Success 1
+pid | ekf | 0.10 deg | RMS 0.177 Nm | Success 1
+pid | ekf | 0.20 deg | RMS 0.190 Nm | Success 1
+pid | ekf | 0.50 deg | RMS 0.223 Nm | Success 1
+pid | ekf | 1.00 deg | RMS 0.260 Nm | Success 0
+lqr | filtered | 0.02 deg | RMS 0.534 Nm | Success 1
+lqr | filtered | 0.05 deg | RMS 1.282 Nm | Success 1
+lqr | filtered | 0.10 deg | RMS 2.031 Nm | Success 1
+lqr | filtered | 0.20 deg | RMS 2.516 Nm | Success 0
+lqr | filtered | 0.50 deg | RMS 2.800 Nm | Success 0
+lqr | filtered | 1.00 deg | RMS 1.514 Nm | Success 0
+lqr | ekf | 0.02 deg | RMS 0.146 Nm | Success 1
+lqr | ekf | 0.05 deg | RMS 0.164 Nm | Success 1
+lqr | ekf | 0.10 deg | RMS 0.187 Nm | Success 1
+lqr | ekf | 0.20 deg | RMS 0.202 Nm | Success 1
+lqr | ekf | 0.50 deg | RMS 0.240 Nm | Success 1
+lqr | ekf | 1.00 deg | RMS 0.280 Nm | Success 1
+fuzzy | filtered | 0.02 deg | RMS 0.750 Nm | Success 1
+fuzzy | filtered | 0.05 deg | RMS 1.666 Nm | Success 1
+fuzzy | filtered | 0.10 deg | RMS 2.297 Nm | Success 1
+fuzzy | filtered | 0.20 deg | RMS 2.652 Nm | Success 0
+fuzzy | filtered | 0.50 deg | RMS 2.841 Nm | Success 0
+fuzzy | filtered | 1.00 deg | RMS 1.485 Nm | Success 0
+fuzzy | ekf | 0.02 deg | RMS 0.173 Nm | Success 1
+fuzzy | ekf | 0.05 deg | RMS 0.195 Nm | Success 1
+fuzzy | ekf | 0.10 deg | RMS 0.219 Nm | Success 1
+fuzzy | ekf | 0.20 deg | RMS 0.236 Nm | Success 1
+fuzzy | ekf | 0.50 deg | RMS 0.273 Nm | Success 1
+fuzzy | ekf | 1.00 deg | RMS 0.314 Nm | Success 1
+nmpc | filtered | 0.02 deg | RMS 0.531 Nm | Success 1
+nmpc | filtered | 0.05 deg | RMS 1.274 Nm | Success 1
+nmpc | filtered | 0.10 deg | RMS 2.001 Nm | Success 1
+nmpc | filtered | 0.20 deg | RMS 2.459 Nm | Success 0
+nmpc | filtered | 0.50 deg | RMS 1.147 Nm | Success 0
+nmpc | filtered | 1.00 deg | RMS 1.219 Nm | Success 0
+nmpc | ekf | 0.02 deg | RMS 0.142 Nm | Success 1
+nmpc | ekf | 0.05 deg | RMS 0.160 Nm | Success 1
+nmpc | ekf | 0.10 deg | RMS 0.183 Nm | Success 1
+nmpc | ekf | 0.20 deg | RMS 0.196 Nm | Success 1
+nmpc | ekf | 0.50 deg | RMS 0.233 Nm | Success 1
+nmpc | ekf | 1.00 deg | RMS 0.275 Nm | Success 1
+    <strong>Controller</strong>    <strong>Estimator</strong>     <strong>NoiseDeg</strong>    <strong>TorqueRMS</strong>    <strong>SaturationPct</strong>     <strong>RMSE1</strong>       <strong>RMSE2</strong>      <strong>SettlingTime</strong>    <strong>Success</strong>
+    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>____________</strong>    <strong>_______</strong>
+
+     "pid"        "filtered"      0.02       0.49737             0        0.097121     0.17511       2.492         true  
+     "pid"        "filtered"      0.05        1.1989         1.225         0.23202     0.40119       2.495         true  
+     "pid"        "filtered"       0.1        1.9623        21.225         0.42375     0.66706        3.38         true  
+     "pid"        "filtered"       0.2        2.4756          53.5         0.73791     0.93731       3.725         false 
+     "pid"        "filtered"       0.5        2.7876         80.15          1.6719      1.7083       3.999         false 
+     "pid"        "filtered"         1        2.1035         47.65          3.5093      4.8097         NaN         false 
+     "pid"        "ekf"           0.02       0.14006         0.025        0.016337    0.015287       2.464         true  
+     "pid"        "ekf"           0.05       0.15547         0.025        0.024296    0.021628       2.503         true  
+     "pid"        "ekf"            0.1       0.17664         0.075        0.030077    0.028519       2.512         true  
+     "pid"        "ekf"            0.2       0.19043           0.1        0.035445    0.036168       2.518         true  
+     "pid"        "ekf"            0.5        0.2231           0.1        0.045432    0.052971       3.054         true  
+     "pid"        "ekf"              1       0.26022         0.225        0.057899    0.074874       3.694         false 
+     "lqr"        "filtered"      0.02       0.53394         0.025         0.10183     0.18829        0.88         true  
+     "lqr"        "filtered"      0.05        1.2815         2.175         0.23973     0.42096       0.881         true  
+     "lqr"        "filtered"       0.1        2.0311         24.65          0.4293     0.67882       0.813         true  
+     "lqr"        "filtered"       0.2        2.5159        56.575         0.74206      0.9468       3.924         false 
+     "lqr"        "filtered"       0.5        2.8002          81.5          1.6744       1.713         NaN         false 
+     "lqr"        "filtered"         1         1.514         24.75          3.3833      4.4716         NaN         false 
+     "lqr"        "ekf"           0.02       0.14551         0.025        0.016337    0.015286       0.884         true  
+     "lqr"        "ekf"           0.05       0.16369         0.025        0.024296    0.021628       0.885         true  
+     "lqr"        "ekf"            0.1       0.18683         0.075        0.030077    0.028519       0.877         true  
+     "lqr"        "ekf"            0.2       0.20178         0.125        0.035445    0.036169        0.87         true  
+     "lqr"        "ekf"            0.5       0.24008         0.125        0.045434    0.052979       0.869         true  
+     "lqr"        "ekf"              1       0.28022          0.25        0.057908    0.074902       3.178         true  
+     "fuzzy"      "filtered"      0.02       0.74998         0.075         0.12716     0.26528       0.856         true  
+     "fuzzy"      "filtered"      0.05        1.6663           9.1         0.28528     0.56553       1.583         true  
+     "fuzzy"      "filtered"       0.1        2.2968         39.15         0.45636     0.77676       1.598         true  
+     "fuzzy"      "filtered"       0.2        2.6525            67         0.75285     0.99682       3.925         false 
+     "fuzzy"      "filtered"       0.5        2.8415        85.425          1.6773      1.7255         NaN         false 
+     "fuzzy"      "filtered"         1        1.4854         23.85          3.4461      4.7782         NaN         false 
+     "fuzzy"      "ekf"           0.02        0.1731          0.05        0.016337    0.015286       0.932         true  
+     "fuzzy"      "ekf"           0.05       0.19546          0.05        0.024296    0.021628       0.938         true  
+     "fuzzy"      "ekf"            0.1       0.21884         0.125        0.030077    0.028519       0.946         true  
+     "fuzzy"      "ekf"            0.2       0.23619          0.15        0.035445    0.036168       0.958         true  
+     "fuzzy"      "ekf"            0.5       0.27324         0.175        0.045433    0.052976       0.968         true  
+     "fuzzy"      "ekf"              1       0.31391         0.325        0.057905    0.074895        2.32         true  
+     "nmpc"       "filtered"      0.02       0.53099             0          0.1006      0.1851       0.861         true  
+     "nmpc"       "filtered"      0.05        1.2737           1.2         0.23787     0.41678        0.84         true  
+     "nmpc"       "filtered"       0.1        2.0013          12.5         0.42539     0.66519       1.719         true  
+     "nmpc"       "filtered"       0.2        2.4595        28.225         0.74083     0.94295       3.925         false 
+     "nmpc"       "filtered"       0.5        1.1467          8.75          1.6499      1.8625         NaN         false 
+     "nmpc"       "filtered"         1        1.2185          10.5          3.2361      3.3803         NaN         false 
+     "nmpc"       "ekf"           0.02       0.14169             0        0.016337    0.015286       0.883         true  
+     "nmpc"       "ekf"           0.05       0.16015             0        0.024296    0.021628       0.883         true  
+     "nmpc"       "ekf"            0.1       0.18266         0.025        0.030077    0.028519       0.873         true  
+     "nmpc"       "ekf"            0.2       0.19636          0.05        0.035445    0.036169       0.869         true  
+     "nmpc"       "ekf"            0.5       0.23306         0.075        0.045434    0.052978       0.868         true  
+     "nmpc"       "ekf"              1       0.27472         0.075        0.057908    0.074904       3.177         true  
+
+
+Noise sweep completed.
+
+===== check_encoder_resolution =====
+pid | filtered | 1024 counts | RMS 1.793 Nm | Success 1
+pid | filtered | 4096 counts | RMS 0.541 Nm | Success 1
+pid | filtered | 8000 counts | RMS 0.297 Nm | Success 1
+pid | filtered | 16384 counts | RMS 0.187 Nm | Success 1
+pid | ekf | 1024 counts | RMS 0.206 Nm | Success 1
+pid | ekf | 4096 counts | RMS 0.154 Nm | Success 1
+pid | ekf | 8000 counts | RMS 0.148 Nm | Success 1
+pid | ekf | 16384 counts | RMS 0.125 Nm | Success 1
+lqr | filtered | 1024 counts | RMS 1.825 Nm | Success 0
+lqr | filtered | 4096 counts | RMS 0.525 Nm | Success 1
+lqr | filtered | 8000 counts | RMS 0.291 Nm | Success 1
+lqr | filtered | 16384 counts | RMS 0.182 Nm | Success 1
+lqr | ekf | 1024 counts | RMS 0.257 Nm | Success 1
+lqr | ekf | 4096 counts | RMS 0.168 Nm | Success 1
+lqr | ekf | 8000 counts | RMS 0.151 Nm | Success 1
+lqr | ekf | 16384 counts | RMS 0.122 Nm | Success 1
+fuzzy | filtered | 1024 counts | RMS 2.172 Nm | Success 1
+fuzzy | filtered | 4096 counts | RMS 0.801 Nm | Success 1
+fuzzy | filtered | 8000 counts | RMS 0.441 Nm | Success 1
+fuzzy | filtered | 16384 counts | RMS 0.242 Nm | Success 1
+fuzzy | ekf | 1024 counts | RMS 0.281 Nm | Success 1
+fuzzy | ekf | 4096 counts | RMS 0.188 Nm | Success 1
+fuzzy | ekf | 8000 counts | RMS 0.167 Nm | Success 1
+fuzzy | ekf | 16384 counts | RMS 0.135 Nm | Success 1
+nmpc | filtered | 1024 counts | RMS 1.774 Nm | Success 0
+nmpc | filtered | 4096 counts | RMS 0.535 Nm | Success 1
+nmpc | filtered | 8000 counts | RMS 0.289 Nm | Success 1
+nmpc | filtered | 16384 counts | RMS 0.174 Nm | Success 1
+nmpc | ekf | 1024 counts | RMS 0.250 Nm | Success 1
+nmpc | ekf | 4096 counts | RMS 0.163 Nm | Success 1
+nmpc | ekf | 8000 counts | RMS 0.136 Nm | Success 1
+nmpc | ekf | 16384 counts | RMS 0.122 Nm | Success 1
+    <strong>Controller</strong>    <strong>Estimator</strong>     <strong>EncoderCounts</strong>    <strong>ResolutionDeg</strong>    <strong>TorqueRMS</strong>    <strong>SaturationPct</strong>      <strong>RMSE1</strong>        <strong>RMSE2</strong>      <strong>Success</strong>
+    <strong>__________</strong>    <strong>__________</strong>    <strong>_____________</strong>    <strong>_____________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>_________</strong>    <strong>_________</strong>    <strong>_______</strong>
+
+     "pid"        "filtered"         1024           0.35156         1.7931          10.5          0.31906      0.77646     true  
+     "pid"        "filtered"         4096          0.087891        0.54057             0           0.1013      0.22832     true  
+     "pid"        "filtered"         8000             0.045        0.29721             0         0.059084       0.1306     true  
+     "pid"        "filtered"        16384          0.021973        0.18709             0         0.040356     0.092889     true  
+     "pid"        "ekf"              1024           0.35156        0.20637         0.025         0.039269     0.038979     true  
+     "pid"        "ekf"              4096          0.087891        0.15401             0         0.021797     0.020225     true  
+     "pid"        "ekf"              8000             0.045        0.14804             0         0.017163     0.014928     true  
+     "pid"        "ekf"             16384          0.021973        0.12535             0         0.011896    0.0094045     true  
+     "lqr"        "filtered"         1024           0.35156         1.8251         12.25          0.32102      0.78564     false 
+     "lqr"        "filtered"         4096          0.087891        0.52527             0         0.096399       0.2177     true  
+     "lqr"        "filtered"         8000             0.045         0.2906             0         0.058284      0.13413     true  
+     "lqr"        "filtered"        16384          0.021973        0.18197             0         0.042244     0.098825     true  
+     "lqr"        "ekf"              1024           0.35156        0.25675          0.05         0.047038     0.037397     true  
+     "lqr"        "ekf"              4096          0.087891        0.16771             0         0.021157     0.019712     true  
+     "lqr"        "ekf"              8000             0.045        0.15089         0.025         0.015156     0.014767     true  
+     "lqr"        "ekf"             16384          0.021973        0.12246             0        0.0099844    0.0097405     true  
+     "fuzzy"      "filtered"         1024           0.35156         2.1721        30.775          0.40071      0.94044     true  
+     "fuzzy"      "filtered"         4096          0.087891        0.80051         0.075          0.13908      0.32633     true  
+     "fuzzy"      "filtered"         8000             0.045        0.44095           0.1         0.079741       0.1849     true  
+     "fuzzy"      "filtered"        16384          0.021973        0.24205         0.025         0.049805      0.11693     true  
+     "fuzzy"      "ekf"              1024           0.35156        0.28117           0.1         0.043182     0.040106     true  
+     "fuzzy"      "ekf"              4096          0.087891        0.18847         0.025         0.018577     0.019667     true  
+     "fuzzy"      "ekf"              8000             0.045        0.16681         0.025         0.014272     0.015476     true  
+     "fuzzy"      "ekf"             16384          0.021973        0.13477         0.025        0.0097113    0.0089435     true  
+     "nmpc"       "filtered"         1024           0.35156         1.7739          7.85           0.3113      0.75403     false 
+     "nmpc"       "filtered"         4096          0.087891        0.53455             0          0.09555      0.22294     true  
+     "nmpc"       "filtered"         8000             0.045        0.28884             0         0.056561      0.12974     true  
+     "nmpc"       "filtered"        16384          0.021973        0.17435             0         0.039531     0.091558     true  
+     "nmpc"       "ekf"              1024           0.35156        0.24972             0         0.044237     0.038271     true  
+     "nmpc"       "ekf"              4096          0.087891        0.16336             0         0.020181     0.019532     true  
+     "nmpc"       "ekf"              8000             0.045        0.13614             0         0.013303     0.014468     true  
+     "nmpc"       "ekf"             16384          0.021973        0.12179             0        0.0098887     0.010033     true  
+
+
+Encoder resolution sweep completed.
+
+===== check_motor_dynamics =====
+pid | balance | Motor 0 | Time 2.508 | Success 1
+pid | balance | Motor 1 | Time 2.513 | Success 1
+pid | disturbance | Motor 0 | Time 2.555 | Success 1
+pid | disturbance | Motor 1 | Time 2.558 | Success 1
+pid | swingup | Motor 0 | Time 5.354 | Success 1
+pid | swingup | Motor 1 | Time 5.536 | Success 1
+lqr | balance | Motor 0 | Time 0.872 | Success 1
+lqr | balance | Motor 1 | Time 0.874 | Success 1
+lqr | disturbance | Motor 0 | Time 0.854 | Success 1
+lqr | disturbance | Motor 1 | Time 0.852 | Success 1
+lqr | swingup | Motor 0 | Time 2.289 | Success 1
+lqr | swingup | Motor 1 | Time 2.232 | Success 1
+fuzzy | balance | Motor 0 | Time 0.945 | Success 1
+fuzzy | balance | Motor 1 | Time 0.945 | Success 1
+fuzzy | disturbance | Motor 0 | Time 0.904 | Success 1
+fuzzy | disturbance | Motor 1 | Time 0.905 | Success 1
+fuzzy | swingup | Motor 0 | Time 1.867 | Success 1
+fuzzy | swingup | Motor 1 | Time 2.775 | Success 1
+nmpc | balance | Motor 0 | Time 0.869 | Success 1
+nmpc | balance | Motor 1 | Time 0.873 | Success 1
+nmpc | disturbance | Motor 0 | Time 0.853 | Success 1
+nmpc | disturbance | Motor 1 | Time 0.853 | Success 1
+nmpc | swingup | Motor 0 | Time 1.407 | Success 1
+nmpc | swingup | Motor 1 | Time 1.345 | Success 1
+    <strong>Controller</strong>      <strong>Scenario</strong>       <strong>MotorEnabled</strong>    <strong>TorqueRMS</strong>    <strong>PeakTorque</strong>    <strong>PeakCurrent</strong>    <strong>PeakVoltage</strong>    <strong>SettlingTime</strong>    <strong>Success</strong>
+    <strong>__________</strong>    <strong>_____________</strong>    <strong>____________</strong>    <strong>_________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>___________</strong>    <strong>____________</strong>    <strong>_______</strong>
+
+     "pid"        "balance"           false         0.18009            3           NaN            NaN          2.508         true  
+     "pid"        "balance"           true          0.14649       1.5979        4.9982         3.9839          2.513         true  
+     "pid"        "disturbance"       false          0.1639            3           NaN            NaN          2.555         true  
+     "pid"        "disturbance"       true          0.13904       1.1173        3.8333         3.9376          2.558         true  
+     "pid"        "swingup"           false         0.52938            3           NaN            NaN          5.354         true  
+     "pid"        "swingup"           true          0.50268            3         9.375         4.9538          5.536         true  
+     "lqr"        "balance"           false         0.19055            3           NaN            NaN          0.872         true  
+     "lqr"        "balance"           true          0.15707       1.7011        5.4361         3.9869          0.874         true  
+     "lqr"        "disturbance"       false         0.17223            3           NaN            NaN          0.854         true  
+     "lqr"        "disturbance"       true           0.1485       1.1296        3.8333         3.9376          0.852         true  
+     "lqr"        "swingup"           false         0.54268            3           NaN            NaN          2.289         true  
+     "lqr"        "swingup"           true          0.55974            3         9.375         5.3183          2.232         true  
+     "fuzzy"      "balance"           false         0.21796            3           NaN            NaN          0.945         true  
+     "fuzzy"      "balance"           true          0.19272       1.7684        5.5876         3.9965          0.945         true  
+     "fuzzy"      "disturbance"       false         0.20708            3           NaN            NaN          0.904         true  
+     "fuzzy"      "disturbance"       true          0.18785       1.1609        3.8319         3.9376          0.905         true  
+     "fuzzy"      "swingup"           false         0.40353            3           NaN            NaN          1.867         true  
+     "fuzzy"      "swingup"           true          0.59764            3         9.375         5.8245          2.775         true  
+     "nmpc"       "balance"           false         0.18676            3           NaN            NaN          0.869         true  
+     "nmpc"       "balance"           true          0.15268       1.5829        4.9569         3.9055          0.873         true  
+     "nmpc"       "disturbance"       false         0.16925            3           NaN            NaN          0.853         true  
+     "nmpc"       "disturbance"       true           0.1436         1.13        3.8343         3.9359          0.853         true  
+     "nmpc"       "swingup"           false         0.33766       2.6973           NaN            NaN          1.407         true  
+     "nmpc"       "swingup"           true          0.34179       2.7577        8.6317         4.3391          1.345         true  
+
+
+Motor dynamics testing completed.
+
+===== check_real_scenarios =====
+disturbance | pid | filtered | 0.02 deg | Time 2.002 | Success 1
+disturbance | pid | filtered | 0.10 deg | Time 3.854 | Success 0
+disturbance | pid | filtered | 0.20 deg | Time 3.899 | Success 0
+disturbance | pid | filtered | 0.50 deg | Time NaN | Success 0
+disturbance | pid | ekf | 0.02 deg | Time 2.203 | Success 1
+disturbance | pid | ekf | 0.10 deg | Time 2.556 | Success 1
+disturbance | pid | ekf | 0.20 deg | Time 2.748 | Success 1
+disturbance | pid | ekf | 0.50 deg | Time 2.942 | Success 1
+disturbance | lqr | filtered | 0.02 deg | Time 0.751 | Success 1
+disturbance | lqr | filtered | 0.10 deg | Time 0.736 | Success 1
+disturbance | lqr | filtered | 0.20 deg | Time 3.856 | Success 0
+disturbance | lqr | filtered | 0.50 deg | Time 3.801 | Success 0
+disturbance | lqr | ekf | 0.02 deg | Time 0.809 | Success 1
+disturbance | lqr | ekf | 0.10 deg | Time 0.851 | Success 1
+disturbance | lqr | ekf | 0.20 deg | Time 0.921 | Success 1
+disturbance | lqr | ekf | 0.50 deg | Time 1.036 | Success 1
+disturbance | fuzzy | filtered | 0.02 deg | Time 0.788 | Success 1
+disturbance | fuzzy | filtered | 0.10 deg | Time 1.667 | Success 1
+disturbance | fuzzy | filtered | 0.20 deg | Time 3.856 | Success 0
+disturbance | fuzzy | filtered | 0.50 deg | Time 3.845 | Success 0
+disturbance | fuzzy | ekf | 0.02 deg | Time 0.829 | Success 1
+disturbance | fuzzy | ekf | 0.10 deg | Time 0.903 | Success 1
+disturbance | fuzzy | ekf | 0.20 deg | Time 0.944 | Success 1
+disturbance | fuzzy | ekf | 0.50 deg | Time 1.199 | Success 1
+disturbance | nmpc | filtered | 0.02 deg | Time 0.742 | Success 1
+disturbance | nmpc | filtered | 0.10 deg | Time 0.729 | Success 1
+disturbance | nmpc | filtered | 0.20 deg | Time 3.880 | Success 0
+disturbance | nmpc | filtered | 0.50 deg | Time NaN | Success 0
+disturbance | nmpc | ekf | 0.02 deg | Time 0.813 | Success 1
+disturbance | nmpc | ekf | 0.10 deg | Time 0.855 | Success 1
+disturbance | nmpc | ekf | 0.20 deg | Time 0.925 | Success 1
+disturbance | nmpc | ekf | 0.50 deg | Time 1.036 | Success 1
+swingup | pid | filtered | 0.02 deg | Time 5.418 | Success 1
+swingup | pid | filtered | 0.10 deg | Time 6.280 | Success 1
+swingup | pid | filtered | 0.20 deg | Time 9.974 | Success 0
+swingup | pid | filtered | 0.50 deg | Time 9.904 | Success 0
+swingup | pid | ekf | 0.02 deg | Time 5.335 | Success 1
+swingup | pid | ekf | 0.10 deg | Time 5.356 | Success 1
+swingup | pid | ekf | 0.20 deg | Time 5.562 | Success 1
+swingup | pid | ekf | 0.50 deg | Time 6.151 | Success 1
+swingup | lqr | filtered | 0.02 deg | Time 2.045 | Success 1
+swingup | lqr | filtered | 0.10 deg | Time 2.133 | Success 1
+swingup | lqr | filtered | 0.20 deg | Time 9.940 | Success 0
+swingup | lqr | filtered | 0.50 deg | Time NaN | Success 0
+swingup | lqr | ekf | 0.02 deg | Time 2.278 | Success 1
+swingup | lqr | ekf | 0.10 deg | Time 5.094 | Success 1
+swingup | lqr | ekf | 0.20 deg | Time 2.298 | Success 1
+swingup | lqr | ekf | 0.50 deg | Time 2.334 | Success 1
+swingup | fuzzy | filtered | 0.02 deg | Time 1.737 | Success 1
+swingup | fuzzy | filtered | 0.10 deg | Time 2.421 | Success 1
+swingup | fuzzy | filtered | 0.20 deg | Time 9.742 | Success 0
+swingup | fuzzy | filtered | 0.50 deg | Time NaN | Success 0
+swingup | fuzzy | ekf | 0.02 deg | Time 1.880 | Success 1
+swingup | fuzzy | ekf | 0.10 deg | Time 1.871 | Success 1
+swingup | fuzzy | ekf | 0.20 deg | Time 1.864 | Success 1
+swingup | fuzzy | ekf | 0.50 deg | Time 1.874 | Success 1
+swingup | nmpc | filtered | 0.02 deg | Time 1.891 | Success 1
+swingup | nmpc | filtered | 0.10 deg | Time 1.862 | Success 1
+swingup | nmpc | filtered | 0.20 deg | Time 9.946 | Success 0
+swingup | nmpc | filtered | 0.50 deg | Time NaN | Success 0
+swingup | nmpc | ekf | 0.02 deg | Time 1.403 | Success 1
+swingup | nmpc | ekf | 0.10 deg | Time 1.382 | Success 1
+swingup | nmpc | ekf | 0.20 deg | Time 1.409 | Success 1
+swingup | nmpc | ekf | 0.50 deg | Time 1.561 | Success 1
+      <strong>Scenario</strong>       <strong>Controller</strong>    <strong>Estimator</strong>     <strong>NoiseDeg</strong>    <strong>TorqueRMS</strong>    <strong>SaturationPct</strong>     <strong>RMSE1</strong>       <strong>RMSE2</strong>      <strong>RecoveryTime</strong>    <strong>Success</strong>
+    <strong>_____________</strong>    <strong>__________</strong>    <strong>__________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>____________</strong>    <strong>_______</strong>
+
+    "disturbance"     "pid"        "filtered"      0.02       0.48674             0        0.093303     0.16324       2.002         true  
+    "disturbance"     "pid"        "filtered"       0.1        1.9553          20.8         0.42425     0.67651       3.854         false 
+    "disturbance"     "pid"        "filtered"       0.2        2.4714         52.76         0.73796     0.94838       3.899         false 
+    "disturbance"     "pid"        "filtered"       0.5        2.7884          79.8          1.6713      1.7153         NaN         false 
+    "disturbance"     "pid"        "ekf"           0.02       0.12486             0        0.020291     0.04238       2.203         true  
+    "disturbance"     "pid"        "ekf"            0.1       0.16158          0.06        0.040405     0.09435       2.556         true  
+    "disturbance"     "pid"        "ekf"            0.2       0.17845          0.08        0.052638     0.13217       2.748         true  
+    "disturbance"     "pid"        "ekf"            0.5       0.21792          0.08        0.075115     0.20188       2.942         true  
+    "disturbance"     "lqr"        "filtered"      0.02       0.52294             0        0.096742     0.17222       0.751         true  
+    "disturbance"     "lqr"        "filtered"       0.1        2.0272         24.22         0.43021     0.68957       0.736         true  
+    "disturbance"     "lqr"        "filtered"       0.2         2.511          56.1         0.74181      0.9551       3.856         false 
+    "disturbance"     "lqr"        "filtered"       0.5        2.8027         81.78          1.6733      1.7168       3.801         false 
+    "disturbance"     "lqr"        "ekf"           0.02       0.13096             0        0.020287    0.042364       0.809         true  
+    "disturbance"     "lqr"        "ekf"            0.1          0.17          0.06        0.040404    0.094341       0.851         true  
+    "disturbance"     "lqr"        "ekf"            0.2       0.18795          0.08        0.052645     0.13218       0.921         true  
+    "disturbance"     "lqr"        "ekf"            0.5       0.23164           0.1        0.075154       0.202       1.036         true  
+    "disturbance"     "fuzzy"      "filtered"      0.02       0.73425             0         0.12209     0.25106       0.788         true  
+    "disturbance"     "fuzzy"      "filtered"       0.1        2.2915         38.88         0.45808     0.78949       1.667         true  
+    "disturbance"     "fuzzy"      "filtered"       0.2         2.649         66.84          0.7532      1.0084       3.856         false 
+    "disturbance"     "fuzzy"      "filtered"       0.5        2.8413         85.52          1.6761      1.7311       3.845         false 
+    "disturbance"     "fuzzy"      "ekf"           0.02       0.16107          0.02        0.020286    0.042357       0.829         true  
+    "disturbance"     "fuzzy"      "ekf"            0.1       0.20665          0.08        0.040404    0.094335       0.903         true  
+    "disturbance"     "fuzzy"      "ekf"            0.2       0.23058          0.08         0.05265     0.13219       0.944         true  
+    "disturbance"     "fuzzy"      "ekf"            0.5       0.28166          0.14        0.075165     0.20203       1.199         true  
+    "disturbance"     "nmpc"       "filtered"      0.02       0.52143             0        0.096131       0.171       0.742         true  
+    "disturbance"     "nmpc"       "filtered"       0.1         1.999         12.78         0.42628     0.67696       0.729         true  
+    "disturbance"     "nmpc"       "filtered"       0.2        2.4571         28.12         0.74152     0.95744        3.88         false 
+    "disturbance"     "nmpc"       "filtered"       0.5        1.2348          10.8          1.7551      2.5473         NaN         false 
+    "disturbance"     "nmpc"       "ekf"           0.02       0.12949             0        0.020288    0.042366       0.813         true  
+    "disturbance"     "nmpc"       "ekf"            0.1       0.16776          0.04        0.040404    0.094342       0.855         true  
+    "disturbance"     "nmpc"       "ekf"            0.2       0.18526          0.04        0.052644     0.13218       0.925         true  
+    "disturbance"     "nmpc"       "ekf"            0.5       0.22791          0.06        0.075149     0.20199       1.036         true  
+    "swingup"         "pid"        "filtered"      0.02       0.65712           0.8         0.14356     0.26834       5.418         true  
+    "swingup"         "pid"        "filtered"       0.1        1.9236         19.99         0.42591     0.67553        6.28         true  
+    "swingup"         "pid"        "filtered"       0.2        2.4041         49.46         0.72991     0.93367       9.974         false 
+    "swingup"         "pid"        "filtered"       0.5        2.6036         67.91            1.65      1.6975       9.904         false 
+    "swingup"         "pid"        "ekf"           0.02       0.52544          1.02        0.015335    0.014425       5.335         true  
+    "swingup"         "pid"        "ekf"            0.1       0.52875          1.12         0.02534    0.024403       5.356         true  
+    "swingup"         "pid"        "ekf"            0.2       0.53178          1.26        0.029849    0.030597       5.562         true  
+    "swingup"         "pid"        "ekf"            0.5       0.53836          1.19        0.037971    0.043435       6.151         true  
+    "swingup"         "lqr"        "filtered"      0.02       0.74798          1.86         0.18064     0.36027       2.045         true  
+    "swingup"         "lqr"        "filtered"       0.1        1.9932         23.37         0.43546     0.70243       2.133         true  
+    "swingup"         "lqr"        "filtered"       0.2        2.4434         52.52         0.73827     0.95839        9.94         false 
+    "swingup"         "lqr"        "filtered"       0.5         2.619         69.32          1.6518      1.6984         NaN         false 
+    "swingup"         "lqr"        "ekf"           0.02       0.53712          1.54        0.015336    0.014427       2.278         true  
+    "swingup"         "lqr"        "ekf"            0.1       0.94787          5.21         0.02552     0.02477       5.094         true  
+    "swingup"         "lqr"        "ekf"            0.2       0.54459          1.52        0.029865    0.030638       2.298         true  
+    "swingup"         "lqr"        "ekf"            0.5       0.55579           1.4        0.038002    0.043479       2.334         true  
+    "swingup"         "fuzzy"      "filtered"      0.02       0.77274          0.47         0.15387      0.3327       1.737         true  
+    "swingup"         "fuzzy"      "filtered"       0.1         2.195         35.18         0.45709     0.79727       2.421         true  
+    "swingup"         "fuzzy"      "filtered"       0.2        2.5463         60.64          0.7477      1.0103       9.742         false 
+    "swingup"         "fuzzy"      "filtered"       0.5        2.4126         56.58           1.651      1.7502         NaN         false 
+    "swingup"         "fuzzy"      "ekf"           0.02       0.38834          0.44        0.015309    0.014456        1.88         true  
+    "swingup"         "fuzzy"      "ekf"            0.1       0.40352          0.45        0.025261     0.02456       1.871         true  
+    "swingup"         "fuzzy"      "ekf"            0.2       0.41135          0.45        0.029716    0.030855       1.864         true  
+    "swingup"         "fuzzy"      "ekf"            0.5       0.41152          0.43        0.037709    0.044194       1.874         true  
+    "swingup"         "nmpc"       "filtered"      0.02       0.60864          0.27         0.12232      0.2303       1.891         true  
+    "swingup"         "nmpc"       "filtered"       0.1        1.9447         11.56         0.42187     0.67379       1.862         true  
+    "swingup"         "nmpc"       "filtered"       0.2        1.8579         15.53         0.69273      0.8429       9.946         false 
+    "swingup"         "nmpc"       "filtered"       0.5        1.5864         13.69          1.6008      1.6206         NaN         false 
+    "swingup"         "nmpc"       "ekf"           0.02         0.334             0        0.015311    0.014457       1.403         true  
+    "swingup"         "nmpc"       "ekf"            0.1       0.33769             0        0.025265    0.024558       1.382         true  
+    "swingup"         "nmpc"       "ekf"            0.2       0.34216             0        0.029727    0.030866       1.409         true  
+    "swingup"         "nmpc"       "ekf"            0.5       0.35091          0.02        0.037755    0.043944       1.561         true  
+
+
+Scenario tests completed.
+
+===== make_videos =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+This takes several minutes.
+
+PASS  LQR   upright from 2.27 s, back within 2 deg 0.76 s after the push
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_lqr.mp4
+PASS  PID   upright from 5.32 s, back within 2 deg 2.00 s after the push
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_pid.mp4
+PASS  Fuzzy upright from 1.88 s, back within 2 deg 0.79 s after the push
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_fuzzy.mp4
+PASS  NMPC  upright from 1.41 s, back within 2 deg 0.77 s after the push
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_nmpc.mp4
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_compare.mp4
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/final_lean30.mp4
+
+===== simscape_video =====
+Saved /Users/wesleyhon/Documents/Pendubot/simulink/../results/simscape_swingup.mp4
+
+===== export_video_motions =====
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+swing-up     lqr              2.27 s
+swing-up     pid              5.32 s
+swing-up     fuzzy            1.88 s
+swing-up     nmpc             1.41 s
+push         lqr              0.76 s
+push         pid              2.04 s
+push         fuzzy            0.79 s
+push         nmpc             0.77 s
+30 deg lean  lqr               NaN s
+30 deg lean  pid               NaN s
+30 deg lean  fuzzy             NaN s
+30 deg lean  nmpc             0.96 s
+swing-up     learned_seed1    0.98 s
+200 realistic swing-ups. This is the slow part.
+lqr    50 of 50 worked, 0.3 min so far
+pid    50 of 50 worked, 0.5 min so far
+fuzzy  49 of 50 worked, 0.8 min so far
+nmpc   50 of 50 worked, 3.5 min so far
+PASS  Shots 7 and 11: every arm swings up
+PASS  Shot 8: "It recovers." is true for all four
+PASS  Shot 9: "Only NMPC stands." is true
+FAIL  Shot 10: 199 of 200 swing up
+Saved the motions in /Users/wesleyhon/Documents/Pendubot/matlab/../video/motion

@@ -1,7 +1,7 @@
 set,seed,balanced,starts,median_s,slowest_s,median_rms_torque_Nm
-Balance only starts near upright,1,100,100,0.824,1.193,0.278
-Balance only starts near upright,2,100,100,0.828,1.192,0.277
-Balance only starts near upright,3,100,100,0.821,1.385,0.2707
-Swing-up starts near hanging,1,50,50,0.9335,1.109,0.3145
-Swing-up starts near hanging,2,50,50,0.9435,1.1,0.3052
-Swing-up starts near hanging,3,50,50,0.991,1.053,0.3272
+Balance only starts near upright,1,100,100,0.9265,1.508,0.266
+Balance only starts near upright,2,100,100,0.957,1.43,0.2672
+Balance only starts near upright,3,100,100,0.9095,1.617,0.2724
+Swing-up starts near hanging,1,50,50,0.97,1.058,0.3111
+Swing-up starts near hanging,2,50,50,0.9855,1.087,0.3023
+Swing-up starts near hanging,3,50,50,0.996,1.143,0.3201

@@ -1,61 +1,61 @@
 network,arm,test,balanced,starts,time_to_2deg_s,slowest_s,steady_error_deg,peak_torque_Nm,rms_torque_Nm
-balance_seed1,mujoco,5 deg start,1,1,0.379,nan,0.006329,2.354,0.1521
-balance_seed1,mujoco,Pulse,1,1,0.261,nan,0.006328,0.8671,0.07724
-balance_seed1,mujoco,Swing-up,1,1,1.718,nan,0.006329,3,0.7091
-balance_seed1,mujoco,Starts near upright,100,100,0.674,0.949,0.006329,2.976,0.3228
-balance_seed1,mujoco,Starts near hanging,42,50,1.341,1.995,0.006329,3,0.6909
-balance_seed1,matlab,5 deg start,1,1,0.379,nan,0.006329,2.354,0.1521
-balance_seed1,matlab,Pulse,1,1,0.261,nan,0.006328,0.8671,0.07724
-balance_seed1,matlab,Swing-up,1,1,1.718,nan,0.006329,3,0.7091
-balance_seed1,matlab,Starts near upright,100,100,0.674,0.949,0.006329,2.976,0.3228
-balance_seed1,matlab,Starts near hanging,42,50,1.341,1.995,0.006329,3,0.6909
-balance_seed2,mujoco,5 deg start,1,1,0.37,nan,0.3026,2.537,0.1948
-balance_seed2,mujoco,Pulse,1,1,0.236,nan,0.3026,0.8512,0.08214
-balance_seed2,mujoco,Swing-up,1,1,1.421,nan,0.3026,3,0.5397
-balance_seed2,mujoco,Starts near upright,100,100,0.712,1.472,0.3027,2.919,0.3424
-balance_seed2,mujoco,Starts near hanging,50,50,1.337,1.558,0.3026,3,0.5445
-balance_seed2,matlab,5 deg start,1,1,0.37,nan,0.3026,2.537,0.1948
-balance_seed2,matlab,Pulse,1,1,0.236,nan,0.3026,0.8512,0.08214
-balance_seed2,matlab,Swing-up,1,1,1.421,nan,0.3026,3,0.5397
-balance_seed2,matlab,Starts near upright,100,100,0.712,1.472,0.3027,2.919,0.3424
-balance_seed2,matlab,Starts near hanging,50,50,1.337,1.558,0.3026,3,0.5445
-balance_seed3,mujoco,5 deg start,1,1,0.381,nan,0.927,2.159,0.1593
-balance_seed3,mujoco,Pulse,1,1,0.27,nan,0.9349,0.6846,0.08648
-balance_seed3,mujoco,Swing-up,1,1,1.816,nan,0.8745,3,0.6622
-balance_seed3,mujoco,Starts near upright,100,100,0.9475,1.957,0.8731,2.95,0.2763
-balance_seed3,mujoco,Starts near hanging,50,50,1.786,3.131,0.8695,3,0.6472
-balance_seed3,matlab,5 deg start,1,1,0.381,nan,0.927,2.159,0.1593
-balance_seed3,matlab,Pulse,1,1,0.27,nan,0.9349,0.6846,0.08648
-balance_seed3,matlab,Swing-up,1,1,1.816,nan,0.8745,3,0.6622
-balance_seed3,matlab,Starts near upright,100,100,0.9475,1.957,0.8731,2.95,0.2763
-balance_seed3,matlab,Starts near hanging,50,50,1.786,3.131,0.8695,3,0.6472
-swingup_seed1,mujoco,5 deg start,1,1,0.508,nan,0.01905,1.764,0.1175
-swingup_seed1,mujoco,Pulse,1,1,0.4,nan,0.01908,0.4205,0.0623
-swingup_seed1,mujoco,Swing-up,1,1,0.975,nan,0.01905,2.847,0.3025
-swingup_seed1,mujoco,Starts near upright,100,100,0.824,1.193,0.01905,2.853,0.278
-swingup_seed1,mujoco,Starts near hanging,50,50,0.9335,1.109,0.01905,2.95,0.3145
-swingup_seed1,matlab,5 deg start,1,1,0.508,nan,0.01905,1.764,0.1175
-swingup_seed1,matlab,Pulse,1,1,0.4,nan,0.01908,0.4205,0.0623
-swingup_seed1,matlab,Swing-up,1,1,0.975,nan,0.01905,2.847,0.3025
-swingup_seed1,matlab,Starts near upright,100,100,0.824,1.193,0.01905,2.853,0.278
-swingup_seed1,matlab,Starts near hanging,50,50,0.9335,1.109,0.01905,2.95,0.3145
-swingup_seed2,mujoco,5 deg start,1,1,0.573,nan,0.04821,2.025,0.1213
-swingup_seed2,mujoco,Pulse,1,1,0.41,nan,0.04807,0.5038,0.06228
-swingup_seed2,mujoco,Swing-up,1,1,1.046,nan,0.04823,2.902,0.2958
-swingup_seed2,mujoco,Starts near upright,100,100,0.828,1.192,0.04824,2.85,0.277
-swingup_seed2,mujoco,Starts near hanging,50,50,0.9435,1.1,0.04823,2.932,0.3052
-swingup_seed2,matlab,5 deg start,1,1,0.573,nan,0.04821,2.025,0.1213
-swingup_seed2,matlab,Pulse,1,1,0.41,nan,0.04807,0.5038,0.06228
-swingup_seed2,matlab,Swing-up,1,1,1.046,nan,0.04823,2.902,0.2958
-swingup_seed2,matlab,Starts near upright,100,100,0.828,1.192,0.04824,2.85,0.277
-swingup_seed2,matlab,Starts near hanging,50,50,0.9435,1.1,0.04823,2.932,0.3052
-swingup_seed3,mujoco,5 deg start,1,1,0.404,nan,0.04958,2.19,0.1289
-swingup_seed3,mujoco,Pulse,1,1,0.275,nan,0.04958,0.5114,0.06794
-swingup_seed3,mujoco,Swing-up,1,1,0.995,nan,0.04958,2.832,0.3107
-swingup_seed3,mujoco,Starts near upright,100,100,0.821,1.385,0.04958,2.742,0.2707
-swingup_seed3,mujoco,Starts near hanging,50,50,0.991,1.053,0.04958,2.88,0.3272
-swingup_seed3,matlab,5 deg start,1,1,0.404,nan,0.04958,2.19,0.1289
-swingup_seed3,matlab,Pulse,1,1,0.275,nan,0.04958,0.5114,0.06794
-swingup_seed3,matlab,Swing-up,1,1,0.995,nan,0.04958,2.832,0.3107
-swingup_seed3,matlab,Starts near upright,100,100,0.821,1.385,0.04958,2.742,0.2707
-swingup_seed3,matlab,Starts near hanging,50,50,0.991,1.053,0.04958,2.88,0.3272
+balance_seed1,mujoco,5 deg start,1,1,0.363,nan,0.006329,2.354,0.1514
+balance_seed1,mujoco,Pulse,1,1,0.252,nan,0.006328,0.8623,0.08055
+balance_seed1,mujoco,Swing-up,1,1,1.412,nan,0.006329,3,0.6845
+balance_seed1,mujoco,Starts near upright,100,100,0.658,0.981,0.006329,2.976,0.3127
+balance_seed1,mujoco,Starts near hanging,41,50,1.463,2.033,0.006329,3,0.691
+balance_seed1,matlab,5 deg start,1,1,0.363,nan,0.006329,2.354,0.1514
+balance_seed1,matlab,Pulse,1,1,0.252,nan,0.006328,0.8623,0.08055
+balance_seed1,matlab,Swing-up,1,1,1.412,nan,0.006329,3,0.6845
+balance_seed1,matlab,Starts near upright,100,100,0.658,0.981,0.006329,2.976,0.3127
+balance_seed1,matlab,Starts near hanging,41,50,1.463,2.033,0.006329,3,0.691
+balance_seed2,mujoco,5 deg start,1,1,0.359,nan,0.3027,2.537,0.1937
+balance_seed2,mujoco,Pulse,1,1,0.228,nan,0.3029,0.8588,0.08502
+balance_seed2,mujoco,Swing-up,1,1,1.508,nan,0.3026,3,0.5413
+balance_seed2,mujoco,Starts near upright,100,100,0.7505,1.467,0.3027,2.919,0.3296
+balance_seed2,mujoco,Starts near hanging,50,50,1.434,1.653,0.3026,3,0.5467
+balance_seed2,matlab,5 deg start,1,1,0.359,nan,0.3027,2.537,0.1937
+balance_seed2,matlab,Pulse,1,1,0.228,nan,0.3029,0.8588,0.08502
+balance_seed2,matlab,Swing-up,1,1,1.508,nan,0.3026,3,0.5413
+balance_seed2,matlab,Starts near upright,100,100,0.7505,1.467,0.3027,2.919,0.3296
+balance_seed2,matlab,Starts near hanging,50,50,1.434,1.653,0.3026,3,0.5467
+balance_seed3,mujoco,5 deg start,1,1,2.357,nan,0.8669,2.159,0.1604
+balance_seed3,mujoco,Pulse,1,1,1.974,nan,0.9024,0.7203,0.09008
+balance_seed3,mujoco,Swing-up,1,1,2.583,nan,0.8652,3,0.6056
+balance_seed3,mujoco,Starts near upright,100,100,2.104,3.366,0.8713,2.95,0.284
+balance_seed3,mujoco,Starts near hanging,50,50,3.023,3.881,0.8739,3,0.613
+balance_seed3,matlab,5 deg start,1,1,2.357,nan,0.8669,2.159,0.1604
+balance_seed3,matlab,Pulse,1,1,1.974,nan,0.9024,0.7203,0.09008
+balance_seed3,matlab,Swing-up,1,1,2.583,nan,0.8652,3,0.6056
+balance_seed3,matlab,Starts near upright,100,100,2.104,3.366,0.8713,2.95,0.284
+balance_seed3,matlab,Starts near hanging,50,50,3.023,3.881,0.8739,3,0.613
+swingup_seed1,mujoco,5 deg start,1,1,0.491,nan,0.01905,1.764,0.118
+swingup_seed1,mujoco,Pulse,1,1,0.393,nan,0.01906,0.4063,0.06435
+swingup_seed1,mujoco,Swing-up,1,1,0.983,nan,0.01905,2.845,0.3
+swingup_seed1,mujoco,Starts near upright,100,100,0.9265,1.508,0.01905,2.853,0.266
+swingup_seed1,mujoco,Starts near hanging,50,50,0.97,1.058,0.01905,2.95,0.3111
+swingup_seed1,matlab,5 deg start,1,1,0.491,nan,0.01905,1.764,0.118
+swingup_seed1,matlab,Pulse,1,1,0.393,nan,0.01906,0.4063,0.06435
+swingup_seed1,matlab,Swing-up,1,1,0.983,nan,0.01905,2.845,0.3
+swingup_seed1,matlab,Starts near upright,100,100,0.9265,1.508,0.01905,2.853,0.266
+swingup_seed1,matlab,Starts near hanging,50,50,0.97,1.058,0.01905,2.95,0.3111
+swingup_seed2,mujoco,5 deg start,1,1,0.565,nan,0.04822,2.025,0.1225
+swingup_seed2,mujoco,Pulse,1,1,0.404,nan,0.04813,0.5192,0.06444
+swingup_seed2,mujoco,Swing-up,1,1,1.02,nan,0.04823,2.904,0.2941
+swingup_seed2,mujoco,Starts near upright,100,100,0.957,1.43,0.04824,2.85,0.2672
+swingup_seed2,mujoco,Starts near hanging,50,50,0.9855,1.087,0.04823,2.932,0.3023
+swingup_seed2,matlab,5 deg start,1,1,0.565,nan,0.04822,2.025,0.1225
+swingup_seed2,matlab,Pulse,1,1,0.404,nan,0.04813,0.5192,0.06444
+swingup_seed2,matlab,Swing-up,1,1,1.02,nan,0.04823,2.904,0.2941
+swingup_seed2,matlab,Starts near upright,100,100,0.957,1.43,0.04824,2.85,0.2672
+swingup_seed2,matlab,Starts near hanging,50,50,0.9855,1.087,0.04823,2.932,0.3023
+swingup_seed3,mujoco,5 deg start,1,1,0.398,nan,0.04958,2.19,0.1334
+swingup_seed3,mujoco,Pulse,1,1,0.271,nan,0.04961,0.4967,0.07078
+swingup_seed3,mujoco,Swing-up,1,1,0.967,nan,0.04958,2.832,0.3128
+swingup_seed3,mujoco,Starts near upright,100,100,0.9095,1.617,0.04958,2.742,0.2724
+swingup_seed3,mujoco,Starts near hanging,50,50,0.996,1.143,0.04958,2.88,0.3201
+swingup_seed3,matlab,5 deg start,1,1,0.398,nan,0.04958,2.19,0.1334
+swingup_seed3,matlab,Pulse,1,1,0.271,nan,0.04961,0.4967,0.07078
+swingup_seed3,matlab,Swing-up,1,1,0.967,nan,0.04958,2.832,0.3128
+swingup_seed3,matlab,Starts near upright,100,100,0.9095,1.617,0.04958,2.742,0.2724
+swingup_seed3,matlab,Starts near hanging,50,50,0.996,1.143,0.04958,2.88,0.3201

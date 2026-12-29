@@ -116,7 +116,7 @@ for s = [5 10 20 30]
     go('wrong parameters', what, '5 deg start', same(p.x0_balance, numel(arms)), 5, 0, arms, struct());
     go('wrong parameters', what, 'swing-up', same(p.x0_hang, numel(arms)), 10, 0, arms, struct());
 end
-labels = {'l1', 'l2', 'm1', 'm2', 'r1', 'r2', 'I1', 'I2', 'b1'};  v = linspace(-0.3, 0.3, 40);
+labels = {'l1', 'l2', 'm1', 'm2', 'r1', 'r2', 'I1', 'I2', 'friction'};  v = linspace(-0.3, 0.3, 40);
 for a = 1:9
     arms = {};
     for k = 1:few(40), f = ones(1, 9);  f(a) = 1 + v(k);  arms{k} = vary_params(p, f); end

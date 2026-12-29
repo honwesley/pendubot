@@ -1,7 +1,8 @@
 function q = vary_params(p, s)
 %VARY_PARAMS  A true arm whose parameters differ from what the controller believes.
 %   p: parameters from params().
-%   s: nine multipliers for l1 l2 m1 m2 r1 r2 I1 I2 b1, 1 means unchanged.
+%   s: nine multipliers for l1 l2 m1 m2 r1 r2 I1 I2 and friction, 1 means unchanged.
+%   The friction multiplier changes b1 and b2 together.
 %   q: changed parameters, with the combined values recalculated as in params.m.
 %   Returns [] if a center of mass would lie beyond the end of its link.
 %
@@ -14,6 +15,7 @@ q = p;
 for i = 1:9
     q.(names{i}) = p.(names{i})*s(i);
 end
+q.b2 = p.b2*s(9);
 if q.r1 > q.l1 || q.r2 > q.l2 || any(s <= 0), q = []; return; end
 
 q.a = q.I1 + q.m1*q.r1^2 + q.m2*q.l1^2;                     % same formulas as params.m

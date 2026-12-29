@@ -1,69 +1,55 @@
-NOTE, added by hand on 2026-12-28: this log is from the first run. The link loads below are final.
-The Simscape build stopped on a script error, which was then fixed. The second run built the model
-and passed 7 of 7. Its output, copied from MATLAB, is at the end of this file and in simscape_check.csv.
-
 MATLAB 26.2.0.3386108 (R2026b)
 
 ===== link_loads =====
 
 Masses: ASSUMPTION: solid-bar estimate, not measured
   Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
-  lqr         17.4        23.2      18.2         3.014           0.245     0.155
-  pid         17.4        23.2      18.2         3.014           0.245     0.155
-  fuzzy       15.4        21.9      18.2         3.011           0.199     0.134
-  nmpc        17.3        22.8      18.2         3.009           0.245     0.155
-  fall        67.5        83.1      83.1         0.512           0.968     0.132
+  lqr         23.8        27.6      24.3         3.018           0.320     0.119
+  pid         18.2        21.5      17.2         3.016           0.234     0.124
+  fuzzy        8.6        14.8       7.7         3.004           0.124     0.085
+  nmpc         9.5        12.8       5.6         2.636           0.098     0.095
+  fall        47.7        58.0      58.0         0.363           0.685     0.095
   Largest of each, and the stress in the plain bar:
-  Pull or push              83.07 N       0.26 MPa
-  Bending, in plane         3.014 N*m     1.10 MPa
-  Bending, out of plane     0.968 N*m     2.84 MPa
-  Twist                     0.155 N*m     0.25 MPa (shear)
-  Combined, no holes      4.22 MPa, yield / stress = 57
+  Pull or push              57.95 N       0.18 MPa
+  Bending, in plane         3.018 N*m     1.10 MPa
+  Bending, out of plane     0.685 N*m     2.01 MPa
+  Twist                     0.124 N*m     0.20 MPa (shear)
+  Combined, no holes      3.31 MPa, yield / stress = 73
 
 Masses: ESTIMATE from draft CAD with assumed parts, not measured
   Run    Elbow [N] Shoulder [N]  Pull [N] In plane [Nm] Out of pl. [Nm] Twist [Nm]
-  lqr         12.3        20.9      17.2         2.946           0.143     0.112
-  fall        38.0        46.0      45.9         0.866           0.545     0.150
+  lqr          9.7        16.5      10.0         2.909           0.108     0.105
+  fall        47.5        68.4      68.4         0.834           0.681     0.130
   Largest of each, and the stress in the plain bar:
-  Pull or push              45.94 N       0.14 MPa
-  Bending, in plane         2.946 N*m     1.08 MPa
-  Bending, out of plane     0.545 N*m     1.60 MPa
-  Twist                     0.150 N*m     0.24 MPa (shear)
-  Combined, no holes      2.85 MPa, yield / stress = 84
+  Pull or push              68.43 N       0.21 MPa
+  Bending, in plane         2.909 N*m     1.07 MPa
+  Bending, out of plane     0.681 N*m     1.99 MPa
+  Twist                     0.130 N*m     0.21 MPa (shear)
+  Combined, no holes      3.29 MPa, yield / stress = 73
 
 Saved link_loads.png, link_loads.csv and link_loads_runs.csv in results
-Finished in 5 s
+Finished in 3 s
 
 ===== build_simscape_model =====
-STOPPED: Error using build_simscape_model/add (line 131)
-Controller: cannot set FunctionName = sfun_pendubot_controller
-Error evaluating the initialization for MATLAB S-Function 'sfun_pendubot_controller'. The following
-is the MATLAB call stack (file names and line numbers) that produced this error:
- ['/Users/wesleyhon/Documents/Pendubot/simulink/sfun_pendubot_controller.m'] [27]
- ['/Users/wesleyhon/Documents/Pendubot/simulink/sfun_pendubot_controller.m'] [8]
- ['/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m'] [123]
- ['/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m'] [81]
- ['/Users/wesleyhon/Documents/Pendubot/matlab/run_section11.m'] [14]
-Choices:
-Parameters: FunctionName, Parameters
+[Warning: The model name 'pendubot_simscape' is shadowing another name in the MATLAB workspace or
+path. Type "which -all pendubot_simscape" at the command line to find the other uses of this name.
+You should change the name of the model to avoid problems.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('build_simscape_model', '/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m', 22)" style="font-weight:bold">build_simscape_model</a> (<a href="matlab: opentoline('/Users/wesleyhon/Documents/Pendubot/simulink/build_simscape_model.m',22,0)">line 22</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_section11', '/Users/wesleyhon/Documents/Pendubot/matlab/run_section11.m', 14)" style="font-weight:bold">run_section11</a> (<a href="matlab: opentoline('/Users/wesleyhon/Documents/Pendubot/matlab/run_section11.m',14,0)">line 14</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('rerun_all', '/Users/wesleyhon/Documents/Pendubot/matlab/rerun_all.m', 107)" style="font-weight:bold">rerun_all</a> (<a href="matlab: opentoline('/Users/wesleyhon/Documents/Pendubot/matlab/rerun_all.m',107,0)">line 107</a>)] 
+Built /Users/wesleyhon/Documents/Pendubot/simulink/pendubot_simscape.slx with 38 CAD shapes
+Finished in 5 s
 
-Error in build_simscape_model (line 81)
-ctl = add('simulink/User-Defined Functions/Level-2 MATLAB S-Function', 'Controller', [1060 150 1160 190], ...
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in run_section11 (line 14)
-        t0 = tic;  evalin('base', steps{i});
-                   ^^^^^^^^^^^^^^^^^^^^^^^^
-
-Section 11 run finished. Log: results/section11_log.txt
-
-===== Second run, after the fix (copied from the MATLAB window) =====
-Built simulink/pendubot_simscape.slx with 38 CAD shapes
-PASS  Fall, solid bar masses: largest angle difference [rad] = 4.97e-07 (limit 0.0001)
-PASS  Fall, CAD estimate masses: largest angle difference [rad] = 2.76e-06 (limit 0.0001)
-PASS  Swing-up: final angle error [deg] = 1.18e-11 (limit 0.1)
+===== test_simscape =====
+PASS  Fall, solid bar masses: largest angle difference [rad] = 1.06e-06 (limit 0.0001)
+PASS  Fall, CAD estimate masses: largest angle difference [rad] = 1.97e-08 (limit 0.0001)
+PASS  Swing-up: final angle error [deg] = 3.02e-13 (limit 0.1)
 PASS  Swing-up: torque over the limit [N*m] = 0 (limit 1e-09)
 PASS  Swing-up: final mode is balance (0 = yes) = 0 (limit 0.5)
-PASS  Swing-up: Simscape vs MATLAB, first 1 s [rad] = 2.13e-07 (limit 0.001)
+PASS  Swing-up: Simscape vs MATLAB, first 1 s [rad] = 1.35e-06 (limit 0.001)
 PASS  Swing-up: difference in time to stay within 2 deg [s] = 0 (limit 0.02)
-      Within 2 deg from 2.284 s in Simscape, 2.284 s in plain MATLAB
+      Within 2 deg from 2.271 s in Simscape, 2.271 s in plain MATLAB
       Peak torque 3.000 and 3.000 N*m
+Finished in 4 s
+
+Section 11 run finished. Log: results/section11_log.txt

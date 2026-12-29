@@ -32,7 +32,8 @@ p.massSource = 'ASSUMPTION: solid-bar estimate, not measured';
 % --- Environment and friction ---
 p.g  = 9.81;              % gravity [m/s^2]
 p.b1 = 0.002;             % ASSUMPTION from portfolio demo: shoulder viscous friction [N*m*s/rad]
-p.b2 = 0;                 % ASSUMPTION from portfolio demo: frictionless elbow [N*m*s/rad]
+p.b2 = 0.0014;            % ASSUMPTION: elbow viscous friction [N*m*s/rad]. Number from a different, real
+                          % Pendubot (UCSC hybrid control paper), which gives no units. Was 0 before 2026-12-29.
 
 % --- Actuator and timing ---
 p.tauMax = 3;             % ASSUMPTION from portfolio demo: torque limit [N*m]

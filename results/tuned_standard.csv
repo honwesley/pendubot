@@ -1,0 +1,25 @@
+test,controller,gains,time_to_2deg_s,steady_error_deg,peak_torque_Nm,rms_torque_Nm,torque_travel_Nm,link2_turns
+5 deg start,LQR,default,0.881,4.144e-06,2.644,0.09128,3.171,0.07201
+5 deg start,LQR,tuned,0.869,2.355e-06,1.737,0.08263,2.279,0.0733
+5 deg start,PID,default,2.466,0.4669,2.487,0.09238,3.089,0.09153
+5 deg start,PID,tuned,0.847,0.3597,1.553,0.081,2.082,0.0772
+5 deg start,Fuzzy,default,0.923,1.689e-05,3,0.09394,3.764,0.07082
+5 deg start,Fuzzy,tuned,0.906,1.609e-05,2.181,0.08653,3.016,0.07155
+5 deg start,NMPC,default,0.881,4.002e-06,2.423,0.08812,3.219,0.07212
+5 deg start,NMPC,tuned,0.74,8.028e-07,2.531,0.09567,6.283,0.07519
+Pulse,LQR,default,0.763,0.0001912,0.27,0.05873,0.9453,0.0589
+Pulse,LQR,tuned,0.761,0.0001347,0.269,0.0602,0.9621,0.06121
+Pulse,PID,default,2.036,0.7572,0.2441,0.06558,0.9507,0.07303
+Pulse,PID,tuned,0.831,0.3049,0.2522,0.0635,0.9196,0.06497
+Pulse,Fuzzy,default,0.786,0.0004875,0.272,0.05823,1.025,0.05809
+Pulse,Fuzzy,tuned,0.771,0.0004679,0.2763,0.05904,1.059,0.05979
+Pulse,NMPC,default,0.768,0.0001911,0.2678,0.059,0.9869,0.05899
+Pulse,NMPC,tuned,0.642,3.818e-05,0.3549,0.05921,4.433,0.06108
+Swing-up,LQR,default,2.271,3.603e-12,3,0.5271,29.76,0.8443
+Swing-up,LQR,tuned,1.548,6.82e-14,3,0.5547,34.21,1.014
+Swing-up,PID,default,5.32,0.1073,3,0.5159,33.52,0.9323
+Swing-up,PID,tuned,3.102,1.184,3,0.503,31.3,0.9737
+Swing-up,Fuzzy,default,1.876,1.545e-11,3,0.3661,13.92,0.8115
+Swing-up,Fuzzy,tuned,1.821,1.178e-11,3,0.336,13.24,0.7095
+Swing-up,NMPC,default,1.412,9.143e-14,2.636,0.3181,13.74,0.4394
+Swing-up,NMPC,tuned,1.479,1.465e-14,3,0.3375,23.34,0.646

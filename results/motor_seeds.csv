@@ -1,25 +1,25 @@
 motor,controller,test,worked,patterns,fastest_s,median_s,slowest_s,peak_voltage_V,peak_current_A
-Ideal motor,LQR,5 deg start,20,20,0.814,0.884,0.91,NaN,NaN
-Ideal motor,LQR,Swing-up,20,20,2.235,2.287,2.312,NaN,NaN
-Ideal motor,PID,5 deg start,20,20,2.383,2.631,2.856,NaN,NaN
-Ideal motor,PID,Swing-up,20,20,5.32,5.48,5.579,NaN,NaN
-Ideal motor,Fuzzy,5 deg start,20,20,0.843,0.9215,0.949,NaN,NaN
-Ideal motor,Fuzzy,Swing-up,20,20,1.233,1.315,1.366,NaN,NaN
-Ideal motor,NMPC,5 deg start,20,20,0.816,0.883,0.906,NaN,NaN
-Ideal motor,NMPC,Swing-up,20,20,1.934,1.988,2.029,NaN,NaN
-Motor ke 0.210,LQR,5 deg start,20,20,0.821,0.886,0.91,4.128,8.598
-Motor ke 0.210,LQR,Swing-up,20,20,1.54,2.586,6.222,7.231,9.375
-Motor ke 0.210,PID,5 deg start,20,20,2.386,2.636,2.912,4.088,8.39
-Motor ke 0.210,PID,Swing-up,20,20,2.399,4.912,7.352,7.231,9.375
-Motor ke 0.210,Fuzzy,5 deg start,20,20,0.87,0.923,0.95,4.227,8.704
-Motor ke 0.210,Fuzzy,Swing-up,20,20,1.439,1.498,1.532,6.548,9.375
-Motor ke 0.210,NMPC,5 deg start,20,20,0.82,0.884,0.91,3.971,8.071
-Motor ke 0.210,NMPC,Swing-up,20,20,1.433,2.094,3.903,7.231,9.375
-Motor ke 0.320,LQR,5 deg start,20,20,0.821,0.886,0.91,4.228,8.598
-Motor ke 0.320,LQR,Swing-up,20,20,1.54,2.586,6.225,8.956,9.375
-Motor ke 0.320,PID,5 deg start,20,20,2.389,2.632,2.913,4.167,8.39
-Motor ke 0.320,PID,Swing-up,20,20,2.4,4.909,7.351,8.956,9.375
-Motor ke 0.320,Fuzzy,5 deg start,20,20,0.87,0.923,0.95,4.378,8.704
-Motor ke 0.320,Fuzzy,Swing-up,20,20,1.439,1.498,1.532,7.915,9.375
-Motor ke 0.320,NMPC,5 deg start,20,20,0.82,0.884,0.91,4.08,8.071
-Motor ke 0.320,NMPC,Swing-up,20,20,1.434,2.109,3.903,8.956,9.375
+Ideal motor,LQR,5 deg start,20,20,0.829,0.8965,0.918,NaN,NaN
+Ideal motor,LQR,Swing-up,20,20,1.806,2.277,2.313,NaN,NaN
+Ideal motor,PID,5 deg start,20,20,2.324,2.503,2.759,NaN,NaN
+Ideal motor,PID,Swing-up,20,20,3.642,5.416,5.538,NaN,NaN
+Ideal motor,Fuzzy,5 deg start,20,20,0.878,0.9295,1.01,NaN,NaN
+Ideal motor,Fuzzy,Swing-up,20,20,1.858,1.879,1.91,NaN,NaN
+Ideal motor,NMPC,5 deg start,20,20,0.829,0.8955,0.919,NaN,NaN
+Ideal motor,NMPC,Swing-up,20,20,1.343,1.408,1.454,NaN,NaN
+Motor ke 0.210,LQR,5 deg start,20,20,0.834,0.899,0.921,4.177,8.647
+Motor ke 0.210,LQR,Swing-up,20,20,2.191,2.276,2.308,5.361,9.375
+Motor ke 0.210,PID,5 deg start,20,20,2.328,2.524,2.84,4.088,8.388
+Motor ke 0.210,PID,Swing-up,20,20,5.257,5.474,5.543,4.935,9.375
+Motor ke 0.210,Fuzzy,5 deg start,20,20,0.883,0.9335,1.013,4.231,8.701
+Motor ke 0.210,Fuzzy,Swing-up,20,20,1.481,2.909,8.249,6.215,9.375
+Motor ke 0.210,NMPC,5 deg start,20,20,0.833,0.8965,0.92,3.97,8.189
+Motor ke 0.210,NMPC,Swing-up,20,20,1.336,1.369,1.442,4.34,9.374
+Motor ke 0.320,LQR,5 deg start,20,20,0.834,0.899,0.921,4.307,8.647
+Motor ke 0.320,LQR,Swing-up,20,20,2.191,2.277,2.308,6.106,9.375
+Motor ke 0.320,PID,5 deg start,20,20,2.325,2.522,2.841,4.166,8.388
+Motor ke 0.320,PID,Swing-up,20,20,5.257,5.475,5.542,5.457,9.375
+Motor ke 0.320,Fuzzy,5 deg start,20,20,0.883,0.9335,1.013,4.385,8.701
+Motor ke 0.320,Fuzzy,Swing-up,20,20,1.481,2.909,8.251,7.408,9.375
+Motor ke 0.320,NMPC,5 deg start,20,20,0.833,0.8965,0.92,4.08,8.189
+Motor ke 0.320,NMPC,Swing-up,20,20,1.336,1.369,1.442,5.198,9.374

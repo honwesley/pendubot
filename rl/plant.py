@@ -15,7 +15,7 @@ M = 2700*L*(2*_in)*(0.25*_in)
 R = L/2
 I = M*L**2/12
 G = 9.81
-B1 = 0.002
+B1, B2 = 0.002, 0.0014
 A, D, H = I + M*R**2 + M*L**2, I + M*R**2, M*L*R
 P, S = (M*R + M*L)*G, M*R*G
 
@@ -26,7 +26,7 @@ def dynamics(x, tau, d2=0.0):
     s2, c2, s12 = np.sin(q2), np.cos(q2), np.sin(q1 + q2)
     m11, m12 = A + D + 2*H*c2, D + H*c2
     w1 = tau + H*s2*(2*v1*v2 + v2**2) + P*np.sin(q1) + S*s12 - B1*v1
-    w2 = d2 - H*s2*v1**2 + S*s12
+    w2 = d2 - H*s2*v1**2 + S*s12 - B2*v2
     det = m11*D - m12**2
     return np.stack([v1, v2, (D*w1 - m12*w2)/det, (m11*w2 - m12*w1)/det], axis=1)
 

@@ -6,7 +6,7 @@ function c = controller_params(p)
 %   x = [q1; q2; q1dot; q2dot].  Upright: zeros.  Hanging: q1 = pi.
 %
 % All numbers here are design choices, not measurements. They come from the portfolio
-% demo, except Tpredict and the NMPC settings.
+% demo, except Tpredict, the NMPC settings and kp, kd, ke and kx of the swing-up.
 % K and P are recomputed from p, so new masses update LQR and fuzzy automatically.
 % Needs Control System Toolbox.
 
@@ -37,10 +37,11 @@ c.cholP = chol(c.P);          % so that z'*P*z = sum((cholP*z).^2)
 c.nMem  = c.nmpc.blocks + 2;  % controller memory: PID integral, NMPC plan, NMPC countdown
 
 % --- Energy swing-up ---
-c.kp = 6;                     % pulls link 1 toward upright [1/s^2]
-c.kd = 4;                     % damps link 1 [1/s]
-c.ke = 80;                    % energy pumping through link 1 rate
-c.kx = 8;                     % energy pumping through link 2 rate
+% Gentler than the demo's kp 6, kd 4, ke 80, kx 8, which could spin link 2 more than 20 turns.
+c.kp = 4;                     % pulls link 1 toward upright [1/s^2]
+c.kd = 1.6;                   % damps link 1 [1/s]
+c.ke = 4.6;                   % energy pumping through link 1 rate
+c.kx = 3;                     % energy pumping through link 2 rate
 c.kick = 8;                   % extra push when the arm is at rest [rad/s^2]
 
 % --- Switching, on the LQR cost-to-go V = z'*P*z ---

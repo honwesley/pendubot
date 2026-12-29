@@ -14,7 +14,7 @@ Simple filter  0.10 deg  NMPC          10/10        10/10        10/10
 Simple filter  0.20 deg  LQR            0/10         0/10         0/10
 Simple filter  0.20 deg  PID            0/10         0/10         0/10
 Simple filter  0.20 deg  Fuzzy          0/10         0/10         0/10
-Simple filter  0.20 deg  NMPC           1/10         1/10         0/10
+Simple filter  0.20 deg  NMPC           0/10         0/10         0/10
 Simple filter  0.50 deg  LQR            0/10         0/10         0/10
 Simple filter  0.50 deg  PID            0/10         0/10         0/10
 Simple filter  0.50 deg  Fuzzy          0/10         0/10         0/10
@@ -36,13 +36,13 @@ Kalman filter  0.20 deg  PID           10/10        10/10        10/10
 Kalman filter  0.20 deg  Fuzzy         10/10        10/10        10/10
 Kalman filter  0.20 deg  NMPC          10/10        10/10        10/10
 Kalman filter  0.50 deg  LQR            9/10         9/10         9/10
-Kalman filter  0.50 deg  PID           10/10         5/10         9/10
+Kalman filter  0.50 deg  PID           10/10         6/10         9/10
 Kalman filter  0.50 deg  Fuzzy          9/10         9/10         9/10
 Kalman filter  0.50 deg  NMPC           9/10         9/10         9/10
-Kalman filter  1.00 deg  LQR            2/10         2/10         5/10
-Kalman filter  1.00 deg  PID            5/10         2/10         6/10
+Kalman filter  1.00 deg  LQR            1/10         1/10         4/10
+Kalman filter  1.00 deg  PID            4/10         2/10         5/10
 Kalman filter  1.00 deg  Fuzzy          2/10         2/10         4/10
-Kalman filter  1.00 deg  NMPC           2/10         2/10         5/10
+Kalman filter  1.00 deg  NMPC           1/10         1/10         4/10
 
 Most noise where every run worked, in all three tests, with all lower levels working too
          Simple filter   Kalman filter
@@ -50,6 +50,7 @@ LQR            0.1 deg         0.2 deg
 PID            0.1 deg         0.2 deg
 Fuzzy          0.1 deg         0.2 deg
 NMPC           0.1 deg         0.2 deg
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/noise_seeds.png
 
 Saved noise_seeds.csv, noise_seeds.mat, noise_seeds.png and speed_estimates.png in results.
 Mass data: ASSUMPTION: solid-bar estimate, not measured
@@ -71,33 +72,33 @@ Simple filter  256     1.406 deg Fuzzy        0/10        0/10
 Simple filter  256     1.406 deg NMPC         0/10        0/10
 Simple filter  512     0.703 deg LQR          0/10        0/10
 Simple filter  512     0.703 deg PID          0/10        0/10
-Simple filter  512     0.703 deg Fuzzy        0/10        0/10
+Simple filter  512     0.703 deg Fuzzy        0/10        1/10
 Simple filter  512     0.703 deg NMPC         0/10        0/10
-Simple filter  1024    0.352 deg LQR          9/10       10/10
-Simple filter  1024    0.352 deg PID         10/10       10/10
-Simple filter  1024    0.352 deg Fuzzy        9/10        9/10
-Simple filter  1024    0.352 deg NMPC        10/10       10/10
-Simple filter  8000    0.045 deg LQR         10/10        8/10
-Simple filter  8000    0.045 deg PID         10/10        9/10
+Simple filter  1024    0.352 deg LQR          8/10       10/10
+Simple filter  1024    0.352 deg PID         10/10        8/10
+Simple filter  1024    0.352 deg Fuzzy        8/10       10/10
+Simple filter  1024    0.352 deg NMPC        10/10        7/10
+Simple filter  8000    0.045 deg LQR         10/10       10/10
+Simple filter  8000    0.045 deg PID         10/10       10/10
 Simple filter  8000    0.045 deg Fuzzy       10/10       10/10
 Simple filter  8000    0.045 deg NMPC        10/10       10/10
 Kalman filter  64      5.625 deg LQR          0/10        0/10
 Kalman filter  64      5.625 deg PID          0/10        0/10
 Kalman filter  64      5.625 deg Fuzzy        0/10        0/10
 Kalman filter  64      5.625 deg NMPC         0/10        0/10
-Kalman filter  128     2.812 deg LQR          0/10        0/10
+Kalman filter  128     2.812 deg LQR          1/10        1/10
 Kalman filter  128     2.812 deg PID          0/10        0/10
 Kalman filter  128     2.812 deg Fuzzy        0/10        0/10
-Kalman filter  128     2.812 deg NMPC         0/10        1/10
+Kalman filter  128     2.812 deg NMPC         1/10        0/10
 Kalman filter  256     1.406 deg LQR          0/10        0/10
 Kalman filter  256     1.406 deg PID          0/10        0/10
-Kalman filter  256     1.406 deg Fuzzy        0/10        1/10
+Kalman filter  256     1.406 deg Fuzzy        1/10        0/10
 Kalman filter  256     1.406 deg NMPC         0/10        0/10
-Kalman filter  512     0.703 deg LQR          8/10       10/10
-Kalman filter  512     0.703 deg PID          6/10        7/10
-Kalman filter  512     0.703 deg Fuzzy        7/10        5/10
-Kalman filter  512     0.703 deg NMPC         9/10        8/10
-Kalman filter  1024    0.352 deg LQR          9/10       10/10
+Kalman filter  512     0.703 deg LQR          8/10        8/10
+Kalman filter  512     0.703 deg PID          6/10        8/10
+Kalman filter  512     0.703 deg Fuzzy        2/10        4/10
+Kalman filter  512     0.703 deg NMPC        10/10        9/10
+Kalman filter  1024    0.352 deg LQR         10/10        9/10
 Kalman filter  1024    0.352 deg PID         10/10       10/10
 Kalman filter  1024    0.352 deg Fuzzy       10/10       10/10
 Kalman filter  1024    0.352 deg NMPC        10/10       10/10
@@ -109,16 +110,17 @@ Kalman filter  8000    0.045 deg NMPC        10/10       10/10
 Fewest counts per turn where every run worked, with all finer encoders working too
 Balance
          Simple filter   Kalman filter
-LQR               8000            8000
+LQR               8000            1024
 PID               1024            1024
 Fuzzy             8000            1024
-NMPC              1024            1024
+NMPC              1024             512
 Swing-up
          Simple filter   Kalman filter
-LQR          over 8000             512
-PID          over 8000            1024
-Fuzzy             8000            1024
-NMPC              1024            1024
+LQR               1024            8000
+PID               8000            1024
+Fuzzy             1024            1024
+NMPC              8000            1024
+Saved /Users/wesleyhon/Documents/Pendubot/matlab/../results/encoder_limit.png
 
 Saved encoder_limit.csv, encoder_limit.mat and encoder_limit.png in results.
 Mass data: ASSUMPTION: solid-bar estimate, not measured
@@ -126,30 +128,30 @@ A run works if both angles stay within 2 deg for the last 0.5 s.
 This may take 10 minutes or more.
 
                                        Worked   Fastest   Median   Slowest   Peak V   Peak A
-Ideal motor      LQR    5 deg start     20/20    0.81 s   0.88 s    0.91 s      NaN      NaN
-Ideal motor      LQR    Swing-up        20/20    2.23 s   2.29 s    2.31 s      NaN      NaN
-Ideal motor      PID    5 deg start     20/20    2.38 s   2.63 s    2.86 s      NaN      NaN
-Ideal motor      PID    Swing-up        20/20    5.32 s   5.48 s    5.58 s      NaN      NaN
-Ideal motor      Fuzzy  5 deg start     20/20    0.84 s   0.92 s    0.95 s      NaN      NaN
-Ideal motor      Fuzzy  Swing-up        20/20    1.23 s   1.31 s    1.37 s      NaN      NaN
-Ideal motor      NMPC   5 deg start     20/20    0.82 s   0.88 s    0.91 s      NaN      NaN
-Ideal motor      NMPC   Swing-up        20/20    1.93 s   1.99 s    2.03 s      NaN      NaN
-Motor, ke 0.210  LQR    5 deg start     20/20    0.82 s   0.89 s    0.91 s     4.13     8.60
-Motor, ke 0.210  LQR    Swing-up        20/20    1.54 s   2.59 s    6.22 s     7.23     9.38
-Motor, ke 0.210  PID    5 deg start     20/20    2.39 s   2.64 s    2.91 s     4.09     8.39
-Motor, ke 0.210  PID    Swing-up        20/20    2.40 s   4.91 s    7.35 s     7.23     9.38
-Motor, ke 0.210  Fuzzy  5 deg start     20/20    0.87 s   0.92 s    0.95 s     4.23     8.70
-Motor, ke 0.210  Fuzzy  Swing-up        20/20    1.44 s   1.50 s    1.53 s     6.55     9.38
-Motor, ke 0.210  NMPC   5 deg start     20/20    0.82 s   0.88 s    0.91 s     3.97     8.07
-Motor, ke 0.210  NMPC   Swing-up        20/20    1.43 s   2.09 s    3.90 s     7.23     9.38
-Motor, ke 0.320  LQR    5 deg start     20/20    0.82 s   0.89 s    0.91 s     4.23     8.60
-Motor, ke 0.320  LQR    Swing-up        20/20    1.54 s   2.59 s    6.23 s     8.96     9.38
-Motor, ke 0.320  PID    5 deg start     20/20    2.39 s   2.63 s    2.91 s     4.17     8.39
-Motor, ke 0.320  PID    Swing-up        20/20    2.40 s   4.91 s    7.35 s     8.96     9.38
-Motor, ke 0.320  Fuzzy  5 deg start     20/20    0.87 s   0.92 s    0.95 s     4.38     8.70
-Motor, ke 0.320  Fuzzy  Swing-up        20/20    1.44 s   1.50 s    1.53 s     7.91     9.38
-Motor, ke 0.320  NMPC   5 deg start     20/20    0.82 s   0.88 s    0.91 s     4.08     8.07
-Motor, ke 0.320  NMPC   Swing-up        20/20    1.43 s   2.11 s    3.90 s     8.96     9.38
+Ideal motor      LQR    5 deg start     20/20    0.83 s   0.90 s    0.92 s      NaN      NaN
+Ideal motor      LQR    Swing-up        20/20    1.81 s   2.28 s    2.31 s      NaN      NaN
+Ideal motor      PID    5 deg start     20/20    2.32 s   2.50 s    2.76 s      NaN      NaN
+Ideal motor      PID    Swing-up        20/20    3.64 s   5.42 s    5.54 s      NaN      NaN
+Ideal motor      Fuzzy  5 deg start     20/20    0.88 s   0.93 s    1.01 s      NaN      NaN
+Ideal motor      Fuzzy  Swing-up        20/20    1.86 s   1.88 s    1.91 s      NaN      NaN
+Ideal motor      NMPC   5 deg start     20/20    0.83 s   0.90 s    0.92 s      NaN      NaN
+Ideal motor      NMPC   Swing-up        20/20    1.34 s   1.41 s    1.45 s      NaN      NaN
+Motor, ke 0.210  LQR    5 deg start     20/20    0.83 s   0.90 s    0.92 s     4.18     8.65
+Motor, ke 0.210  LQR    Swing-up        20/20    2.19 s   2.28 s    2.31 s     5.36     9.37
+Motor, ke 0.210  PID    5 deg start     20/20    2.33 s   2.52 s    2.84 s     4.09     8.39
+Motor, ke 0.210  PID    Swing-up        20/20    5.26 s   5.47 s    5.54 s     4.93     9.37
+Motor, ke 0.210  Fuzzy  5 deg start     20/20    0.88 s   0.93 s    1.01 s     4.23     8.70
+Motor, ke 0.210  Fuzzy  Swing-up        20/20    1.48 s   2.91 s    8.25 s     6.22     9.38
+Motor, ke 0.210  NMPC   5 deg start     20/20    0.83 s   0.90 s    0.92 s     3.97     8.19
+Motor, ke 0.210  NMPC   Swing-up        20/20    1.34 s   1.37 s    1.44 s     4.34     9.37
+Motor, ke 0.320  LQR    5 deg start     20/20    0.83 s   0.90 s    0.92 s     4.31     8.65
+Motor, ke 0.320  LQR    Swing-up        20/20    2.19 s   2.28 s    2.31 s     6.11     9.37
+Motor, ke 0.320  PID    5 deg start     20/20    2.33 s   2.52 s    2.84 s     4.17     8.39
+Motor, ke 0.320  PID    Swing-up        20/20    5.26 s   5.47 s    5.54 s     5.46     9.37
+Motor, ke 0.320  Fuzzy  5 deg start     20/20    0.88 s   0.93 s    1.01 s     4.38     8.70
+Motor, ke 0.320  Fuzzy  Swing-up        20/20    1.48 s   2.91 s    8.25 s     7.41     9.38
+Motor, ke 0.320  NMPC   5 deg start     20/20    0.83 s   0.90 s    0.92 s     4.08     8.19
+Motor, ke 0.320  NMPC   Swing-up        20/20    1.34 s   1.37 s    1.44 s     5.20     9.37
 
-Voltage limit: 24 V. Highest voltage used: 8.96 V.
+Voltage limit: 24 V. Highest voltage used: 7.41 V.
 Saved motor_seeds.csv, motor_seeds.mat and motor_seeds.png in results.

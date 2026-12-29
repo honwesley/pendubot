@@ -106,7 +106,7 @@ print(f"Peak torque: {np.max(np.abs(torques)):.4f} Nm")
 
 print(f"RMS torque: {np.sqrt(np.mean(torques**2)):.4f} Nm")
 
-if abs(settling_time - 0.87) <= 0.05:
+if abs(settling_time - 0.88) <= 0.05:
     print("PASS: LQR matches MATLAB settling time.")
 else:
     print("FAIL: LQR settling time mismatch.")
