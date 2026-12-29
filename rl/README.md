@@ -14,6 +14,15 @@ compare_rl
 
 It runs all three networks on the same standard tests and 150 starts as `compare_controllers.m`, and saves `rl_standard.csv`, `rl_starts.csv`, `rl_comparison.mat` and `rl_comparison.png` in `results/`. It needs `results/comparison.mat` from `compare_controllers` for the figure.
 
+Then the section 8 tests, with the same settings and starts as the other four controllers. The networks are used as trained, so they never saw noise, delay, dry friction, a motor or a different arm:
+
+```matlab
+section8_rl(true)     % a few minutes, checks that it runs, saves nothing
+section8_rl           % the real run, roughly 30 to 60 minutes
+```
+
+It saves `rl_section8.csv`, `rl_section8.mat`, `rl_section8_log.txt`, `rl_section8.png` and `rl_recovery_map.png` in `results/`. It does not change the section 8 files.
+
 ## How it was trained
 
 | Setting | Value |
@@ -28,7 +37,7 @@ It runs all three networks on the same standard tests and 150 starts as `compare
 | Balance-only starts | Near upright (30 deg, 1 rad/s) |
 | Length | 400,000 steps for swing-up and balance, 250,000 for balance only |
 | Seeds | 1, 2 and 3 for each |
-| Time | About 36 minutes per swing-up network on a cloud computer, several running at once |
+| Time | About 36 minutes per swing-up network and 22 to 24 per balance-only network on a cloud computer, several running at once |
 
 Reward for each step:
 
@@ -41,6 +50,8 @@ reward = 0.3*(1 + height)/2 + 0.3*exp(-(d/0.5)^2) + 0.4*exp(-d/0.05) - 0.01*acti
 Every 10,000 steps the network ran from 60 fixed validation starts (40 for balance only), and the best one was kept. The 150 test starts were never used for training or for picking. The random validation and training starts do come from the same ranges as the test starts, which helps the network on this test.
 
 `runs/` has the settings, training curve and network for each seed. `networks/` has the same networks as CSV files for MATLAB. A short trial run came first, to check that the setup worked. After it, the rule for picking the best network was changed to include steady error, and all six networks were trained from scratch.
+
+The balance-only networks were a first step and are not in the MATLAB comparison. Their training was much less steady than the combined one (`results/rl_training.png`), and the kept networks rest 0.01 to 0.9 deg off upright. The combined networks replaced them.
 
 ## Run the Python side
 

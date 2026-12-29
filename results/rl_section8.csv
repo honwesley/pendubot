@@ -1,0 +1,248 @@
+test,setting,runs,seed,worked,still_up,total,median_s,slowest_s
+noise,filtered 0.05 deg,5 deg start,1,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,5 deg start,2,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,5 deg start,3,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,pulse,1,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,pulse,2,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,pulse,3,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,swing-up,1,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,swing-up,2,0,10,10,NaN,NaN
+noise,filtered 0.05 deg,swing-up,3,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,5 deg start,1,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,5 deg start,2,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,5 deg start,3,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,pulse,1,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,pulse,2,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,pulse,3,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,swing-up,1,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,swing-up,2,0,10,10,NaN,NaN
+noise,filtered 0.1 deg,swing-up,3,0,10,10,NaN,NaN
+noise,filtered 0.2 deg,5 deg start,1,0,5,10,NaN,NaN
+noise,filtered 0.2 deg,5 deg start,2,0,3,10,NaN,NaN
+noise,filtered 0.2 deg,5 deg start,3,0,0,10,NaN,NaN
+noise,filtered 0.2 deg,pulse,1,0,2,10,NaN,NaN
+noise,filtered 0.2 deg,pulse,2,0,2,10,NaN,NaN
+noise,filtered 0.2 deg,pulse,3,0,2,10,NaN,NaN
+noise,filtered 0.2 deg,swing-up,1,0,3,10,NaN,NaN
+noise,filtered 0.2 deg,swing-up,2,0,6,10,NaN,NaN
+noise,filtered 0.2 deg,swing-up,3,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,5 deg start,1,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,5 deg start,2,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,5 deg start,3,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,pulse,1,0,1,10,NaN,NaN
+noise,filtered 0.5 deg,pulse,2,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,pulse,3,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,swing-up,1,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,swing-up,2,0,0,10,NaN,NaN
+noise,filtered 0.5 deg,swing-up,3,0,0,10,NaN,NaN
+noise,filtered 1 deg,5 deg start,1,0,0,10,NaN,NaN
+noise,filtered 1 deg,5 deg start,2,0,0,10,NaN,NaN
+noise,filtered 1 deg,5 deg start,3,0,0,10,NaN,NaN
+noise,filtered 1 deg,pulse,1,0,0,10,NaN,NaN
+noise,filtered 1 deg,pulse,2,0,0,10,NaN,NaN
+noise,filtered 1 deg,pulse,3,0,0,10,NaN,NaN
+noise,filtered 1 deg,swing-up,1,0,0,10,NaN,NaN
+noise,filtered 1 deg,swing-up,2,0,0,10,NaN,NaN
+noise,filtered 1 deg,swing-up,3,0,0,10,NaN,NaN
+noise,ekf 0.05 deg,5 deg start,1,10,10,10,0.5075,0.524
+noise,ekf 0.05 deg,5 deg start,2,10,10,10,0.5785,0.601
+noise,ekf 0.05 deg,5 deg start,3,10,10,10,0.4075,0.424
+noise,ekf 0.05 deg,pulse,1,10,10,10,0.4495,0.479
+noise,ekf 0.05 deg,pulse,2,10,10,10,0.457,0.486
+noise,ekf 0.05 deg,pulse,3,10,10,10,0.3155,0.329
+noise,ekf 0.05 deg,swing-up,1,10,10,10,0.9805,0.992
+noise,ekf 0.05 deg,swing-up,2,10,10,10,1.047,1.081
+noise,ekf 0.05 deg,swing-up,3,10,10,10,1.008,1.069
+noise,ekf 0.1 deg,5 deg start,1,10,10,10,0.5025,0.527
+noise,ekf 0.1 deg,5 deg start,2,10,10,10,0.5785,0.608
+noise,ekf 0.1 deg,5 deg start,3,10,10,10,0.408,0.446
+noise,ekf 0.1 deg,pulse,1,10,10,10,0.49,0.499
+noise,ekf 0.1 deg,pulse,2,10,10,10,0.498,0.533
+noise,ekf 0.1 deg,pulse,3,10,10,10,0.339,0.353
+noise,ekf 0.1 deg,swing-up,1,10,10,10,0.986,1.03
+noise,ekf 0.1 deg,swing-up,2,10,10,10,1.047,1.101
+noise,ekf 0.1 deg,swing-up,3,10,10,10,1,1.089
+noise,ekf 0.2 deg,5 deg start,1,9,10,10,0.505,2.964
+noise,ekf 0.2 deg,5 deg start,2,9,10,10,0.588,2.976
+noise,ekf 0.2 deg,5 deg start,3,9,10,10,0.416,2.973
+noise,ekf 0.2 deg,pulse,1,9,10,10,0.513,0.547
+noise,ekf 0.2 deg,pulse,2,9,10,10,0.532,1.876
+noise,ekf 0.2 deg,pulse,3,9,10,10,0.375,1.873
+noise,ekf 0.2 deg,swing-up,1,10,10,10,1.009,4.703
+noise,ekf 0.2 deg,swing-up,2,9,10,10,1.176,8.995
+noise,ekf 0.2 deg,swing-up,3,10,10,10,1.071,5.166
+noise,ekf 0.5 deg,5 deg start,1,5,10,10,3.827,4.001
+noise,ekf 0.5 deg,5 deg start,2,5,10,10,4.168,4.386
+noise,ekf 0.5 deg,5 deg start,3,5,10,10,4.166,4.381
+noise,ekf 0.5 deg,pulse,1,5,10,10,2.727,2.901
+noise,ekf 0.5 deg,pulse,2,5,10,10,3.068,3.286
+noise,ekf 0.5 deg,pulse,3,5,10,10,3.066,3.281
+noise,ekf 0.5 deg,swing-up,1,6,10,10,9.37,9.425
+noise,ekf 0.5 deg,swing-up,2,3,10,10,9.02,9.416
+noise,ekf 0.5 deg,swing-up,3,4,10,10,9.181,9.417
+noise,ekf 1 deg,5 deg start,1,0,10,10,NaN,NaN
+noise,ekf 1 deg,5 deg start,2,0,10,10,NaN,NaN
+noise,ekf 1 deg,5 deg start,3,0,10,10,NaN,NaN
+noise,ekf 1 deg,pulse,1,0,10,10,NaN,NaN
+noise,ekf 1 deg,pulse,2,0,10,10,NaN,NaN
+noise,ekf 1 deg,pulse,3,0,10,10,NaN,NaN
+noise,ekf 1 deg,swing-up,1,0,10,10,NaN,NaN
+noise,ekf 1 deg,swing-up,2,0,10,10,NaN,NaN
+noise,ekf 1 deg,swing-up,3,0,10,10,NaN,NaN
+encoder,filtered 64 counts,balance,1,0,0,10,NaN,NaN
+encoder,filtered 64 counts,balance,2,0,0,10,NaN,NaN
+encoder,filtered 64 counts,balance,3,0,0,10,NaN,NaN
+encoder,filtered 64 counts,swing-up,1,0,0,10,NaN,NaN
+encoder,filtered 64 counts,swing-up,2,0,0,10,NaN,NaN
+encoder,filtered 64 counts,swing-up,3,0,0,10,NaN,NaN
+encoder,filtered 128 counts,balance,1,0,0,10,NaN,NaN
+encoder,filtered 128 counts,balance,2,0,0,10,NaN,NaN
+encoder,filtered 128 counts,balance,3,0,0,10,NaN,NaN
+encoder,filtered 128 counts,swing-up,1,0,0,10,NaN,NaN
+encoder,filtered 128 counts,swing-up,2,0,0,10,NaN,NaN
+encoder,filtered 128 counts,swing-up,3,0,1,10,NaN,NaN
+encoder,filtered 256 counts,balance,1,0,2,10,NaN,NaN
+encoder,filtered 256 counts,balance,2,0,0,10,NaN,NaN
+encoder,filtered 256 counts,balance,3,0,0,10,NaN,NaN
+encoder,filtered 256 counts,swing-up,1,0,3,10,NaN,NaN
+encoder,filtered 256 counts,swing-up,2,0,1,10,NaN,NaN
+encoder,filtered 256 counts,swing-up,3,0,0,10,NaN,NaN
+encoder,filtered 512 counts,balance,1,0,5,10,NaN,NaN
+encoder,filtered 512 counts,balance,2,0,4,10,NaN,NaN
+encoder,filtered 512 counts,balance,3,0,3,10,NaN,NaN
+encoder,filtered 512 counts,swing-up,1,0,3,10,NaN,NaN
+encoder,filtered 512 counts,swing-up,2,0,3,10,NaN,NaN
+encoder,filtered 512 counts,swing-up,3,0,2,10,NaN,NaN
+encoder,filtered 1024 counts,balance,1,0,10,10,NaN,NaN
+encoder,filtered 1024 counts,balance,2,0,10,10,NaN,NaN
+encoder,filtered 1024 counts,balance,3,0,8,10,NaN,NaN
+encoder,filtered 1024 counts,swing-up,1,0,10,10,NaN,NaN
+encoder,filtered 1024 counts,swing-up,2,0,10,10,NaN,NaN
+encoder,filtered 1024 counts,swing-up,3,0,10,10,NaN,NaN
+encoder,filtered 8000 counts,balance,1,8,10,10,3.425,4.306
+encoder,filtered 8000 counts,balance,2,4,10,10,4.033,4.349
+encoder,filtered 8000 counts,balance,3,5,10,10,3.909,4.453
+encoder,filtered 8000 counts,swing-up,1,7,10,10,8.288,9.45
+encoder,filtered 8000 counts,swing-up,2,9,10,10,9.009,9.487
+encoder,filtered 8000 counts,swing-up,3,7,10,10,8.956,9.384
+encoder,ekf 64 counts,balance,1,0,9,10,NaN,NaN
+encoder,ekf 64 counts,balance,2,0,10,10,NaN,NaN
+encoder,ekf 64 counts,balance,3,0,10,10,NaN,NaN
+encoder,ekf 64 counts,swing-up,1,0,10,10,NaN,NaN
+encoder,ekf 64 counts,swing-up,2,0,10,10,NaN,NaN
+encoder,ekf 64 counts,swing-up,3,0,9,10,NaN,NaN
+encoder,ekf 128 counts,balance,1,0,10,10,NaN,NaN
+encoder,ekf 128 counts,balance,2,0,10,10,NaN,NaN
+encoder,ekf 128 counts,balance,3,0,10,10,NaN,NaN
+encoder,ekf 128 counts,swing-up,1,0,10,10,NaN,NaN
+encoder,ekf 128 counts,swing-up,2,0,10,10,NaN,NaN
+encoder,ekf 128 counts,swing-up,3,0,10,10,NaN,NaN
+encoder,ekf 256 counts,balance,1,0,10,10,NaN,NaN
+encoder,ekf 256 counts,balance,2,0,10,10,NaN,NaN
+encoder,ekf 256 counts,balance,3,0,10,10,NaN,NaN
+encoder,ekf 256 counts,swing-up,1,0,10,10,NaN,NaN
+encoder,ekf 256 counts,swing-up,2,0,10,10,NaN,NaN
+encoder,ekf 256 counts,swing-up,3,0,10,10,NaN,NaN
+encoder,ekf 512 counts,balance,1,0,10,10,NaN,NaN
+encoder,ekf 512 counts,balance,2,0,10,10,NaN,NaN
+encoder,ekf 512 counts,balance,3,0,10,10,NaN,NaN
+encoder,ekf 512 counts,swing-up,1,0,10,10,NaN,NaN
+encoder,ekf 512 counts,swing-up,2,1,10,10,9.433,9.433
+encoder,ekf 512 counts,swing-up,3,0,10,10,NaN,NaN
+encoder,ekf 1024 counts,balance,1,10,10,10,0.391,4.09
+encoder,ekf 1024 counts,balance,2,8,10,10,1.266,4.14
+encoder,ekf 1024 counts,balance,3,8,10,10,2.071,4.331
+encoder,ekf 1024 counts,swing-up,1,9,10,10,3.532,9.423
+encoder,ekf 1024 counts,swing-up,2,10,10,10,7.064,9.144
+encoder,ekf 1024 counts,swing-up,3,9,10,10,7.208,8.96
+encoder,ekf 8000 counts,balance,1,10,10,10,0.3375,0.719
+encoder,ekf 8000 counts,balance,2,10,10,10,0.3515,0.605
+encoder,ekf 8000 counts,balance,3,10,10,10,0.277,0.694
+encoder,ekf 8000 counts,swing-up,1,10,10,10,0.9325,1.012
+encoder,ekf 8000 counts,swing-up,2,10,10,10,0.934,1.072
+encoder,ekf 8000 counts,swing-up,3,10,10,10,1.006,1.126
+motor,ke 0.210,5 deg start,1,20,20,20,0.509,0.535
+motor,ke 0.210,5 deg start,2,20,20,20,0.578,0.597
+motor,ke 0.210,5 deg start,3,20,20,20,0.407,0.607
+motor,ke 0.210,swing-up,1,20,20,20,0.9855,1.031
+motor,ke 0.210,swing-up,2,20,20,20,1.038,1.109
+motor,ke 0.210,swing-up,3,20,20,20,1.03,1.167
+motor,ke 0.320,5 deg start,1,20,20,20,0.509,0.535
+motor,ke 0.320,5 deg start,2,20,20,20,0.578,0.597
+motor,ke 0.320,5 deg start,3,20,20,20,0.407,0.607
+motor,ke 0.320,swing-up,1,20,20,20,0.9855,1.031
+motor,ke 0.320,swing-up,2,20,20,20,1.038,1.109
+motor,ke 0.320,swing-up,3,20,20,20,1.03,1.167
+delay,0 ms,balance,1,50,50,50,0.831,1.193
+delay,0 ms,balance,2,50,50,50,0.8305,1.074
+delay,0 ms,balance,3,50,50,50,0.808,1.385
+delay,0 ms,swing-up,1,20,20,20,0.934,1.109
+delay,0 ms,swing-up,2,20,20,20,0.9455,1.08
+delay,0 ms,swing-up,3,20,20,20,0.991,1.048
+delay,1 ms,balance,1,50,50,50,0.8345,1.205
+delay,1 ms,balance,2,50,50,50,0.834,1.057
+delay,1 ms,balance,3,50,50,50,0.818,1.363
+delay,1 ms,swing-up,1,20,20,20,0.934,1.39
+delay,1 ms,swing-up,2,20,20,20,0.951,1.075
+delay,1 ms,swing-up,3,20,20,20,0.9955,1.075
+delay,2 ms,balance,1,50,50,50,0.8375,1.218
+delay,2 ms,balance,2,50,50,50,0.838,1.065
+delay,2 ms,balance,3,50,50,50,0.826,1.343
+delay,2 ms,swing-up,1,20,20,20,0.934,1.061
+delay,2 ms,swing-up,2,20,20,20,0.956,1.071
+delay,2 ms,swing-up,3,20,20,20,0.999,1.043
+delay,5 ms,balance,1,50,50,50,0.8375,1.248
+delay,5 ms,balance,2,50,50,50,0.8515,1.088
+delay,5 ms,balance,3,50,50,50,0.8295,1.262
+delay,5 ms,swing-up,1,20,20,20,0.939,1.417
+delay,5 ms,swing-up,2,20,20,20,0.9685,1.068
+delay,5 ms,swing-up,3,20,20,20,1.003,1.034
+delay,10 ms,balance,1,0,50,50,NaN,NaN
+delay,10 ms,balance,2,0,50,50,NaN,NaN
+delay,10 ms,balance,3,0,50,50,NaN,NaN
+delay,10 ms,swing-up,1,0,20,20,NaN,NaN
+delay,10 ms,swing-up,2,0,20,20,NaN,NaN
+delay,10 ms,swing-up,3,0,20,20,NaN,NaN
+delay,20 ms,balance,1,0,0,50,NaN,NaN
+delay,20 ms,balance,2,0,0,50,NaN,NaN
+delay,20 ms,balance,3,0,0,50,NaN,NaN
+delay,20 ms,swing-up,1,0,0,20,NaN,NaN
+delay,20 ms,swing-up,2,0,0,20,NaN,NaN
+delay,20 ms,swing-up,3,0,0,20,NaN,NaN
+delay,25 ms,balance,1,0,0,50,NaN,NaN
+delay,25 ms,balance,2,0,0,50,NaN,NaN
+delay,25 ms,balance,3,0,0,50,NaN,NaN
+delay,25 ms,swing-up,1,0,0,20,NaN,NaN
+delay,25 ms,swing-up,2,0,0,20,NaN,NaN
+delay,25 ms,swing-up,3,0,0,20,NaN,NaN
+friction,0 mNm,balance,1,50,50,50,0.831,1.193
+friction,0 mNm,balance,2,50,50,50,0.8305,1.074
+friction,0 mNm,balance,3,50,50,50,0.808,1.385
+friction,0 mNm,swing-up,1,20,20,20,0.934,1.109
+friction,0 mNm,swing-up,2,20,20,20,0.9455,1.08
+friction,0 mNm,swing-up,3,20,20,20,0.991,1.048
+friction,0.5 mNm,balance,1,50,50,50,0.834,1.194
+friction,0.5 mNm,balance,2,50,50,50,0.8485,1.07
+friction,0.5 mNm,balance,3,50,50,50,0.835,1.37
+friction,0.5 mNm,swing-up,1,20,20,20,0.923,1.101
+friction,0.5 mNm,swing-up,2,20,20,20,0.9525,1.06
+friction,0.5 mNm,swing-up,3,20,20,20,0.971,1.015
+friction,1 mNm,balance,1,50,50,50,0.8355,1.2
+friction,1 mNm,balance,2,50,50,50,0.8575,1.073
+friction,1 mNm,balance,3,50,50,50,0.8495,1.36
+friction,1 mNm,swing-up,1,20,20,20,0.942,1.1
+friction,1 mNm,swing-up,2,20,20,20,0.9675,1.051
+friction,1 mNm,swing-up,3,20,20,20,0.9535,1.033
+friction,2 mNm,balance,1,50,50,50,0.865,1.23
+friction,2 mNm,balance,2,50,50,50,0.889,1.125
+friction,2 mNm,balance,3,50,50,50,0.867,1.36
+friction,2 mNm,swing-up,1,20,20,20,0.936,1.168
+friction,2 mNm,swing-up,2,20,20,20,1.032,1.131
+friction,2 mNm,swing-up,3,20,20,20,0.966,1.081
+friction,3 mNm,balance,1,0,50,50,NaN,NaN
+friction,3 mNm,balance,2,7,50,50,4.323,4.437
+friction,3 mNm,balance,3,0,50,50,NaN,NaN
+friction,3 mNm,swing-up,1,0,20,20,NaN,NaN
+friction,3 mNm,swing-up,2,11,20,20,9.301,9.372
+friction,3 mNm,swing-up,3,0,20,20,NaN,NaN
+friction,5 mNm,balance,1,0,50,50,NaN,NaN

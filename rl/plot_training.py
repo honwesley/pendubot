@@ -25,7 +25,7 @@ for col, (task, title) in enumerate((("swingup", "One network, swing-up and bala
     axes[0, col].set(title=title, ylabel="Validation starts balanced [%]", ylim=(-4, 106))
     axes[1, col].set(xlabel="Training steps of 10 ms [thousands]",
                      ylabel="Steady error, runs that worked [deg]", ylim=(0, 2))
-    axes[0, col].legend(loc="lower right", frameon=False)
+axes[0, 0].legend(loc="lower right", frameon=False)
 for ax in axes.flat:
     ax.grid(alpha=0.3)
     ax.spines[["top", "right"]].set_visible(False)
