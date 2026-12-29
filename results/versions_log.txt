@@ -1,0 +1,30 @@
+26.2.0.3386108 (R2026b)
+Mass data: ASSUMPTION: solid-bar estimate, not measured
+Swing-up from hanging, 10 s, torque limit 3 N*m (assumption)
+
+NOTE  The gains in firmware/src are out of date, so this test uses fresh ones.
+      Run export_gains in firmware/matlab before the release.
+
+MATLAB done
+Simulink done
+Simscape done
+MuJoCo done (MuJoCo 4.2.0 on Linux)
+C done
+
+Time to stay within 2 deg [s]
+                 MATLAB           Simulink         Simscape         MuJoCo           C, double        MATLAB, float pi C, float         C, chip          
+LQR              2.271            2.271            2.271            2.271            2.271            2.261            2.261            2.261            
+PID              5.320            5.320            5.320            5.320            5.320            5.315            5.315            5.315            
+Fuzzy            1.876            1.876            1.876            1.876            1.876            1.873            1.873            1.716            
+NMPC             1.412            1.412            1.412            1.412            1.412            1.403            1.397            1.409            
+Learned, seed 1  0.983            -                -                0.983            -                -                -                -                
+Learned, seed 2  1.020            -                -                1.020            -                -                -                -                
+Learned, seed 3  0.967            -                -                0.967            -                -                -                -                
+
+23 runs compared with plain MATLAB from the same start
+Largest difference in time 0.006 s (limit 0.05 s)
+Largest angle difference in the first second 0.0019 rad
+C, chip: its times differ from C, float by 0.157 s at most
+NOTE  MuJoCo: Python does not have the packages, so these are the saved results
+PASS  Every version that ran agrees
+Saved versions.csv, versions.png and versions_log.txt in results

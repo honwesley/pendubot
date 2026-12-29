@@ -38,7 +38,7 @@ All videos are simulations with assumed masses, friction and torque limit.
 | MuJoCo simulation | Matches the MATLAB arm, and all four controllers work in it. |
 | 3D model in Simscape Multibody | Done, matches the equations |
 | Stress check of link 1 | Done, about 1/30 of the yield strength |
-| C code | Written and checked, also on an emulated microcontroller, with the older constants. NMPC is too slow for the chip's 1 ms step. The tests still have to be repeated with the new constants. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), final since 2026-12-29 |
+| C code | Done: written and checked, also on an emulated microcontroller. NMPC is too slow for the chip's 1 ms step. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), final since 2026-12-29 |
 | Web demo | Done, [try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Code in `web/` |
 | Poster and slides | Drafts in `poster/` and `slides/`, waiting for the last results |
 | Reinforcement learning controller | Done, in ideal and realistic conditions |
@@ -305,6 +305,22 @@ See [`rl/README.md`](rl/README.md) for the training setup.
 
 The MuJoCo times come from a run on a cloud computer with MuJoCo 4.2.0. They match because both use the same assumed masses, friction and torque limit, so this checks the equations and the code, not a real arm.
 
+**The same swing-up in every version.** MATLAB, Simulink, Simscape, MuJoCo and the C code in double precision give the same times to the millisecond, for all four controllers. The C code in single precision, as on the chip, is within 0.006 s of MATLAB from the same rounded start. This checks the code against itself, not against a real arm.
+
+![Swing-ups in every version](results/versions.png)
+
+**Controllers in C.** The C code in single precision, as on the chip, passed all six tests in MATLAB. Largest torque difference from MATLAB, and time to swing up from hanging:
+
+| | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| Torque, random states | 2.3e-6 N·m | 3.6e-6 N·m | 4.0e-6 N·m | 0.014 N·m |
+| Swing-up, C | 2.261 s | 5.315 s | 1.873 s | 1.397 s |
+
+- All 240 swing-ups from random starts near hanging balanced.
+- **NMPC has a looser limit:** 97% of states within 0.03 N·m. Near some states, a tiny change makes its optimizer pick a different plan, in double precision too. In a cloud test of 20,000 states, 0.6% were over, by up to 1.8 N·m.
+- **The chip needs a faster look-ahead, which has a cost.** The slowest random start goes from 2.54 to 6.92 s for LQR and from 5.58 to 8.11 s for PID. Fuzzy settles 0.16 s sooner from hanging, so its test limit is 0.2 s instead of 0.05 s.
+- **On an emulated chip** (cloud run, Renode 1.16.1), 42 of 42 torques sent over serial matched within 0.0037 N·m. With a 1 kHz timer, 36 of 36 matched within 7.2e-7 N·m, for LQR, PID and fuzzy. Nothing has run on a real chip.
+
 **3D model in Simscape Multibody.** A second model that works out the motion from the bodies and joints, with the shapes from the CAD draft and the same assumed masses. In a 2 s fall, its angles stay within 1.1e-6 rad of the equations. The LQR swing-up gets within 2 deg at 2.27 s in both.
 
 ![Simscape against the equations](results/simscape_swingup.png)
@@ -350,7 +366,7 @@ NMPC took 1.3 ms per solve on a Mac (median), with a new plan every 10 ms. The w
 | `cad/` | Draft CAD model, STEP files and [notes](cad/CAD_NOTES.md) |
 | `pcb/` | Controller schematic and board in KiCad, parts list and [pin map](pcb/PIN_MAP.md) |
 | `web/` | Browser version of the simulation, checked against the MATLAB numbers |
-| `firmware/` | Unfinished [draft of the controllers in C](firmware/README.md) |
+| `firmware/` | [The controllers in C](firmware/README.md) and their tests |
 | `rl/` | Learned controller: training, networks and [setup](rl/README.md) |
 | `mujoco/` | The arm in MuJoCo, with its checks and [setup steps](mujoco/README.md) |
 | `drafts/` | Old drafts, out of date |

@@ -1,0 +1,540 @@
+Section 9 computer tests, references from MATLAB
+PASS  check_c_controllers         8 of 8
+PASS  check_c_swingup             4 of 4
+PASS  check_fast_swingup          4 of 4
+PASS  check_fast_random_starts  240 of 240
+PASS  check_nmpc_iterations      40 of 40
+PASS  check_push.py               2 of 2
+
+===== check_c_controllers =====
+
+=== MATLAB vs C Controller Validation ===
+
+--- LQR (double) ---
+States: 1000
+Maximum error: 1.15463195e-14 Nm
+Mean error: 1.76154230e-16 Nm
+Tolerance: 1.00000000e-08 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- LQR (float) ---
+States: 1000
+Maximum error: 2.34937437e-06 Nm
+Mean error: 9.62127444e-08 Nm
+Tolerance: 1.00000000e-04 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- PID (double) ---
+States: 1000
+Maximum error: 8.43769499e-15 Nm
+Mean error: 1.41667602e-16 Nm
+Tolerance: 1.00000000e-08 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- PID (float) ---
+States: 1000
+Maximum error: 3.55480432e-06 Nm
+Mean error: 9.82508615e-08 Nm
+Tolerance: 1.00000000e-04 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- Fuzzy (double) ---
+States: 1000
+Maximum error: 3.33066907e-15 Nm
+Mean error: 1.31847441e-16 Nm
+Tolerance: 1.00000000e-08 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- Fuzzy (float) ---
+States: 1000
+Maximum error: 4.03345415e-06 Nm
+Mean error: 1.34191437e-07 Nm
+Tolerance: 1.00000000e-04 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- NMPC (double) ---
+States: 240
+Maximum error: 1.85792715e-10 Nm
+Mean error: 2.04119564e-12 Nm
+Tolerance: 1.00000000e-08 Nm, for at least 100% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+--- NMPC (float) ---
+States: 240
+Maximum error: 1.40762513e-02 Nm
+Mean error: 4.37772123e-04 Nm
+Tolerance: 3.00000000e-02 Nm, for at least 97% of states
+States over it: 0
+Mode mismatches: 0
+PASS
+
+Total passed: 8/8
+
+===== check_c_swingup =====
+
+=== C Float Swing-Up Validation ===
+
+--- LQR ---
+Settling time: 2.261 s
+MATLAB reference: 2.270 s
+Difference: 0.009 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.528093 Nm
+Final angles: 0.000003, 0.000000 deg
+Final mode: 1
+PASS
+
+--- PID ---
+Settling time: 5.315 s
+MATLAB reference: 5.320 s
+Difference: 0.005 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.519698 Nm
+Final angles: 0.073615, -0.072347 deg
+Final mode: 1
+PASS
+
+--- Fuzzy ---
+Settling time: 1.873 s
+MATLAB reference: 1.880 s
+Difference: 0.007 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.365001 Nm
+Final angles: -0.000044, 0.000056 deg
+Final mode: 1
+PASS
+
+--- NMPC ---
+Settling time: 1.397 s
+MATLAB reference: 1.410 s
+Difference: 0.013 s
+Peak torque: 2.587523 Nm
+RMS torque: 0.317141 Nm
+Final angles: 0.000017, -0.000017 deg
+Final mode: 1
+PASS
+
+Total passed: 4/4
+
+===== check_fast_swingup =====
+
+=== Fast Look-Ahead Swing-Up Validation ===
+
+--- LQR ---
+Settling time: 2.261 s
+MATLAB reference: 2.270 s
+Difference: 0.009 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.528093 Nm
+Final angles: 0.000003, 0.000000 deg
+Final mode: 1
+PASS
+
+--- PID ---
+Settling time: 5.315 s
+MATLAB reference: 5.320 s
+Difference: 0.005 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.519698 Nm
+Final angles: 0.073615, -0.072347 deg
+Final mode: 1
+PASS
+
+--- Fuzzy ---
+Settling time: 1.716 s
+MATLAB reference: 1.880 s
+Difference: 0.164 s
+Peak torque: 3.000000 Nm
+RMS torque: 0.596474 Nm
+Final angles: 0.000001, -0.000003 deg
+Final mode: 1
+PASS
+
+--- NMPC ---
+Settling time: 1.397 s
+MATLAB reference: 1.410 s
+Difference: 0.013 s
+Peak torque: 2.587523 Nm
+RMS torque: 0.317141 Nm
+Final angles: 0.000017, -0.000017 deg
+Final mode: 1
+PASS
+
+Total passed: 4/4
+
+===== check_fast_random_starts =====
+
+=== Randomized Look-Ahead Validation ===
+
+--- LQR (float) ---
+Run  1: PASS | 1.783 s | 1 switches
+Run  2: PASS | 2.178 s | 1 switches
+Run  3: PASS | 2.209 s | 1 switches
+Run  4: PASS | 1.620 s | 1 switches
+Run  5: PASS | 1.683 s | 1 switches
+Run  6: PASS | 1.846 s | 1 switches
+Run  7: PASS | 2.073 s | 1 switches
+Run  8: PASS | 1.846 s | 1 switches
+Run  9: PASS | 1.895 s | 1 switches
+Run 10: PASS | 2.041 s | 1 switches
+Run 11: PASS | 2.190 s | 1 switches
+Run 12: PASS | 2.141 s | 1 switches
+Run 13: PASS | 1.951 s | 1 switches
+Run 14: PASS | 2.279 s | 1 switches
+Run 15: PASS | 2.119 s | 1 switches
+Run 16: PASS | 2.533 s | 1 switches
+Run 17: PASS | 2.544 s | 1 switches
+Run 18: PASS | 2.024 s | 1 switches
+Run 19: PASS | 1.932 s | 1 switches
+Run 20: PASS | 2.017 s | 1 switches
+
+--- LQR (fast) ---
+Run  1: PASS | 1.783 s | 1 switches
+Run  2: PASS | 2.178 s | 1 switches
+Run  3: PASS | 2.209 s | 1 switches
+Run  4: PASS | 2.475 s | 3 switches
+Run  5: PASS | 1.683 s | 1 switches
+Run  6: PASS | 2.315 s | 5 switches
+Run  7: PASS | 2.073 s | 1 switches
+Run  8: PASS | 1.793 s | 3 switches
+Run  9: PASS | 1.895 s | 1 switches
+Run 10: PASS | 2.041 s | 1 switches
+Run 11: PASS | 2.482 s | 3 switches
+Run 12: PASS | 2.141 s | 1 switches
+Run 13: PASS | 2.410 s | 3 switches
+Run 14: PASS | 2.279 s | 1 switches
+Run 15: PASS | 2.119 s | 1 switches
+Run 16: PASS | 2.533 s | 1 switches
+Run 17: PASS | 2.173 s | 3 switches
+Run 18: PASS | 6.918 s | 3 switches
+Run 19: PASS | 1.915 s | 3 switches
+Run 20: PASS | 2.017 s | 1 switches
+
+--- LQR (medium) ---
+Run  1: PASS | 1.783 s | 1 switches
+Run  2: PASS | 2.178 s | 1 switches
+Run  3: PASS | 2.209 s | 1 switches
+Run  4: PASS | 1.620 s | 1 switches
+Run  5: PASS | 1.683 s | 1 switches
+Run  6: PASS | 1.846 s | 1 switches
+Run  7: PASS | 2.073 s | 1 switches
+Run  8: PASS | 1.846 s | 1 switches
+Run  9: PASS | 1.895 s | 1 switches
+Run 10: PASS | 2.041 s | 1 switches
+Run 11: PASS | 2.190 s | 1 switches
+Run 12: PASS | 2.141 s | 1 switches
+Run 13: PASS | 1.951 s | 1 switches
+Run 14: PASS | 2.279 s | 1 switches
+Run 15: PASS | 2.119 s | 1 switches
+Run 16: PASS | 2.533 s | 1 switches
+Run 17: PASS | 2.173 s | 3 switches
+Run 18: PASS | 1.897 s | 1 switches
+Run 19: PASS | 1.932 s | 1 switches
+Run 20: PASS | 1.748 s | 1 switches
+
+--- PID (float) ---
+Run  1: PASS | 5.133 s | 1 switches
+Run  2: PASS | 5.453 s | 1 switches
+Run  3: PASS | 5.343 s | 1 switches
+Run  4: PASS | 5.094 s | 1 switches
+Run  5: PASS | 5.135 s | 1 switches
+Run  6: PASS | 5.358 s | 1 switches
+Run  7: PASS | 5.216 s | 1 switches
+Run  8: PASS | 4.924 s | 1 switches
+Run  9: PASS | 5.409 s | 1 switches
+Run 10: PASS | 5.248 s | 1 switches
+Run 11: PASS | 5.433 s | 1 switches
+Run 12: PASS | 5.373 s | 1 switches
+Run 13: PASS | 5.220 s | 1 switches
+Run 14: PASS | 5.532 s | 1 switches
+Run 15: PASS | 5.206 s | 1 switches
+Run 16: PASS | 5.518 s | 1 switches
+Run 17: PASS | 5.580 s | 1 switches
+Run 18: PASS | 5.062 s | 1 switches
+Run 19: PASS | 5.038 s | 1 switches
+Run 20: PASS | 3.943 s | 1 switches
+
+--- PID (fast) ---
+Run  1: PASS | 5.133 s | 1 switches
+Run  2: PASS | 5.453 s | 1 switches
+Run  3: PASS | 5.343 s | 1 switches
+Run  4: PASS | 5.658 s | 3 switches
+Run  5: PASS | 5.135 s | 1 switches
+Run  6: PASS | 5.912 s | 5 switches
+Run  7: PASS | 5.216 s | 1 switches
+Run  8: PASS | 4.924 s | 1 switches
+Run  9: PASS | 5.409 s | 1 switches
+Run 10: PASS | 5.248 s | 1 switches
+Run 11: PASS | 3.288 s | 3 switches
+Run 12: PASS | 5.373 s | 1 switches
+Run 13: PASS | 8.109 s | 5 switches
+Run 14: PASS | 5.532 s | 1 switches
+Run 15: PASS | 5.206 s | 1 switches
+Run 16: PASS | 5.518 s | 1 switches
+Run 17: PASS | 3.235 s | 3 switches
+Run 18: PASS | 5.933 s | 5 switches
+Run 19: PASS | 5.038 s | 1 switches
+Run 20: PASS | 3.943 s | 1 switches
+
+--- PID (medium) ---
+Run  1: PASS | 5.133 s | 1 switches
+Run  2: PASS | 5.453 s | 1 switches
+Run  3: PASS | 5.343 s | 1 switches
+Run  4: PASS | 5.094 s | 1 switches
+Run  5: PASS | 5.135 s | 1 switches
+Run  6: PASS | 5.358 s | 1 switches
+Run  7: PASS | 5.216 s | 1 switches
+Run  8: PASS | 4.924 s | 1 switches
+Run  9: PASS | 5.409 s | 1 switches
+Run 10: PASS | 5.248 s | 1 switches
+Run 11: PASS | 5.433 s | 1 switches
+Run 12: PASS | 5.373 s | 1 switches
+Run 13: PASS | 5.220 s | 1 switches
+Run 14: PASS | 5.532 s | 1 switches
+Run 15: PASS | 5.206 s | 1 switches
+Run 16: PASS | 5.518 s | 1 switches
+Run 17: PASS | 3.235 s | 3 switches
+Run 18: PASS | 5.062 s | 1 switches
+Run 19: PASS | 5.038 s | 1 switches
+Run 20: PASS | 3.943 s | 1 switches
+
+--- Fuzzy (float) ---
+Run  1: PASS | 1.152 s | 1 switches
+Run  2: PASS | 1.917 s | 1 switches
+Run  3: PASS | 1.704 s | 1 switches
+Run  4: PASS | 1.544 s | 1 switches
+Run  5: PASS | 1.549 s | 1 switches
+Run  6: PASS | 1.789 s | 1 switches
+Run  7: PASS | 1.744 s | 1 switches
+Run  8: PASS | 1.691 s | 1 switches
+Run  9: PASS | 1.862 s | 1 switches
+Run 10: PASS | 1.676 s | 1 switches
+Run 11: PASS | 2.017 s | 1 switches
+Run 12: PASS | 1.924 s | 1 switches
+Run 13: PASS | 1.968 s | 1 switches
+Run 14: PASS | 1.663 s | 1 switches
+Run 15: PASS | 1.737 s | 1 switches
+Run 16: PASS | 2.550 s | 1 switches
+Run 17: PASS | 2.133 s | 1 switches
+Run 18: PASS | 2.009 s | 1 switches
+Run 19: PASS | 1.827 s | 1 switches
+Run 20: PASS | 1.997 s | 1 switches
+
+--- Fuzzy (fast) ---
+Run  1: PASS | 1.152 s | 1 switches
+Run  2: PASS | 1.917 s | 1 switches
+Run  3: PASS | 1.704 s | 1 switches
+Run  4: PASS | 1.544 s | 1 switches
+Run  5: PASS | 1.549 s | 1 switches
+Run  6: PASS | 1.789 s | 1 switches
+Run  7: PASS | 1.744 s | 1 switches
+Run  8: PASS | 1.691 s | 1 switches
+Run  9: PASS | 1.862 s | 1 switches
+Run 10: PASS | 1.676 s | 1 switches
+Run 11: PASS | 2.017 s | 1 switches
+Run 12: PASS | 1.924 s | 1 switches
+Run 13: PASS | 1.968 s | 1 switches
+Run 14: PASS | 1.663 s | 1 switches
+Run 15: PASS | 1.737 s | 1 switches
+Run 16: PASS | 2.247 s | 1 switches
+Run 17: PASS | 1.968 s | 1 switches
+Run 18: PASS | 2.009 s | 1 switches
+Run 19: PASS | 1.827 s | 1 switches
+Run 20: PASS | 1.997 s | 1 switches
+
+--- Fuzzy (medium) ---
+Run  1: PASS | 1.152 s | 1 switches
+Run  2: PASS | 1.917 s | 1 switches
+Run  3: PASS | 1.704 s | 1 switches
+Run  4: PASS | 1.544 s | 1 switches
+Run  5: PASS | 1.549 s | 1 switches
+Run  6: PASS | 1.789 s | 1 switches
+Run  7: PASS | 1.744 s | 1 switches
+Run  8: PASS | 1.691 s | 1 switches
+Run  9: PASS | 1.862 s | 1 switches
+Run 10: PASS | 1.676 s | 1 switches
+Run 11: PASS | 2.017 s | 1 switches
+Run 12: PASS | 1.924 s | 1 switches
+Run 13: PASS | 1.968 s | 1 switches
+Run 14: PASS | 1.663 s | 1 switches
+Run 15: PASS | 1.737 s | 1 switches
+Run 16: PASS | 2.495 s | 1 switches
+Run 17: PASS | 2.133 s | 1 switches
+Run 18: PASS | 2.009 s | 1 switches
+Run 19: PASS | 1.827 s | 1 switches
+Run 20: PASS | 1.997 s | 1 switches
+
+--- NMPC (float) ---
+Run  1: PASS | 1.185 s | 1 switches
+Run  2: PASS | 1.547 s | 1 switches
+Run  3: PASS | 1.409 s | 1 switches
+Run  4: PASS | 1.233 s | 1 switches
+Run  5: PASS | 1.258 s | 1 switches
+Run  6: PASS | 1.496 s | 1 switches
+Run  7: PASS | 1.272 s | 1 switches
+Run  8: PASS | 1.201 s | 1 switches
+Run  9: PASS | 1.521 s | 1 switches
+Run 10: PASS | 1.302 s | 1 switches
+Run 11: PASS | 1.519 s | 1 switches
+Run 12: PASS | 1.530 s | 1 switches
+Run 13: PASS | 1.387 s | 1 switches
+Run 14: PASS | 1.564 s | 1 switches
+Run 15: PASS | 1.270 s | 1 switches
+Run 16: PASS | 1.753 s | 1 switches
+Run 17: PASS | 1.674 s | 1 switches
+Run 18: PASS | 1.379 s | 1 switches
+Run 19: PASS | 1.301 s | 1 switches
+Run 20: PASS | 1.280 s | 1 switches
+
+--- NMPC (fast) ---
+Run  1: PASS | 1.185 s | 1 switches
+Run  2: PASS | 1.547 s | 1 switches
+Run  3: PASS | 1.409 s | 1 switches
+Run  4: PASS | 1.212 s | 1 switches
+Run  5: PASS | 1.258 s | 1 switches
+Run  6: PASS | 1.483 s | 1 switches
+Run  7: PASS | 1.272 s | 1 switches
+Run  8: PASS | 1.159 s | 1 switches
+Run  9: PASS | 1.521 s | 1 switches
+Run 10: PASS | 1.302 s | 1 switches
+Run 11: PASS | 1.577 s | 1 switches
+Run 12: PASS | 1.530 s | 1 switches
+Run 13: PASS | 1.955 s | 1 switches
+Run 14: PASS | 1.564 s | 1 switches
+Run 15: PASS | 1.270 s | 1 switches
+Run 16: PASS | 1.753 s | 1 switches
+Run 17: PASS | 1.675 s | 1 switches
+Run 18: PASS | 1.560 s | 1 switches
+Run 19: PASS | 1.305 s | 1 switches
+Run 20: PASS | 1.280 s | 1 switches
+
+--- NMPC (medium) ---
+Run  1: PASS | 1.185 s | 1 switches
+Run  2: PASS | 1.547 s | 1 switches
+Run  3: PASS | 1.409 s | 1 switches
+Run  4: PASS | 1.233 s | 1 switches
+Run  5: PASS | 1.258 s | 1 switches
+Run  6: PASS | 1.496 s | 1 switches
+Run  7: PASS | 1.272 s | 1 switches
+Run  8: PASS | 1.201 s | 1 switches
+Run  9: PASS | 1.521 s | 1 switches
+Run 10: PASS | 1.302 s | 1 switches
+Run 11: PASS | 1.519 s | 1 switches
+Run 12: PASS | 1.530 s | 1 switches
+Run 13: PASS | 1.387 s | 1 switches
+Run 14: PASS | 1.564 s | 1 switches
+Run 15: PASS | 1.270 s | 1 switches
+Run 16: PASS | 1.753 s | 1 switches
+Run 17: PASS | 1.675 s | 1 switches
+Run 18: PASS | 1.454 s | 1 switches
+Run 19: PASS | 1.301 s | 1 switches
+Run 20: PASS | 1.268 s | 1 switches
+
+=== Summary ===
+Control  Build     Success  Median(s)   Worst(s)   Switches
+LQR      float       20/20      2.032      2.544       1.00
+LQR      fast        20/20      2.157      6.918       1.90
+LQR      medium      20/20      1.996      2.533       1.10
+PID      float       20/20      5.234      5.580       1.00
+PID      fast        20/20      5.296      8.109       1.90
+PID      medium      20/20      5.218      5.532       1.10
+Fuzzy    float       20/20      1.808      2.550       1.00
+Fuzzy    fast        20/20      1.808      2.247       1.00
+Fuzzy    medium      20/20      1.808      2.495       1.00
+NMPC     float       20/20      1.383      1.753       1.00
+NMPC     fast        20/20      1.446      1.955       1.00
+NMPC     medium      20/20      1.398      1.753       1.00
+
+=== Regression Check ===
+LQR      fast    : 0 regressions, 0 improvements
+LQR      medium  : 0 regressions, 0 improvements
+PID      fast    : 0 regressions, 0 improvements
+PID      medium  : 0 regressions, 0 improvements
+Fuzzy    fast    : 0 regressions, 0 improvements
+Fuzzy    medium  : 0 regressions, 0 improvements
+NMPC     fast    : 0 regressions, 0 improvements
+NMPC     medium  : 0 regressions, 0 improvements
+
+===== check_nmpc_iterations =====
+
+=== nmpc_reuse ===
+Run  1: PASS | 1.185 s | 0.2995 Nm | 1 switches
+Run  2: PASS | 1.547 s | 0.3303 Nm | 1 switches
+Run  3: PASS | 1.409 s | 0.3196 Nm | 1 switches
+Run  4: PASS | 1.212 s | 0.3028 Nm | 1 switches
+Run  5: PASS | 1.258 s | 0.3030 Nm | 1 switches
+Run  6: PASS | 1.483 s | 0.2918 Nm | 1 switches
+Run  7: PASS | 1.272 s | 0.2840 Nm | 1 switches
+Run  8: PASS | 1.159 s | 0.3036 Nm | 1 switches
+Run  9: PASS | 1.521 s | 0.3293 Nm | 1 switches
+Run 10: PASS | 1.302 s | 0.2964 Nm | 1 switches
+Run 11: PASS | 1.577 s | 0.2984 Nm | 1 switches
+Run 12: PASS | 1.530 s | 0.3030 Nm | 1 switches
+Run 13: PASS | 1.955 s | 0.3691 Nm | 1 switches
+Run 14: PASS | 1.564 s | 0.3270 Nm | 1 switches
+Run 15: PASS | 1.270 s | 0.3119 Nm | 1 switches
+Run 16: PASS | 1.753 s | 0.3227 Nm | 1 switches
+Run 17: PASS | 1.675 s | 0.3241 Nm | 1 switches
+Run 18: PASS | 1.560 s | 0.3328 Nm | 1 switches
+Run 19: PASS | 1.305 s | 0.3142 Nm | 1 switches
+Run 20: PASS | 1.280 s | 0.3136 Nm | 1 switches
+
+=== nmpc_one_iter ===
+Run  1: PASS | 1.554 s | 0.3202 Nm | 1 switches
+Run  2: PASS | 1.604 s | 0.3362 Nm | 1 switches
+Run  3: PASS | 1.367 s | 0.3185 Nm | 1 switches
+Run  4: PASS | 1.334 s | 0.3108 Nm | 1 switches
+Run  5: PASS | 1.199 s | 0.3016 Nm | 1 switches
+Run  6: PASS | 1.416 s | 0.2919 Nm | 1 switches
+Run  7: PASS | 1.273 s | 0.2849 Nm | 1 switches
+Run  8: PASS | 1.819 s | 0.3452 Nm | 1 switches
+Run  9: PASS | 2.042 s | 0.3423 Nm | 1 switches
+Run 10: PASS | 1.275 s | 0.2985 Nm | 1 switches
+Run 11: PASS | 2.194 s | 0.3530 Nm | 1 switches
+Run 12: PASS | 1.890 s | 0.3082 Nm | 1 switches
+Run 13: PASS | 2.071 s | 0.3728 Nm | 1 switches
+Run 14: PASS | 1.830 s | 0.3336 Nm | 1 switches
+Run 15: PASS | 1.293 s | 0.3135 Nm | 1 switches
+Run 16: PASS | 1.749 s | 0.3231 Nm | 1 switches
+Run 17: PASS | 1.677 s | 0.3252 Nm | 1 switches
+Run 18: PASS | 2.076 s | 0.3679 Nm | 1 switches
+Run 19: PASS | 1.927 s | 0.3527 Nm | 1 switches
+Run 20: PASS | 1.759 s | 0.3458 Nm | 1 switches
+
+=== Summary ===
+
+nmpc_reuse
+Success: 20/20
+Median settling: 1.446 s
+Worst settling: 1.955 s
+Mean RMS torque: 0.313863 Nm
+Mean switches: 1.00
+
+nmpc_one_iter
+Success: 20/20
+Median settling: 1.713 s
+Worst settling: 2.194 s
+Mean RMS torque: 0.327297 Nm
+Mean switches: 1.00
+
+=== Regression Check ===
+Regressions: 0
+Improvements: 0
+
+===== check_push.py =====
+PASS reuse: recovery 0.768 s, peak 0.267805 Nm
+PASS one_iter: recovery 0.768 s, peak 0.267806 Nm

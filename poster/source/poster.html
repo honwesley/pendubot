@@ -44,11 +44,11 @@
 <div style="display: grid; grid-template-columns: 270px 108px minmax(0, 1fr); gap: 28px; align-items: center; border-top: 3px solid #14181f; padding-top: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.05; text-wrap: balance">Designed, not built</h2><p style="margin: 0">The CAD model has two 11 in links on a 750 mm stand, with room for a battery and an emergency stop.</p></div>
 <img src="cad.png" alt="CAD model of the arm on its stand" style="width: 108px; height: 162px; object-fit: contain">
-<div style="display: flex; gap: 20px; align-items: center"><img src="board.png" alt="3D view of the controller board" style="width: 212px; height: 160px; object-fit: contain"><p style="margin: 0; flex: 1">The motor controller is 100 mm square, with 196 parts on 4 layers. It passes KiCad's rule checks with 0 errors.</p></div>
+<div style="display: flex; gap: 20px; align-items: center"><img src="board.png" alt="3D view of the controller board" style="width: 212px; height: 160px; object-fit: contain"><p style="margin: 0; flex: 1">The 100 mm controller board has 196 parts and passes KiCad's rule checks. Counting instructions on an emulated chip, LQR, PID and fuzzy in C should fit in a 1 ms step. NMPC takes about 8 times too many.</p></div>
 </div>
 <div style="display: grid; grid-template-columns: 286px 286px minmax(0, 1fr); gap: 30px; border-top: 3px solid #14181f; padding-top: 14px">
 <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.05; text-wrap: balance">Three simulators agree</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.4; color: #525b69">LQR swings up in 2.27 s in MATLAB, MuJoCo and Simscape. MuJoCo ran the finished C code in the cloud, and all four matched MATLAB.</p></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.4; color: #525b69">LQR swings up in 2.27 s in MATLAB, MuJoCo and Simscape. MuJoCo ran the C code in the cloud, and all four times matched MATLAB.</p></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.05; text-wrap: balance">Peak stress: 1/30 of yield</h2>
 <img src="stress.png" alt="Computed stress in link 1, highest next to the screw holes" style="width: 260px; height: 42px; object-fit: contain">
 <p style="margin: 0; font-size: 16px; line-height: 1.4; color: #525b69">8.1 MPa at link 1's screw holes (yellow), under the largest simulated loads.</p></div>
@@ -56,6 +56,6 @@
 <p style="margin: 0; font-size: 16px; line-height: 1.4; color: #525b69">It saves every lean on the maps, but stays up with only 16 to 18 ms of delay (others: 22 to 24). It trained on the same start ranges as the table's tests.</p></div></div>
 <div style="display: flex; justify-content: space-between; gap: 40px; border-top: 1px solid #c9ced6; padding-top: 12px; font-size: 15px; line-height: 1.4; color: #525b69">
 <p style="margin: 0; flex: 1">Everything here is simulation. Link masses (0.24 kg each), friction and the 3 N·m motor limit are assumed, not measured. Other results: MATLAB R2026b. Stress and training: Python. Drawing at top: Octave.</p>
-<p style="margin: 0; text-align: right">github.com/honwesley/pendubot<br>Still to come: chip test [RESULT]</p>
+<p style="margin: 0; text-align: right">github.com/honwesley/pendubot<br>Chip test: emulated, in the cloud</p>
 </div>
 </div></body></html>

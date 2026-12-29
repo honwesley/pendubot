@@ -24,8 +24,8 @@ This project is simulation and modeling only. Last updated: December 29, 2026. C
 - **Swing-up needs a fairly accurate model.** With every arm parameter wrong by up to 10 percent, at least 90 of 100 swing-ups work. At 30 percent it is 76 to 91, while balancing hardly changes (section 12).
 - **Estimating the speeds well matters.** The controllers tolerate twice as much sensor noise with a Kalman filter as with a simple filter.
 - **The model passed all its checks.** It conserves energy, and Simulink matches `ode45` to 1.29e-7 rad over a 2 s fall.
-- **Two more simulators agree with MATLAB.** In MuJoCo, the accelerations match in all 1,000 random states, and all four controllers have the same swing-up and push times. These runs were made in the cloud with Joyce's C version of the controllers (section 14). Simscape Multibody, in Wesley's MATLAB, gives the same fall and the same LQR swing-up time (section 15).
-- **The controllers also work in C.** They match the MATLAB torques and run correctly on an emulated version of the board's chip. NMPC is too slow there for a 1 ms step. These tests were run by Joyce and repeated in the cloud, with the old gains (section 18).
+- **Every version of the model agrees.** The same swing-up in MATLAB, Simulink, Simscape, MuJoCo and C matches to 0.006 s from the same start (section 19). MuJoCo also matches the MATLAB accelerations in all 1,000 random states. It ran in the cloud with Joyce's C version of the controllers (section 14).
+- **The controllers also work in C.** They match the MATLAB torques and run correctly on an emulated version of the board's chip. NMPC is too slow there for a 1 ms step. All six computer tests passed in MATLAB with the new gains (section 18).
 - **The links look strong enough.** The highest stress estimated in link 1 is 8.2 MPa, about 29 times below the yield strength of the aluminum. The largest pull and elbow force come from a fall with the motor off, not from a controller. Impacts, screw contact and fatigue are not included (section 15).
 - **A learned controller did best in the ideal tests and with every realistic effect on.** A small network trained by reinforcement learning balanced from all 150 starts in both cases, in each of three trainings. It handles a late torque and a different arm worse than the others when balancing (section 16).
 - **Tuning helps PID the most.** With gains found by a computer search, its median swing-up drops from 5.34 to 2.98 s. LQR drops from 2.12 to 1.70 s, and NMPC balances from 83 of 100 starts instead of 76 (section 17).
@@ -1708,48 +1708,55 @@ Balance weights and switching limits. The look-ahead takes 2 ms steps.
 
 **Joyce wrote all four controllers in C, and they give the same torques as the MATLAB code.** They also run correctly on an emulated version of the board's chip. NMPC is the exception on timing: it is too slow for a 1 ms control step. Nothing here ran on a real chip.
 
-**Where the numbers come from.** Joyce ran the tests in MATLAB and on an emulator on a Mac. They were repeated in the cloud with gcc, Octave and Renode 1.16.1, not in Wesley's MATLAB. Unless a line says otherwise, they use **the old friction and swing-up gains**, which are still in the code on GitHub. The tests should be run again after the new gains are exported.
+**Where the numbers come from.** The computer tests ran in Wesley's MATLAB on December 29, 2026, with the new friction and swing-up gains, and all six passed. The full output is in `results/section9_checks.txt`. The emulator tests and instruction counts are cloud runs from the same day, with Renode 1.16.1.
 
 ### The same controller in C
 
 The code in `firmware/src/pendubot_control.c` covers the swing-up, the switching and all four balance controllers. It uses single precision, because that is what the chip calculates quickly.
 
-C code against the MATLAB code, one control step from each recorded state (cloud run). The reference torques come from the MATLAB files run in Octave.
+C code in single precision against MATLAB, one control step from random states
 
 | Controller | States | Largest torque difference | Limit |
 |---|---|---|---|
-| LQR | 1,000 | 4.8e-6 N·m | 1e-4 N·m |
-| PID | 1,000 | 6.4e-6 N·m | 1e-4 N·m |
-| Fuzzy | 1,000 | 4.3e-6 N·m | 1e-4 N·m |
-| NMPC | 240 | 0.017 N·m | 0.03 N·m |
+| LQR | 1,000 | 2.3e-6 N·m | 1e-4 N·m |
+| PID | 1,000 | 3.6e-6 N·m | 1e-4 N·m |
+| Fuzzy | 1,000 | 4.0e-6 N·m | 1e-4 N·m |
+| NMPC | 240 | 0.014 N·m | 0.03 N·m, for 97 percent of states |
 
-The chosen mode, swing-up or balance, was the same in every state. NMPC differs more because rounding shifts its optimizer slightly. In double precision all four pass a limit of 1e-8 N·m.
+The chosen mode, swing-up or balance, was the same in every state. In double precision the largest difference is 1.9e-10 N·m.
 
-**All 240 random swing-ups worked.** Those are 20 starts for each controller, each with three versions of the look-ahead.
+**NMPC has a looser limit, because it is sensitive near some states.** There, a tiny change makes its optimizer pick another plan, in double precision too. All 240 states in the MATLAB run were within 0.03 N·m. In a cloud test of 20,000 states, 0.6 percent were over it, by up to 1.8 N·m.
 
-**With the new gains, the C code also gives MATLAB's swing-up times.** This was run in the cloud with the new constants put in.
+**The full swing-up also matches MATLAB.** It takes 2.261, 5.315, 1.873 and 1.397 s for LQR, PID, fuzzy and NMPC. Section 19 compares all versions of the model.
 
-Swing-up from hanging with the new gains, time to stay within 2 deg (cloud run)
+### Faster versions for the chip
 
-| Version | LQR | PID | Fuzzy | NMPC |
+The normal build copies MATLAB, but its look-ahead before balancing is too slow for the chip. The faster versions take fewer, longer steps over the same 0.4 s.
+
+**All 240 runs from random starts balanced.** Those are 20 starts for each controller with each look-ahead.
+
+Swing-up from 20 random starts near hanging: median time, with the slowest in brackets
+
+| Look-ahead step | LQR | PID | Fuzzy | NMPC |
 |---|---|---|---|---|
-| MATLAB | 2.27 s | 5.32 s | 1.88 s | 1.41 s |
-| C, double precision | 2.27 s | 5.32 s | 1.88 s | 1.41 s |
-| C, single precision | 2.26 s | 5.32 s | 1.87 s | 1.41 s |
-| C, single precision, faster version | 2.26 s | 5.32 s | 1.72 s | 1.41 s |
+| 2 ms, normal | 2.03 s (2.54) | 5.23 s (5.58) | 1.81 s (2.55) | 1.38 s (1.75) |
+| 5 ms | 2.00 s (2.53) | 5.22 s (5.53) | 1.81 s (2.50) | 1.40 s (1.75) |
+| 10 ms, fast | 2.16 s (6.92) | 5.30 s (8.11) | 1.81 s (2.25) | 1.45 s (1.96) |
 
-The single-precision runs start from a slightly different angle, because $`\pi`$ is rounded. From that start, the MATLAB code run in Octave gives the same times to within 0.01 s.
+- **The fast look-ahead makes the slowest LQR and PID runs longer.** They sometimes switch to balance too early, fall back to swing-up and try again.
+- **Fuzzy does not copy MATLAB with the fast look-ahead.** From hanging it switches at another moment and settles in 1.716 s, 0.16 s sooner than MATLAB. Its test limit is therefore 0.2 s instead of 0.05 s.
+- **NMPC also works with one optimizer step instead of three.** It balanced from all 20 starts, with a median of 1.71 s and a slowest run of 2.19 s. It recovers from a push on link 2 in 0.77 s with either setting.
 
 ### On the emulated chip
 
-The chip is the STM32F407 from section 11, emulated in Renode. Recorded states go in over an emulated serial port, and the torques come back.
+The chip is the STM32F407 from section 11, emulated in Renode. Recorded states go in, and the torques come back.
 
-**Emulator tests. The error is against the same C code on a computer:**
+Emulator tests (cloud run). The difference is against the same C code on a computer.
 
-| Test | Controllers | Passed | Largest error, cloud | Largest error, Joyce's Mac |
-|---|---|---|---|---|
-| Serial replay | All four | 42 of 42 | 0.0014 N·m | 0.022 N·m |
-| 1 kHz timer | LQR, PID, fuzzy | 36 of 36 | 6e-7 N·m | 8e-7 N·m |
+| Test | Controllers | Passed | Largest difference |
+|---|---|---|---|
+| Over the serial port | All four | 42 of 42 | 0.0037 N·m |
+| 1 kHz timer, fast look-ahead | LQR, PID, fuzzy | 36 of 36 | 7.2e-7 N·m |
 
 ### Is it fast enough?
 
@@ -1757,32 +1764,59 @@ At 168 MHz, the chip has 168,000 clock cycles for each 1 ms step. The emulator c
 
 **Emulated instructions for the slowest parts:**
 
-| Work | First version | Faster version | Available |
+| Work | Normal version | Faster version | Available |
 |---|---|---|---|
 | Look-ahead before balancing | 275,000 to 384,000 | 56,000 to 78,000 | 168,000 in 1 ms |
 | One NMPC solve | 4.86 million | 1.39 million | 1.68 million in 10 ms |
 
-- **LQR, PID and fuzzy fit in 1 ms** with the faster look-ahead, by this count.
+- **LQR, PID and fuzzy fit in 1 ms** with the fast look-ahead, by this count.
 - **NMPC does not fit in one 1 ms step.** One solve takes about 8 times too many instructions, so it was left out of the timer test. It would need to be spread over the 10 ms between plans, which leaves little room to spare.
-- **The faster NMPC takes one optimizer step instead of three.** It still balanced from all 20 random starts and recovered from the push in 0.754 s.
-- **The faster versions are optional settings.** The normal build still copies MATLAB. With them, fuzzy settles 0.16 s earlier in the table above, so they are not an exact copy.
 
 ### What was not tested
 
 - Recorded states were sent to the emulated chip. It did not control a moving arm in a closed loop.
 - There is no code for the encoders, the motor driver or the emergency stop. The outline does not ask for it.
 
-## 19. What is still open
+## 19. The same test in every version
 
-**Sections 9 and 16 to 20 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
+**Every version of the model gives the same swing-up.** One test starts the arm hanging and runs each controller for 10 s, with the default gains, in every version made in this project. Against MATLAB from the same start, the largest difference in time to stay within 2 deg is 0.006 s. The limit is 0.05 s, which is a test choice.
+
+**Swing-up from hanging, time to stay within 2 deg:**
+
+| Version | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| MATLAB | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| Simulink | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| Simscape | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| MuJoCo | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| C, double precision | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| MATLAB, rounded start | 2.261 s | 5.315 s | 1.873 s | 1.403 s |
+| C, single precision | 2.261 s | 5.315 s | 1.873 s | 1.397 s |
+| C, fast chip settings | 2.261 s | 5.315 s | 1.716 s | 1.409 s |
+
+![Angle of link 1 in every version](../results/versions.png)
+
+*Angle of link 1 in every version. The lines lie on top of each other. The learned controller was run in MATLAB and MuJoCo only.*
+
+- **The rounded start explains the small shift in single precision.** Rounding puts the hanging angle slightly past straight down, so the first push goes the other way. The single-precision C code is therefore compared with MATLAB from the same rounded start.
+- **The angles agree too.** In the first second they differ by at most 0.0019 rad.
+- **The fast chip settings are not counted in those limits.** With them, fuzzy settles 0.157 s earlier, because the shorter look-ahead makes it swing up differently.
+- **The learned controller also agrees.** Its three trainings take 0.983, 1.020 and 0.967 s in both MATLAB and MuJoCo.
+
+**Where the numbers come from.** MuJoCo ran on a cloud computer. Everything else ran on Wesley's Mac on December 29, 2026, with MATLAB R2026b.
+
+**This does not show how a real arm would behave.** Simulink and Simscape run the MATLAB controllers, and MuJoCo runs the C ones. All versions use the same assumed masses, friction and torque limit. The test checks the arm models and the translation to C.
+
+## 20. What is still open
+
+**Sections 16 to 20 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
-| 9 | Put the new gains into the C code and run its tests again. The code itself is done | Joyce |
 | 16 | One-page poster and slides | Wesley |
-| 17 | This report: add the GitHub test of the new model and the final C code tests | Wesley |
-| 18 | Final check: run the same test in every version of the model, run everything from a fresh download, and tag version 1.0 on GitHub | Wesley |
+| 17 | This report: add the GitHub test of the new model | Wesley |
+| 18 | Final check: run everything from a fresh download, and tag version 1.0 on GitHub | Wesley |
 | 19 | Launch video | Wesley |
 | 20 | Publish: the portfolio page with the video and final write-up, and a LinkedIn post | Wesley |
 
@@ -1821,6 +1855,8 @@ Run the first group from `matlab/`, the second from `simulink/`, and `compare_rl
 | `rerun_all` | All of these in one go, about 2 to 3 hours | None |
 | `run_all_checks` | The three main checks at once | 21 |
 | `check_app` | The app against the scripts | 8 |
+| `firmware/matlab/check_section9.m` | All computer tests of the C code | 6 |
+| `versions/check_versions.m` | The same swing-up in every version | 1 |
 | `test_simulink_plant` | Simulink plant against `ode45` | 3 |
 | `test_closed_loop` | Swing-up and balance in Simulink | 4 |
 | `test_lqr_simulink` | LQR tests in Simulink | 2 |
@@ -1940,3 +1976,5 @@ Eight older clips in the same folder still show the arm before the change: `swin
 | December 29, 2026 | New elbow friction and gentler swing-up, with every result run again. Added the tuned gains, the controller constants, and the learned controller in the realistic tests |
 | December 29, 2026 | Controllers in C and on the emulated chip, and the MuJoCo runs repeated with that code |
 | December 29, 2026 | The main checks passed in MATLAB with the new model |
+| December 29, 2026 | The same swing-up in MATLAB, Simulink, Simscape, MuJoCo and C |
+| December 29, 2026 | C code tests with the new gains, from Wesley's MATLAB |

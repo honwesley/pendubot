@@ -75,8 +75,8 @@ if exist('sim', 'file') || exist('sim', 'builtin')
             if v == 2, set_param(models{v}, 'SimMechanicsOpenEditorOnUpdate', 'off'); end
             for i = 1:4
                 ck = c;  ck.kind = kinds{i};    % the models read these from the base workspace
-                set = {'p', p; 'c', ck; 'x0', p.x0_hang; 'd2', 0; 'motorOn', 1};
-                for k = 1:size(set, 1), assignin('base', set{k,1}, set{k,2}); end
+                vals = {'p', p; 'c', ck; 'x0', p.x0_hang; 'd2', 0; 'motorOn', 1};
+                for k = 1:size(vals, 1), assignin('base', vals{k,1}, vals{k,2}); end
                 out = sim(models{v}, 'StopTime', num2str(T));
                 x = squeeze(out.x_log.Data);  if size(x, 1) ~= 4, x = x.'; end
                 R{i,v+1} = pack(out.x_log.Time(:).', x, out.tau_log.Data(:).');

@@ -80,6 +80,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 | `matlab/controller_params_tuned.m` | Section 18.1: the tuned gains for each controller |
 | `matlab/compare_tuned.m` | Section 18.1: default and tuned gains on the same tests |
 | `matlab/export_tuned_gains.m` | Section 18.1: writes the tuned gains as four C headers in `firmware/tuned/` |
+| `firmware/matlab/check_section9.m` | Section 9.1: writes the gains to C, builds it and runs all six computer tests |
 | `docs/CONTROLLER_CONSTANTS.md` | Sections 9 and 18.1: every controller constant for the C code |
 | `matlab/animate_pendubot.m` | `animate_pendubot(t, X, tau, p, 'name', events)`: plays a run and saves an MP4. `events` adds captions and is optional |
 | `matlab/animate_compare.m` | `animate_compare(runs, names, p, 'name', speed, events)`: several runs side by side |
@@ -157,7 +158,7 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 7.1 Final videos | Done. All six `final_*.mp4` files are in `results/`, made in Wesley's MATLAB |
 | 7.2 README | Done. Keep it updated after every step |
 | 8 Realistic simulation | Done in Wesley's MATLAB |
-| 9 Embedded code | Done by Joyce with the old constants, except that NMPC is too slow for the chip's 1 ms step. **Left:** run `export_gains` and repeat the tests with the new constants, see "What is left" in 9.1 |
+| 9 Embedded code | Done by Joyce, and repeated with the new constants on 2026-12-29. NMPC is still too slow for the chip's 1 ms step |
 | 10 Electronics | Wesley's part. Done: designed and rule-checked, not built or tested |
 | 11 3D model and stress | Wesley's part. Done. The model and loads ran in Wesley's MATLAB, the finite elements in Python |
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
@@ -166,14 +167,14 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 15 Web demo | Wesley's part. Done: live on the portfolio site |
 | 16 Poster and slides | Wesley's part. Drafts have the results so far. 9 and 14 are still missing |
 | 17 Report | Wesley's part. In `report/`, covers sections 2 to 8 and 10 to 14.3. The remaining results still have to be added |
-| 18 Final check and release | Wesley's part. 18.1 done: tuned gains compared in Wesley's MATLAB. 18.2 to 18.4 are left |
+| 18 Final check and release | Wesley's part. 18.1 and 18.2 are done in Wesley's MATLAB. 18.3 and 18.4 are left |
 | 19 Launch video | Wesley's part. Script draft in `video/SCRIPT.md`. Made after 18 |
 | 20 Publish | Wesley's part. Not started. Always the last step |
 
 **New default model.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default, because link 2 could spin more than 20 turns before. The values are in `params.m` and `controller_params.m`.
 - The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8. They were 6, 4, 80, 8 and 8.
 - **All MATLAB and Simulink results are redone** with `rerun_all`, which took 135 minutes on Wesley's Mac. Commit `c03003b` has the old model and its results.
-- **Still old:** the section 9 results, `firmware/src/pendubot_gains.h` until `export_gains` runs again, the live web demo, and numbers marked reference or older model.
+- **Still old:** the live web demo, and numbers marked reference or older model.
 - **The cost:** swing-up copes worse with an unknown heavy weight on the tip, see 6.3.
 - **In normal swing-ups** from near hanging, link 2 turns at most about 2 times. From fast random starts it can still spin up to 19 times.
 - **To rerun everything:** `rerun_all` in the `matlab` folder. It carries on if a part fails, and skips finished parts if started again. Don't edit code in `matlab/`, `simulink/` or `rl/` while it runs. Check `results/rerun_status.csv` before using any number, because a failed part can leave old files behind.
@@ -637,7 +638,7 @@ These videos in `results/` are from the older model, so don't use them as curren
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) has finished section 9, except repeating it with the new constants, and 13.1 to 13.3. Wesley does sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14, 15 and 18.1. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley does sections 16 to 20, and has finished 8, 10, 11, 12, 13.4, 14, 15 and 18.1. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
@@ -880,18 +881,28 @@ Mirrored starts always gave the same result, as they should. The percentages dep
 ### 9.1 Controller in C
 The controller in plain C, as it would run on a microcontroller, tested against MATLAB.
 
-**Done by Joyce (`bdc0f6e`), with the old constants. Repeat it with the new ones.** `firmware/README.md` lists the files and build commands. Joyce ran the checks in MATLAB on a Mac. The numbers here come from a separate rerun in the cloud with gcc and Octave, not MATLAB, and it also passed.
+**Done.** Joyce wrote the C code (`bdc0f6e`). The tests were repeated with the new default gains in Wesley's MATLAB on 2026-12-29, and all six passed. The full output is in `results/section9_checks.txt`, and every table is in [`firmware/README.md`](firmware/README.md).
 
-| Check, old constants | Result |
+To run them again, in MATLAB from `firmware/matlab`:
+```matlab
+check_section9
+```
+It writes the default gains to C (`export_gains`), builds the programs, makes the reference torques and runs all six tests. It needs a C compiler and Python 3. Run it after any change to `params.m` or `controller_params.m`.
+
+| Check, Wesley's MATLAB | Result |
 |---|---|
-| C against MATLAB code, one step, `float`, 1000 random states each | Largest error 4.8e-6 (LQR), 6.4e-6 (PID) and 4.3e-6 N·m (fuzzy) |
-| The same for NMPC, 240 states | 0.017 N·m, limit 0.03, because rounding shifts its optimizer |
-| Swing-up from hanging | All four controllers work |
-| Random swing-ups with the faster look-ahead | 240 of 240 |
-| Random swing-ups with one-step NMPC | 20 of 20 |
-| NMPC push recovery | 0.754 s |
+| C against MATLAB code, one step, `float`, 1000 random states each | Largest difference 2.3e-6 (LQR), 3.6e-6 (PID) and 4.0e-6 N·m (fuzzy) |
+| The same for NMPC, 240 states | 0.014 N·m |
+| Swing-up from hanging, `float` | 2.261 (LQR), 5.315 (PID), 1.873 (fuzzy) and 1.397 s (NMPC) |
+| Random starts near hanging, three look-aheads | 240 of 240 balanced |
+| NMPC with three optimizer steps and with one | 40 of 40 balanced |
+| NMPC push recovery | 2 of 2, 0.77 s |
 
-**First look with the new gains**, from another cloud run (gcc and Octave, not MATLAB), with the gains exported there: the `double` code gives exactly the MATLAB swing-up times, 2.271, 5.320, 1.876 and 1.412 s for LQR, PID, fuzzy and NMPC. The official tests still have to be repeated.
+**Two tests have looser limits, for these reasons:**
+- **Fuzzy with the fast look-ahead: 0.2 s instead of 0.05 s.** It switches to balance at a different moment and settles 0.16 s sooner than MATLAB (1.716 s).
+- **NMPC in `float`: 97% of states within 0.03 N·m, not all of them.** Near some states, a tiny change makes its optimizer pick a different plan. This also happens in `double`, so it is not a translation mistake. All 240 states passed in MATLAB, but in a cloud test of 20,000 states 0.6% were over, by up to 1.8 N·m.
+
+**The fast look-ahead has a cost.** The slowest LQR random start takes 6.92 s instead of 2.54 s, and the slowest PID one 8.11 s instead of 5.58 s. They sometimes switch to balance too early, fall back to swing-up and try again. All of them still balance.
 
 **Main files:** `src/pendubot_control.c` has the controllers. In `matlab/`, `check_c_controllers.m`, `check_c_swingup.m`, `check_fast_swingup.m`, `check_fast_random_starts.m` and `check_nmpc_iterations.m` are the tests, and `host/check_push.py` is the push test.
 
@@ -899,7 +910,7 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 
 **Controller constants: [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md).** It lists every constant by its C name, next to the MATLAB name, with the tuned and the default value. **The values are final** since 2026-12-29 (18.1). What to know:
 - **Don't type them in by hand.** The four headers are already in `firmware/tuned/`, written by `export_tuned_gains` in Wesley's MATLAB: `pendubot_gains_lqr.h`, `pendubot_gains_pid.h`, `pendubot_gains_fuzzy.h` and `pendubot_gains_nmpc.h`.
-- **`export_gains` writes the default gains**, not the tuned ones, to `firmware/src/pendubot_gains.h`. The header there now is from before the friction and swing-up change, so run it again.
+- **`export_gains` writes the default gains**, not the tuned ones, to `firmware/src/pendubot_gains.h`. `check_section9` runs it for you.
 - **One header per controller.** `PB_K`, `PB_P`, `PB_CHOLP`, `PB_Q`, `PB_R`, `PB_VCATCH` and `PB_VLOSE` now differ between controllers. To build one controller, copy its header over `src/pendubot_gains.h`. To switch controllers while running, the C code needs one set per controller, picked by `s->kind`.
 - **No control law changed**, and the names are the same as in `pendubot_gains.h`.
 - **NMPC:** `PB_K` was searched for directly. It is not the LQR gain for its Q and R, so don't recompute it.
@@ -907,13 +918,6 @@ The controller in plain C, as it would run on a microcontroller, tested against 
 - **`PB_B2` is 0.0014 instead of 0.** This elbow friction is an assumption, set in `params.m` and used with both sets of gains. When comparing C with MATLAB, use `controller_params_tuned` with the tuned headers and `controller_params` with the default one.
 - Keep gains, friction and masses out of `pendubot_control.c`. If a value has to move to the header, add it to both `export_gains.m` and `export_tuned_gains.m`.
 - If a value changes later, run `export_tuned_gains` again and repeat the checks below. Then build the MuJoCo library again and repeat 13.3 and 13.4.
-
-**What is left**
-1. Run `export_gains` in MATLAB, from `firmware/matlab`. The controller code itself doesn't need to change.
-2. Update the expected times typed into `check_c_swingup.m` and `check_fast_swingup.m`. They are from the old model. The new MATLAB times are 2.27 s for LQR, 5.32 s for PID, 1.88 s for fuzzy and 1.41 s for NMPC. With the new gains, fuzzy with the faster look-ahead settles about 0.16 s sooner than MATLAB, so it misses the 0.05 s limit. That is because the faster look-ahead changes when the arm switches. Give that test its own limit and write the reason next to it.
-3. Run `make_reference.m`, then all the tests in 9.1 and 9.2 again.
-4. Fix `firmware/README.md`. It still says "unfinished draft", and it doesn't say that the `.bin` reference files, the host programs and the swing-up files in `/tmp` must be made first.
-5. If the new header differs from the values in `docs/CONTROLLER_CONSTANTS.md`, rebuild the MuJoCo library and repeat 13.3 and 13.4. They were already run with those values.
 
 **Speed.** The chip has 168,000 clock cycles per 1 ms step. These are emulated instruction counts for a few example states. They are not timing, but a real chip usually needs at least one cycle per instruction.
 
@@ -939,17 +943,19 @@ Do not change the finished MATLAB controllers, because the README results depend
 
 Hardware code, such as timers and pins, goes in separate files so the controller itself runs on any computer. Use the pin table before section 8.
 
-**Done when:** in MATLAB, C and MATLAB torques agree within 1e-4 N·m on 1000 random states for LQR, PID and fuzzy. NMPC needs its own looser limit, stated with the reason. All four C versions must also swing up and balance.
+**Done when:** `check_section9` passes 6 of 6. C and MATLAB torques agree within 1e-4 N·m on 1000 random states for LQR, PID and fuzzy. For NMPC, 97% of 240 states are within 0.03 N·m. All four C versions also swing up and balance.
 
 ### 9.2 C code on a simulated microcontroller
 Needs 9.1. Run the same C code on an emulated STM32F407 with Renode, which is free.
 
-**Done by Joyce, with the old constants. Repeat it with the new ones.** `firmware/emulator_replay/check.py` sends recorded states to the emulated chip and compares the torques with the C code on the computer. A rerun in the cloud with Renode 1.16.1 also passed. The build needs the Arm GNU toolchain (`arm-none-eabi-gcc`).
+**Done.** Joyce wrote it, and it was repeated with the new default gains on 2026-12-29. `firmware/emulator_replay/check.py` sends recorded states to the emulated chip and compares the torques with the C code on the computer. Run it after `check_section9`. It needs Renode and the Arm GNU toolchain (`arm-none-eabi-gcc`).
 
-| Test, old constants | Passed | Largest torque error |
+These numbers are from a cloud run with Renode 1.16.1, not from Wesley's Mac.
+
+| Test | Passed | Largest torque difference |
 |---|---|---|
-| States sent over serial, all four controllers | 42 of 42 | 0.0014 N·m in the cloud, 0.022 N·m on Joyce's Mac |
-| Controller called from a 1 kHz timer, without NMPC | 36 of 36 | 6e-7 N·m in the cloud, 8e-7 N·m on Joyce's Mac |
+| States sent over serial, all four controllers | 42 of 42 | 0.0037 N·m |
+| Controller called from a 1 kHz timer with the fast look-ahead, without NMPC | 36 of 36 | 7.2e-7 N·m |
 
 **Limits:**
 - NMPC is left out of the timer test, because one solve is about 8 times too long for a 1 ms step.
@@ -1133,7 +1139,7 @@ Build the C library again after every change in `firmware/src/`.
 The check also fails when it should: a mass that is wrong by 0.01% is caught.
 
 ### 13.3 Run the controllers in it
-**Done, and repeated on 2026-12-29** with Joyce's finished C code and the new default gains. That run used a gains header made in Python, so repeat it once more if `export_gains` in MATLAB gives different numbers. The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built in `mujoco/README.md`. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
+**Done, and repeated on 2026-12-29** with Joyce's finished C code and the new default gains. That run used a gains header made in Python. The one MATLAB wrote later has the same gains. The scripts call `firmware/src/pendubot_control.c` through `ctypes`, using the library built in `mujoco/README.md`. `mujoco/libpendubot.so` is in `.gitignore`, because it only works on the kind of computer that built it.
 
 Each 1 ms step reads `x` from `qpos` and `qvel`, gets the torque from the C code, sets `data.ctrl[0]` and calls `mj_step` once. The push is `data.qfrc_applied[1] = 0.05` for 0.1 s, the same joint 2 torque as in `run_case.m`.
 
@@ -1403,7 +1409,21 @@ The steps, for a later tuning:
 **Done when:** one table shows the default and tuned results for all four controllers, with the tuning goal, the starts and the effort described next to it.
 
 ### 18.2 Same test in every version
-**Scripts written, not run in Wesley's MATLAB yet.** `check_versions` in `versions/` runs every version and saves `versions.csv`, `versions.png` and `versions_log.txt` in `results/`. It calls `run_mujoco.py` for the MuJoCo part, or uses the saved MuJoCo results if Python doesn't have the packages. It makes its own temporary C gains from the MATLAB values, so it doesn't have to wait for `export_gains`.
+**Done in Wesley's MATLAB.** `check_versions` in `versions/` runs every version and saves `versions.csv`, `versions.png` and `versions_log.txt` in `results/`. It makes its own temporary C gains from the MATLAB values, so it doesn't change `firmware/`. It uses the saved MuJoCo results if Python doesn't have the packages.
+
+Swing-up from hanging, time to stay within 2 deg:
+
+| Version | LQR | PID | Fuzzy | NMPC |
+|---|---|---|---|---|
+| MATLAB, Simulink, Simscape, MuJoCo and C in `double`, all the same | 2.271 s | 5.320 s | 1.876 s | 1.412 s |
+| MATLAB from the rounded start `double(single(pi))` | 2.261 s | 5.315 s | 1.873 s | 1.403 s |
+| C in `float`, compared with the row above | 2.261 s | 5.315 s | 1.873 s | 1.397 s |
+| C in `float` with the faster chip settings, not judged | 2.261 s | 5.315 s | 1.716 s | 1.409 s |
+
+- The learned controller takes 0.983, 1.020 and 0.967 s (seeds 1 to 3), the same in MATLAB and MuJoCo.
+- Across the 23 runs compared, the largest difference is 0.006 s. The limit is 0.05 s.
+- MuJoCo ran in the cloud, the rest on Wesley's Mac.
+- `versions.png` shows `q1` for MATLAB, Simulink, Simscape, MuJoCo and C in `double` on top of each other.
 
 What it has to cover:
 1. Run the hanging swing-up with LQR for 10 s in MATLAB, Simulink, Simscape, MuJoCo and the C code. Use the same start, masses and 1 ms step.

@@ -6,10 +6,10 @@ Simulation and modeling only. Nothing gets built or bought.
 
 **New since 2026-12-29:** the model has elbow friction and a gentler swing-up. All MATLAB results are redone. MuJoCo is redone too.
 
-**Done:** sections 2 to 8, 10 to 15 and 18.1. 9 is done with the old constants. **Left:** repeat 9 with the new ones, 16, 17, 18.2 to 18.4, 19 and 20.
+**Done:** sections 2 to 15, 18.1 and 18.2. **Left:** 16, 17, 18.3, 18.4, 19 and 20.
 
 **Who does what now**
-- **Joyce:** repeat 9 with the new constants. If you haven't done section 1 on your computer yet, do that first.
+- **Joyce:** all your sections are done. If you haven't done section 1 on your computer yet, do that.
 - **Wesley:** 16 to 20
 
 **1. Set up**
@@ -60,7 +60,7 @@ Sections 8 to 13 are all required and all done on a computer.
 **9. Embedded code** (Joyce)
 - ✅ 9.1 Controller in C, tested against MATLAB
 - ✅ 9.2 C code on a simulated microcontroller
-- **Left:** Joyce's results used the old constants. Run `export_gains`, then repeat the tests. Steps are in `HANDOFF.md` 9.1
+- **To repeat the tests:** run `check_section9` in `firmware/matlab`. NMPC is still too slow for the chip's 1 ms step.
 - **Constants:** all in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md). Final. The C headers, one per controller, are in `firmware/tuned/`.
 
 **10. Electronics** (Wesley)
@@ -104,7 +104,7 @@ Sections 8 to 13 are all required and all done on a computer.
 
 **18. Final check and release** (Wesley)
 - ✅ 18.1 Tune the controllers and rerun the comparison
-- 18.2 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
+- ✅ 18.2 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
 - 18.3 Run everything from a fresh download
 - 18.4 Tag version 1.0 on GitHub
 

@@ -2,7 +2,7 @@ clear;
 clc;
 
 names = {'LQR', 'PID', 'Fuzzy', 'NMPC'};
-reference = [2.28, 5.39, 1.32, 2.01];
+reference = [2.27, 5.32, 1.88, 1.41];      % MATLAB swing-up times, main README
 
 tolerance = 0.05;
 angleLimit = deg2rad(2);
