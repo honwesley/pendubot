@@ -11,17 +11,15 @@ Simulation and modeling only. Nothing gets built or bought.
 - Everything ran from a fresh download: 23 of 23 scripts passed.
 - The poster, slides, report and launch video are made.
 
-**Done:** 2 to 14, 16, 17.1, 17.2, 18.1 to 18.3 and 19.
+**Done:** 2 to 14 and 16 to 19. This is version 1.0.
 
-**Left**
+**Left** (Wesley, later)
 - **15:** put the new web demo on the live site
-- **17.3:** Wesley reads the report
-- **18.4:** tag version 1.0
 - **20.1:** add the launch video and final write-up to the portfolio
 
 **Who does what now**
 - **Joyce:** all your sections are done. If you haven't done section 1 on your computer yet, do that.
-- **Wesley:** the four things under "Left"
+- **Wesley:** the two things under "Left"
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -112,13 +110,13 @@ Sections 8 to 13 are all required and all done on a computer.
 **17. Report** (Wesley, [PDF](report/REPORT.pdf))
 - ✅ 17.1 Add the results from 9, 14.4, 18.1 to 18.3 and the rerun
 - ✅ 17.2 Update the summary, limits and open items
-- 17.3 Final read-through and PDF. The PDF is made, only Wesley's read-through is left.
+- ✅ 17.3 Final read-through and PDF
 
 **18. Final check and release** (Wesley)
 - ✅ 18.1 Tune the controllers and rerun the comparison, with the faster gains
 - ✅ 18.2 Same test in MATLAB, Simulink, Simscape, MuJoCo and C
 - ✅ 18.3 Run everything from a fresh download
-- 18.4 Tag version 1.0 on GitHub
+- ✅ 18.4 Tag version 1.0 on GitHub (`v1.0`)
 
 **19. Launch video** (Wesley)
 - ✅ 19.1 Script and shot list (`video/SCRIPT.md`)

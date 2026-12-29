@@ -166,8 +166,8 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 14 Reinforcement learning controller | Wesley's part. Done, in ideal and realistic conditions, in Wesley's MATLAB |
 | 15 Web demo | Wesley's part. Live on the portfolio site with the older model. The new version is ready in `web/`, but it is not confirmed live yet |
 | 16 Poster and slides | Wesley's part. Done, with the final results. Slides 23 and 24 get a small update once the new web demo is live |
-| 17 Report | Wesley's part. 17.1 and 17.2 are done and the PDF is made. Only Wesley's read-through (17.3) is left |
-| 18 Final check and release | Wesley's part. 18.1 to 18.3 are done in Wesley's MATLAB, 18.1 with the faster tuned gains. 18.4 is left |
+| 17 Report | Wesley's part. Done. Wesley read it and approved it on 2026-12-29 |
+| 18 Final check and release | Wesley's part. Done. 18.1 to 18.3 ran in Wesley's MATLAB, 18.1 with the faster tuned gains. 18.4 is the tag `v1.0` |
 | 19 Launch video | Wesley's part. Done: a 15 second video, on Wesley's Mac |
 | 20 Publish | Wesley's part. Only 20.1, the portfolio, and it is still left. Always the last step |
 
@@ -638,7 +638,7 @@ These videos in `results/` are from the older model, so don't use them as curren
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4, 14, 16, 17.1, 17.2, 18.1 to 18.3 and 19. Wesley still has the new web demo install (15.2), reading the report (17.3), the version tag (18.4) and the portfolio (20.1). Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4, 14 and 16 to 19. Wesley still has the new web demo install (15.2) and the portfolio (20.1), and does them later. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
@@ -1334,15 +1334,13 @@ If a result changes, update both:
 **Done.** If a result changes later, update the summary, "What is still open", the file guide and the update log too. Use only numbers from finished runs, and say if they came from MATLAB, Python, the C code or the emulated chip.
 
 ### 17.3 Final read-through and PDF
-**The PDF is made. Only Wesley's read-through is left.** After any change, rebuild the PDF and look at every page for cut-off tables, missing figures and broken references.
-
-**Done when:** Wesley has read it and approves it.
+**Done.** Wesley read the report and approved it on 2026-12-29. After any change, rebuild the PDF and look at every page for cut-off tables, missing figures and broken references.
 
 ---
 
 ## 18. Final check and release
 
-18.1 to 18.3 are done. If a gain or result changes, update the poster, slides and report too.
+All done. If a gain or result changes, update the poster, slides and report too.
 
 ### 18.1 Tune the controllers and rerun the comparison
 **Done in Wesley's MATLAB** with `compare_tuned`, about 35 minutes. Wesley wanted every controller to settle as fast as possible, so on 2026-12-29 these faster gains replaced an earlier tuned set. The default gains did not change. Default to tuned:
@@ -1442,10 +1440,10 @@ What it has to cover:
 - The long section 8 tests were not repeated from the download. They passed in `rerun_all`. `check_fresh_download('long')` runs them, about 3 hours or more.
 - The tuned set from 18.1 was not part of it.
 
-If a script or a default gain changes before v1.0, push it and run `check_fresh_download` again.
+After this test, only the tuned set, its scripts, the videos and the documents changed before v1.0. The model and the default gains did not. If a script or a default gain changes later, push it and run `check_fresh_download` again.
 
 ### 18.4 Tag version 1.0
-Only after 18.1 to 18.3 are done and everything is pushed to `main`. There is no license file, because Wesley decided on 2026-12-29 that none is needed. The user runs:
+**Done.** Version 1.0 is the tag `v1.0`, on the commit that added this line. There is no license file, because Wesley decided on 2026-12-29 that none is needed. The commands, run by Wesley after pushing everything to `main`:
 
 ```bash
 git checkout main
@@ -1453,9 +1451,7 @@ git pull
 git tag -a v1.0 -m "Pendubot simulation 1.0"
 git push origin v1.0
 ```
-Then make a release from the tag on GitHub, with a short summary, the report PDF and `results/final_compare.mp4`.
-
-**Done when:** v1.0 is on GitHub and a fresh download of it passes `quick_check`.
+The web demo install (15.2) and the portfolio (20.1) come after this version. Don't move the tag for them. If a new version is needed later, use a new tag such as `v1.1`.
 
 ---
 

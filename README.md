@@ -42,9 +42,9 @@ All videos are simulations with assumed masses, friction and torque limit.
 | Web demo | [Try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The version with the new friction and swing-up is ready in `web/`. The live page may still show the older model |
 | Poster and slides | Done: [poster](poster/Pendubot_poster.pdf) and [slides](slides/Pendubot_slides.pdf) |
 | Reinforcement learning controller | Done, in ideal and realistic conditions |
-| [Report](report/REPORT.pdf) | Written, with all results. A final read-through is left |
+| [Report](report/REPORT.pdf) | Done, with all results |
 | Controller tuning | Done, see the tuned gains in the results |
-| Final check and version 1.0 | Check done: 23 of 23 scripts passed from a fresh download, in MATLAB on the same Mac. The version 1.0 tag is left |
+| Final check and version 1.0 | Check done: 23 of 23 scripts passed from a fresh download, in MATLAB on the same Mac. This is version 1.0, tag `v1.0` |
 | Launch video | Done, 15 seconds. It goes on the portfolio next, the last step |
 
 ## Assumptions

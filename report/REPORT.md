@@ -1831,16 +1831,13 @@ At 168 MHz, the chip has 168,000 clock cycles for each 1 ms step. The emulator c
 
 ## 20. What is still open
 
-**Sections 16 to 20 of [the outline](../OUTLINE.md) are the remaining work.** All of it stays on the computer. The web demo, outline section 15, is finished and [live on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
+**This report describes version 1.0.** Sections 16 to 19 of [the outline](../OUTLINE.md) are done: the poster, the slides, this report, the final checks and the launch video. What is left stays on the computer and comes later. The [web demo on the portfolio site](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html) may still show the older model until the new version is installed.
 
 | Outline section | Work | Who |
 |---|---|---|
 | 2.3 | Optional: rerun with the CAD draft masses, to see how much they matter | Not assigned |
-| 16 | One-page poster and slides | Wesley |
-| 17 | This report: final read-through | Wesley |
-| 18 | Final check: tag version 1.0 on GitHub | Wesley |
-| 19 | Launch video, 15 s, for the portfolio | Wesley |
-| 20 | Publish: the portfolio page with the video and final write-up | Wesley |
+| 15 | Put the new web demo, ready in `web/`, on the portfolio site | Wesley |
+| 20.1 | Portfolio page with the video and the final write-up | Wesley |
 
 ## A. Files and how to run them
 
