@@ -3034,3 +3034,28 @@ for j = 1:3
 end
 c.kind = 'lqr';  x0 = p.x0_balance;  d2 = 0;              % back to the defaults
 ```
+
+
+## Section 9 completion update
+
+Completed simulation and emulator validation:
+- MATLAB gain export and C controller comparison.
+- All eight host comparison tests passed on macOS.
+- All four nominal closed-loop swing-up tests passed.
+- All 240 randomized look-ahead simulations passed.
+- NMPC prefix reuse and reduced-iteration optimization.
+- NMPC capture workload reduced by approximately 71.9%.
+- One-iteration NMPC passed 20/20 randomized starts.
+- NMPC disturbance recovery: 0.754 s for both versions.
+- UART replay: 42/42 frames passed.
+- Timer replay: 36/36 frames passed.
+- Maximum serial torque error: 0.021939516 Nm.
+- Maximum timer torque error: 8.3446503e-7 Nm.
+- Maximum timer emulated count: 80472.
+- Serial validation uses -ffp-contract=off.
+
+Remaining limitations:
+- NMPC excluded from synchronous 1 kHz timer execution.
+- Emulator counts are not physical hardware cycle measurements.
+- Continuous real-time control, physical motor and encoder
+  integration, and hardware timing remain unverified.

@@ -17,9 +17,30 @@
 #define SQRT sqrtf
 #endif
 
+/* Configurable balance prediction timestep. */
+#if defined(PB_MEDIUM_LOOKAHEAD)
+#define LOOKAHEAD_H      PB_NUM(0.005)
+#define LOOKAHEAD_STEPS  80
+#define LOOKAHEAD_PID_DT LOOKAHEAD_H
+#elif defined(PB_FAST_LOOKAHEAD)
+#define LOOKAHEAD_H      PB_NUM(0.01)
+#define LOOKAHEAD_STEPS  40
+#define LOOKAHEAD_PID_DT LOOKAHEAD_H
+#else
+#define LOOKAHEAD_H      PB_PREDICT_H
+#define LOOKAHEAD_STEPS  PB_PREDICT_STEPS
+#define LOOKAHEAD_PID_DT PB_TS
+#endif
+
+/* Optional reduced-iteration NMPC optimizer. */
+#ifdef PB_NMPC_ONE_ITER
+#undef PB_NMPC_ITERS
+#define PB_NMPC_ITERS 1
+#endif
+
 #define NB     PB_NMPC_BLOCKS
-#define NLINE  5                                 /* line-search step sizes */
-#define NRES   (5*NB*PB_NMPC_PER + 4)            /* residuals per plan */
+#define NLINE  5
+#define NRES   (5*NB*PB_NMPC_PER + 4)
 
 static const pb_real K[4]     = PB_K;
 static const pb_real P[4][4]  = PB_P;
@@ -143,34 +164,90 @@ static pb_real fuzzy(const pb_real z[4])
 }
 
 /* nmpc_predict.m for one plan. r may be NULL. Returns the cost J. */
-static pb_real nmpc_predict(const pb_real z[4], const pb_real v[NB], pb_real *r, pb_real base[NB])
+static pb_real nmpc_predict_from(
+    const pb_real z[4],
+    const pb_real v[NB],
+    pb_real *r,
+    pb_real base[NB],
+    int start,
+    pb_real (*prefix)[4])
 {
     pb_real x[4], e[4], J = 0, t;
+
     pb_real wq[4], wr = SQRT(PB_NMPC_H*PB_R);
-    int n = 0;
+
+    int n = 5 * start * PB_NMPC_PER;
+
     memcpy(x, z, sizeof x);
-    for (int i = 0; i < 4; i++) wq[i] = SQRT(PB_NMPC_H*Qd[i]);
-    for (int b = 0; b < NB; b++) {
+
+    for (int i = 0; i < 4; i++)
+        wq[i] = SQRT(PB_NMPC_H*Qd[i]);
+
+    for (int b = start; b < NB; b++) {
+
+        if (prefix)
+            memcpy(prefix[b], x, sizeof x);
+
         base[b] = 0;
+
         for (int j = 0; j < PB_NMPC_PER; j++) {
+
             pb_real ub, u;
+
             wrap_state(x, e);
+
             ub = clamp(lqr(e), PB_TAU_MAX);
-            u  = clamp(ub + v[b], PB_TAU_MAX);
+
+            u = clamp(ub + v[b], PB_TAU_MAX);
+
             base[b] += ub/PB_NMPC_PER;
-            for (int i = 0; i < 4; i++) { t = wq[i]*e[i];  J += t*t;  if (r) r[n+i] = t; }
-            t = wr*u;  J += t*t;  if (r) r[n+4] = t;
+
+            for (int i = 0; i < 4; i++) {
+                t = wq[i]*e[i];
+                J += t*t;
+
+                if (r)
+                    r[n+i] = t;
+            }
+
+            t = wr*u;
+            J += t*t;
+
+            if (r)
+                r[n+4] = t;
+
             n += 5;
+
             rk4(x, u, PB_NMPC_H);
         }
     }
+
     wrap_state(x, e);
+
     for (int i = 0; i < 4; i++) {
+
         t = 0;
-        for (int j = i; j < 4; j++) t += CH[i][j]*e[j];
-        J += t*t;  if (r) r[n+i] = t;
+
+        for (int j = i; j < 4; j++)
+            t += CH[i][j]*e[j];
+
+        J += t*t;
+
+        if (r)
+            r[n+i] = t;
     }
+
     return J;
+}
+
+static pb_real nmpc_predict(
+    const pb_real z[4],
+    const pb_real v[NB],
+    pb_real *r,
+    pb_real base[NB])
+{
+    return nmpc_predict_from(
+        z, v, r, base, 0, NULL);
 }
 
 /* Solve A*y = b for symmetric positive definite A, by Cholesky. Overwrites both. */
@@ -204,17 +281,47 @@ static void nmpc_solve(const pb_real z[4], pb_real v[NB])
     const pb_real zero[NB] = { 0 };
     int i, j, k, it;
 
+#ifdef PB_NMPC_REUSE_PREFIX
+    pb_real prefix[NB][4];
+#endif
+
     J  = nmpc_predict(z, v, NULL, tmp);
     if (nmpc_predict(z, zero, NULL, tmp) < J)            /* the old plan against plain LQR */
         memcpy(v, zero, sizeof zero);
     for (it = 0; it < PB_NMPC_ITERS; it++) {
+
+#ifdef PB_NMPC_REUSE_PREFIX
+        Jv = nmpc_predict_from(
+            z, v, r, base, 0, prefix);
+#else
         Jv = nmpc_predict(z, v, r, base);
+#endif
+
         for (i = 0; i < NB; i++) {                       /* numerical Jacobian */
             pb_real e = base[i] + v[i] >= 0 ? PB_NUM(-0.01) : PB_NUM(0.01);
             memcpy(w, v, sizeof w);
             w[i] += e;
+#ifdef PB_NMPC_REUSE_PREFIX
+
+            int first = 5 * i * PB_NMPC_PER;
+
+            nmpc_predict_from(
+                prefix[i], w, G[i], tmp, i, NULL);
+
+            for (k = 0; k < first; k++)
+                G[i][k] = 0;
+
+            for (k = first; k < NRES; k++)
+                G[i][k] = (G[i][k] - r[k])/e;
+
+#else
+
             nmpc_predict(z, w, G[i], tmp);
-            for (k = 0; k < NRES; k++) G[i][k] = (G[i][k] - r[k])/e;
+
+            for (k = 0; k < NRES; k++)
+                G[i][k] = (G[i][k] - r[k])/e;
+
+#endif
         }
         tr = 0;
         for (i = 0; i < NB; i++) {
@@ -242,12 +349,13 @@ static void nmpc_solve(const pb_real z[4], pb_real v[NB])
 }
 
 /* balance_torque.m. z has wrapped angles. The result is not limited yet. */
-static pb_real balance(const pb_real z[4], pendubot_state *s)
+static pb_real balance(const pb_real z[4], pendubot_state *s,
+                       pb_real dt)
 {
     switch (s->kind) {
     case PB_PID: {
         pb_real a2 = z[0] + z[1], w2 = z[2] + z[3];      /* link 2 ABSOLUTE angle and rate */
-        s->integral = clamp(s->integral + z[0]*PB_TS, PB_NUM(0.5));
+        s->integral = clamp(s->integral + z[0]*dt, PB_NUM(0.5));
         return PB_PID_KP1*z[0] + PB_PID_KD1*z[2] + PB_PID_KP2*a2 + PB_PID_KD2*w2
              + PB_PID_KI1*s->integral;
     }
@@ -277,13 +385,20 @@ static int can_balance(const pb_real z[4], pendubot_kind kind)
 {
     pendubot_state s;
     pb_real x[4], e[4], V0 = cost_to_go(z);
-    pendubot_init(&s, kind == PB_NMPC ? PB_LQR : kind);  /* NMPC would be too slow here */
+
+    pendubot_init(&s, kind == PB_NMPC ? PB_LQR : kind);
     memcpy(x, z, sizeof x);
-    for (int k = 0; k < PB_PREDICT_STEPS; k++) {
+
+    for (int k = 0; k < LOOKAHEAD_STEPS; k++) {
         wrap_state(x, e);
-        if (cost_to_go(e) > PB_VLOSE) return 0;
-        rk4(x, clamp(balance(e, &s), PB_TAU_MAX), PB_PREDICT_H);
+
+        if (cost_to_go(e) > PB_VLOSE)
+            return 0;
+
+        rk4(x, clamp(balance(e, &s, LOOKAHEAD_PID_DT), PB_TAU_MAX),
+            LOOKAHEAD_H);
     }
+
     wrap_state(x, e);
     return cost_to_go(e) <= V0;
 }
@@ -307,5 +422,8 @@ pb_real pendubot_step(const pb_real x[4], pendubot_state *s)
     } else if (s->mode == 1 && V > PB_VLOSE) {
         s->mode = 0;
     }
-    return clamp(s->mode == 1 ? balance(z, s) : swingup(x), PB_TAU_MAX);
+    return clamp(
+        s->mode == 1 ? balance(z, s, PB_TS) : swingup(x),
+        PB_TAU_MAX
+    );
 }

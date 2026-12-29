@@ -1,0 +1,14 @@
+
+/host/pendubot_fast
+
+/host/pendubot_medium
+
+/host/pendubot_nmpc_one_iter
+
+/host/pendubot_nmpc_reuse
+
+/emulator_smoke_test/out.txt.*
+
+/matlab/fast_random_results.mat
+
+/matlab/nmpc_iteration_results.mat
