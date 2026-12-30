@@ -39,13 +39,13 @@ All videos are simulations with assumed masses, friction and torque limit.
 | 3D model in Simscape Multibody | Done, matches the equations |
 | Stress check of link 1 | Done, about 1/30 of the yield strength |
 | C code | Done: written and checked, also on an emulated microcontroller. NMPC is too slow for the chip's 1 ms step. The tuned constants are in [`docs/CONTROLLER_CONSTANTS.md`](docs/CONTROLLER_CONSTANTS.md), final since 2026-12-29 |
-| Web demo | [Try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The version with the new friction and swing-up is ready in `web/`. The live page may still show the older model |
+| Web demo | [Try it in your browser](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). It has the new friction and swing-up. The code is in `web/` |
 | Poster and slides | Done: [poster](poster/Pendubot_poster.pdf) and [slides](slides/Pendubot_slides.pdf) |
 | Reinforcement learning controller | Done, in ideal and realistic conditions |
 | [Report](report/REPORT.pdf) | Done, with all results |
 | Controller tuning | Done, see the tuned gains in the results |
 | Final check and version 1.0 | Check done: 23 of 23 scripts passed from a fresh download, in MATLAB on the same Mac. This is version 1.0, tag `v1.0` |
-| Launch video | Done, 15 seconds. It goes on the portfolio next, the last step |
+| Launch video | Done, 15 seconds, on the [portfolio page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html) |
 
 ## Assumptions
 

@@ -11,15 +11,11 @@ Simulation and modeling only. Nothing gets built or bought.
 - Everything ran from a fresh download: 23 of 23 scripts passed.
 - The poster, slides, report and launch video are made.
 
-**Done:** 2 to 14 and 16 to 19. This is version 1.0.
-
-**Left** (Wesley, later)
-- **15:** put the new web demo on the live site
-- **20.1:** add the launch video and final write-up to the portfolio
+**Done:** 2 to 20. This is version 1.0. Only the optional 2.3 is left.
 
 **Who does what now**
 - **Joyce:** all your sections are done. If you haven't done section 1 on your computer yet, do that.
-- **Wesley:** the two things under "Left"
+- **Wesley:** all your sections are done.
 
 **1. Set up**
 - 1.1 Clone repo, check toolboxes
@@ -101,11 +97,11 @@ Sections 8 to 13 are all required and all done on a computer.
 **15. Web demo** (Wesley, [live here](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html))
 - ✅ 15.1 Match it to the final controllers (`web/`)
 - ✅ 15.2 Test it and publish
-- **Left:** the new version is ready in `web/`. The live site may still show the older model until Wesley installs it.
+- The live site runs the new version, with the new friction and swing-up.
 
 **16. Poster and slides** (Wesley)
 - ✅ 16.1 One-page poster (`poster/`)
-- ✅ 16.2 Slides (`slides/`). Slides 23 and 24 get a small update once the new web demo is live.
+- ✅ 16.2 Slides (`slides/`).
 
 **17. Report** (Wesley, [PDF](report/REPORT.pdf))
 - ✅ 17.1 Add the results from 9, 14.4, 18.1 to 18.3 and the rerun
@@ -123,4 +119,4 @@ Sections 8 to 13 are all required and all done on a computer.
 - ✅ 19.2 Make the video: 15 seconds, for the portfolio. The file is on Wesley's Mac, not on GitHub.
 
 **20. Publish** (Wesley, always last)
-- 20.1 Portfolio: the video and the final write-up
+- ✅ 20.1 Portfolio: the video and the final write-up

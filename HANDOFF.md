@@ -164,17 +164,17 @@ Results already confirmed in Wesley's MATLAB and Simulink R2026b:
 | 12 Tools | Wesley's part. Done: the checks run on GitHub, and the app matches the scripts |
 | 13 MuJoCo simulation | Done, run in the cloud. Joyce did 13.1 to 13.3, Wesley did 13.4. Repeated on 2026-12-29 with the new model and gains |
 | 14 Reinforcement learning controller | Wesley's part. Done, in ideal and realistic conditions, in Wesley's MATLAB |
-| 15 Web demo | Wesley's part. Live on the portfolio site with the older model. The new version is ready in `web/`, but it is not confirmed live yet |
-| 16 Poster and slides | Wesley's part. Done, with the final results. Slides 23 and 24 get a small update once the new web demo is live |
+| 15 Web demo | Wesley's part. Done. The new version is live on the portfolio site |
+| 16 Poster and slides | Wesley's part. Done, with the final results. |
 | 17 Report | Wesley's part. Done. Wesley read it and approved it on 2026-12-29 |
 | 18 Final check and release | Wesley's part. Done. 18.1 to 18.3 ran in Wesley's MATLAB, 18.1 with the faster tuned gains. 18.4 is the tag `v1.0` |
 | 19 Launch video | Wesley's part. Done: a 15 second video, on Wesley's Mac |
-| 20 Publish | Wesley's part. Only 20.1, the portfolio, and it is still left. Always the last step |
+| 20 Publish | Wesley's part. Done. The video and write-up are on the portfolio |
 
 **New default model.** On 2026-12-29 Wesley made elbow friction (`b2` = 0.0014 N·m·s/rad, assumed) and a gentler swing-up the default, because link 2 could spin more than 20 turns before. The values are in `params.m` and `controller_params.m`.
 - The new swing-up gains are `kp` 4, `kd` 1.6, `ke` 4.6, `kx` 3 and `kick` 8. They were 6, 4, 80, 8 and 8.
 - **All MATLAB and Simulink results are redone** with `rerun_all`, which took 135 minutes on Wesley's Mac. Commit `c03003b` has the old model and its results.
-- **Still old:** the live web demo, and numbers marked reference or older model.
+- **Still old:** numbers marked reference or older model.
 - **The cost:** swing-up copes worse with an unknown heavy weight on the tip, see 6.3.
 - **In normal swing-ups** from near hanging, link 2 turns at most about 2 times. From fast random starts it can still spin up to 19 times.
 - **To rerun everything:** `rerun_all` in the `matlab` folder. It carries on if a part fails, and skips finished parts if started again. Don't edit code in `matlab/`, `simulink/` or `rl/` while it runs. Check `results/rerun_status.csv` before using any number, because a failed part can leave old files behind.
@@ -638,7 +638,7 @@ These videos in `results/` are from the older model, so don't use them as curren
 
 ## Before sections 8 to 13
 
-**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4, 14 and 16 to 19. Wesley still has the new web demo install (15.2) and the portfolio (20.1), and does them later. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
+**Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4 and 14 to 20. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
 Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
@@ -1277,7 +1277,7 @@ Files in `results/`: `rl_section8.csv`, `rl_section8_log.txt`, `rl_section8.png`
 
 ## 15. Web demo
 
-**Done, but the live site needs an update.** `web/` has the new friction, swing-up gains and a 30 deg lean. It uses the default gains, not the tuned ones. The new version is not confirmed live yet, so the site may still show the older model until Wesley installs it. The demo is in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
+**Done, and live.** `web/` has the new friction, swing-up gains and a 30 deg lean. It uses the default gains, not the tuned ones. The live site has run this version since 2026-12-29. The demo is in the "Try it" section of [https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). Its code is in `web/`. The site is in a different repo, `honwesley-portfolio`, and is personal, so make changes there only when Wesley asks.
 
 ### 15.1 Match it to the final controllers
 **Done.** `web/pendubot.js` is a JavaScript version of the controllers and the switching rule in `matlab/`. New controls: a push on link 2 (0.05 N·m for 0.1 s), a 30 deg lean, and an extra tip mass of 0, 0.05, 0.1 or 0.2 kg.
@@ -1291,7 +1291,7 @@ node web/tests/check.cjs --all    # also the many-start tests
 - If a controller in `matlab/` changes, change `web/pendubot.js` too and run the check again.
 
 ### 15.2 Test it and publish
-**Done for the older model. Left: install the new version from `web/` and test it again.** Wesley published the older version, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as MATLAB with the older model: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
+**Done.** The new version is live. Its code matches `web/pendubot.js`, and `web/tests/check.cjs` gives the MATLAB times. Before that, Wesley published the older version, and it was tested on the live site at desktop and phone widths. Three tests on the live page gave the same times as MATLAB with the older model: LQR swing-up 2.28 s, LQR push recovery 0.75 s, and NMPC from a 32 deg lean 0.85 s.
 
 If the demo changes, `web/PROMPT.md` has the installation steps for an LLM working in the portfolio repo, and `web/preview.html` shows how it should look. Wesley publishes it.
 
@@ -1309,7 +1309,7 @@ If a result changes, update both:
 **Done.** `poster/Pendubot_poster.pdf`, with the source in `poster/source/`. It is for Wesley's own use, and no talk is planned.
 
 ### 16.2 Slides
-**Done.** `slides/Pendubot_slides.pdf`. **Small update later:** slides 23 and 24 still say the new web demo is to come. Change them once it is live, see 15.2.
+**Done.** `slides/Pendubot_slides.pdf`. Slides 23 and 24 were updated in the PDF itself once the new web demo was live, so a new export from the original deck needs the same two edits.
 
 **Done when:** no placeholders are left, every number matches the README, and Wesley approves both.
 
@@ -1472,13 +1472,13 @@ The web demo install (15.2) and the portfolio (20.1) come after this version. Do
 - It uses the default gains, not the tuned ones. "199 of 200 stand" is the real count from `export_video_motions`.
 - There are also 60 and 30 second versions. Their music, "Voltaic", needs a credit if they are ever published.
 
-**Next:** put it on the portfolio page, see 20.1.
+It is on the portfolio page, see 20.1.
 
 ---
 
 ## 20. Publish
 
-**Wesley's part. Always the last section.** It is only the portfolio. Prepare the text and files, but do not change the portfolio unless Wesley asks.
+**Wesley's part. Done.** It is only the portfolio. Prepare the text and files, but do not change the portfolio unless Wesley asks.
 
 ### 20.1 Portfolio
 1. Add the launch video to the [project page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The site is in a different repo, `honwesley-portfolio`.
