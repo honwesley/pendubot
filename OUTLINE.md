@@ -9,7 +9,8 @@ Simulation and modeling only. Nothing gets built or bought.
 - The C code is tested again with the new constants.
 - The tuned gains are faster: a typical swing-up takes 1.0 to 1.6 s. The slowest LQR run takes 6.4 s.
 - Everything ran from a fresh download: 23 of 23 scripts passed.
-- The poster, slides, report and launch video are made.
+- The poster, slides, report and launch video are made, and all four are on the [portfolio page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html).
+- The live web demo runs the new model.
 
 **Done:** 2 to 20. This is version 1.0. Only the optional 2.3 is left.
 
@@ -101,7 +102,7 @@ Sections 8 to 13 are all required and all done on a computer.
 
 **16. Poster and slides** (Wesley)
 - ✅ 16.1 One-page poster (`poster/`)
-- ✅ 16.2 Slides (`slides/`).
+- ✅ 16.2 Slides (`slides/`)
 
 **17. Report** (Wesley, [PDF](report/REPORT.pdf))
 - ✅ 17.1 Add the results from 9, 14.4, 18.1 to 18.3 and the rerun
@@ -116,7 +117,7 @@ Sections 8 to 13 are all required and all done on a computer.
 
 **19. Launch video** (Wesley)
 - ✅ 19.1 Script and shot list (`video/SCRIPT.md`)
-- ✅ 19.2 Make the video: 15 seconds, for the portfolio. The file is on Wesley's Mac, not on GitHub.
+- ✅ 19.2 Make the video: 15 seconds, for the portfolio. It is on the portfolio page, not in this repo.
 
 **20. Publish** (Wesley, always last)
-- ✅ 20.1 Portfolio: the video and the final write-up
+- ✅ 20.1 [Portfolio page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html): the video, the final write-up, the report, the poster and the slides

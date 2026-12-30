@@ -1451,7 +1451,7 @@ git pull
 git tag -a v1.0 -m "Pendubot simulation 1.0"
 git push origin v1.0
 ```
-The web demo install (15.2) and the portfolio (20.1) come after this version. Don't move the tag for them. If a new version is needed later, use a new tag such as `v1.1`.
+The web demo install (15.2) and the portfolio (20.1) came after this version. Don't move the tag for them. If a new version is needed later, use a new tag such as `v1.1`.
 
 ---
 
@@ -1481,6 +1481,8 @@ It is on the portfolio page, see 20.1.
 **Wesley's part. Done.** It is only the portfolio. Prepare the text and files, but do not change the portfolio unless Wesley asks.
 
 ### 20.1 Portfolio
+**Done on 2026-12-29.** The page has the video, write-up, web demo, report, poster and slides. The steps were:
+
 1. Add the launch video to the [project page](https://honwesley.github.io/honwesley-portfolio/projects/pendubot.html). The site is in a different repo, `honwesley-portfolio`.
 2. Finish the write-up on that page. Every number must match the README.
 3. Say that it is a simulation with assumed masses, friction and torque limit, and that nothing was built. Credit Joyce, and link this repo.
