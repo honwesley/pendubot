@@ -5,7 +5,7 @@ You are helping Joyce, Wesley's project partner (the user), finish a Pendubot si
 ## Project
 - **System:** a two-link arm. A motor drives joint 1 (shoulder). Joint 2 (elbow) is a free pin with no motor.
 - **Goal:** swing up from hanging, balance upright, and compare PID, LQR, NMPC, fuzzy control and a learned controller on the same plant. It ends with a recorded simulation video for a portfolio.
-- **Scope:** simulation and modeling only. Nothing will be built, bought or measured, so do not suggest hardware steps.
+- **Scope:** phase 1, sections 1 to 20, is simulation and modeling only, and is done. Phase 2, sections 21 to 36 of `OUTLINE.md`, plans the real arm. Nothing has been bought, built or measured yet, so every result so far is simulated. This file has no details on phase 2 yet.
 - **Modeled arm:** two 6061-T6 links, each 11 x 2 x 1/4 in, direct drive. A draft CAD model is in `cad/`.
 - **Repo:** https://github.com/honwesley/pendubot
 
@@ -640,7 +640,7 @@ These videos in `results/` are from the older model, so don't use them as curren
 
 **Who does what.** Joyce (the user) has finished section 9 and 13.1 to 13.3. Wesley has finished 8, 10, 11, 12, 13.4 and 14 to 20. Do not work on Wesley's sections unless Joyce or Wesley asks for it. All of them are required.
 
-Everything is done on a computer. Nothing gets built, bought or measured. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
+In phase 1, everything is done on a computer. The hardware plan is phase 2 in `OUTLINE.md`. Do one part at a time. Section 9 does not have to wait for Wesley's parts. Section 20, publishing, is always last, right after the launch video.
 
 Some parts have early drafts or first numbers, noted under each part. Treat them as unfinished and check them again.
 
